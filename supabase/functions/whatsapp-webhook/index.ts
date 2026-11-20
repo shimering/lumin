@@ -490,7 +490,7 @@ async function getClinicWhatsAppSettings(supabase: any) {
     verifyToken: String(data?.whatsapp_verify_token || Deno.env.get("WHATSAPP_VERIFY_TOKEN") || "").trim(),
     geminiApiKey: String(data?.gemini_api_key || Deno.env.get("GEMINI_API_KEY") || "").trim(),
     aiInstructions: compileWhatsAppAiInstructions(data?.whatsapp_ai_instruction_blocks, data?.whatsapp_ai_instructions),
-    aiModel: String(data?.whatsapp_ai_model || "gemini-4-hydrogen").trim(),
+    aiModel: String(data?.whatsapp_ai_model || "gemini-3.8-flash").trim(),
     aiMaxTurns: Number.isFinite(Number(data?.whatsapp_ai_max_turns)) && Number(data?.whatsapp_ai_max_turns) >= 3 && Number(data?.whatsapp_ai_max_turns) <= 20 ? Number(data?.whatsapp_ai_max_turns) : 8,
     attendanceTimezone: String(data?.attendance_timezone || "Africa/Cairo").trim(),
     oneSignalApiKey: String(data?.onesignal_rest_api_key || Deno.env.get("ONESIGNAL_REST_API_KEY") || "").trim(),
@@ -2821,9 +2821,9 @@ async function callGeminiApi(
   try {
     const generationConfig: any = {
       temperature: 0.3,
-      maxOutputTokens: 600,
+      maxOutputTokens: 1000,
     };
-    if (model.includes("3.8")) {
+    if (model.includes("3.8") || model.includes("gemini-4")) {
       generationConfig.thinkingConfig = { thinkingLevel: "low" };
     }
 
@@ -2901,7 +2901,11 @@ async function runGeminiAgentWithModel(
       });
     } else {
       const textPart = parts.find((p: any) => p.text);
-      return textPart?.text || "شكراً لتواصلك معنا. سنقوم بالرد عليك في أقرب وقت.";
+      const text = textPart?.text?.trim();
+      if (!text) {
+        throw new Error(`Model ${model} returned empty response (finishReason: ${candidate?.finishReason || "UNKNOWN"})`);
+      }
+      return text;
     }
   }
 
@@ -2936,7 +2940,7 @@ async function runGeminiAgent(
   customInstructions: string,
   conversation: any,
   conversationHistory: any[],
-  preferredModel: string = "gemini-4-hydrogen",
+  preferredModel: string = "gemini-3.8-flash",
   incomingAudioPart: any = null,
   timeZone: string = "Africa/Cairo",
   maxTurns: number = 8
@@ -3384,8 +3388,8 @@ ${customInstructions ? `Additional clinic instruction sections:\n${customInstruc
   // Resilient multi-model fallback chain prioritizing multimodal audio understanding & fast models
   const modelsToTry = [
     preferredModel,
-    "gemini-4-hydrogen",
     "gemini-3.8-flash",
+    "gemini-4-hydrogen",
     "gemini-4-neon",
     "gemini-4-carbon",
   ].filter((v, i, a) => v && a.indexOf(v) === i);
@@ -4152,7 +4156,7 @@ Deno.serve(async (req: Request) => {
                         settings.aiInstructions,
                         conv,
                         history,
-                        settings.aiModel || "gemini-4-hydrogen",
+                        settings.aiModel || "gemini-3.8-flash",
                         currentAudioPart,
                         settings.attendanceTimezone || "Africa/Cairo",
                         settings.aiMaxTurns || 8
