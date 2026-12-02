@@ -145,10 +145,10 @@
       }
     }
     @media (max-width: 767px) {
-      #appointments-month-view > div:first-child,
-      #appointments-calendar-grid > button > span:not(:first-child),
-      #appointments-day-timeline .appointment-day-event p:not(.appointment-day-patient-name),
-      #appointments-week-timeline .appointment-week-event p {
+      .appointment-month-scroll > [data-appointment-month-weekdays],
+      .appointment-month-grid > button > span:not(:first-child),
+      .appointment-day-timeline .appointment-day-event p:not(.appointment-day-patient-name),
+      .appointment-week-timeline .appointment-week-event p {
         font-size: var(--lumin-type-micro) !important;
         line-height: var(--lumin-type-micro-leading);
       }
@@ -180,12 +180,12 @@
       border-top-color: #ffffff;
       box-shadow: var(--lumin-small-raised);
     }
-    body.lumin-raised :where(button, a):is([class*="rounded-"], [role="tab"]):not(:where(.clinical-odontogram-stage *, #appointments-calendar-grid > button, [data-month-appointment-id], [data-week-appointment-id], [data-day-appointment-id])) {
+    body.lumin-raised :where(button, a):is([class*="rounded-"], [role="tab"]):not(:where(.clinical-odontogram-stage *, .appointment-month-grid > button, [data-month-appointment-id], [data-week-appointment-id], [data-day-appointment-id])) {
       background-image: linear-gradient(145deg, #ffffff0d, #ffffff00);
       box-shadow: var(--lumin-small-raised);
       transition: box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
     }
-    body.lumin-raised :where(button, a):is(.bg-white, .bg-slate-50, .bg-slate-100):not(:where(.clinical-odontogram-stage *, #appointments-calendar-grid > button)) {
+    body.lumin-raised :where(button, a):is(.bg-white, .bg-slate-50, .bg-slate-100):not(:where(.clinical-odontogram-stage *, .appointment-month-grid > button)) {
       background-image: var(--lumin-face);
     }
     body.lumin-raised :where(button, a)[aria-selected="true"]:not(:where(.clinical-odontogram-stage *)) {
@@ -655,10 +655,10 @@ body.lumin-raised #app-header button:focus-visible { outline: 3px solid hsl(var(
     body.lumin-raised #view-dashboard :is(button, a):active:not(:disabled),
 body.lumin-raised #app-header button:active:not(:disabled) { box-shadow: var(--lumin-pressed); }
     body.lumin-raised #view-dashboard :is(button, select):disabled { box-shadow: var(--lumin-pressed); }
-    body.lumin-raised #appointments-day-timeline .appointment-day-patient-name {
+    body.lumin-raised .appointment-day-timeline .appointment-day-patient-name {
       margin-bottom: clamp(3px, calc(var(--appointment-card-height, 40px) * 0.025 + 1.5px), 7px);
     }
-    body.lumin-raised #appointments-day-timeline .appointment-day-doctor-row {
+    body.lumin-raised .appointment-day-timeline .appointment-day-doctor-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -666,15 +666,15 @@ body.lumin-raised #app-header button:active:not(:disabled) { box-shadow: var(--l
       row-gap: 0.125rem;
       min-width: 0;
     }
-    body.lumin-raised #appointments-day-timeline .appointment-day-doctor-row .appointment-day-doctor {
+    body.lumin-raised .appointment-day-timeline .appointment-day-doctor-row .appointment-day-doctor {
       flex: 0 0 auto;
       max-width: 100%;
       min-width: 0;
     }
-    body.lumin-raised #appointments-day-timeline .appointment-day-doctor-row .appointment-day-doctor:empty {
+    body.lumin-raised .appointment-day-timeline .appointment-day-doctor-row .appointment-day-doctor:empty {
       display: none;
     }
-    body.lumin-raised #appointments-day-timeline .appointment-day-doctor-row .appointment-day-visit-type-wrap {
+    body.lumin-raised .appointment-day-timeline .appointment-day-doctor-row .appointment-day-visit-type-wrap {
       margin-top: 0 !important;
       display: inline-flex;
       align-items: center;
@@ -682,7 +682,7 @@ body.lumin-raised #app-header button:active:not(:disabled) { box-shadow: var(--l
       max-width: 100%;
       min-width: 0;
     }
-    body.lumin-raised #appointments-day-timeline .appointment-day-doctor-row .appointment-visit-type-badge {
+    body.lumin-raised .appointment-day-timeline .appointment-day-doctor-row .appointment-visit-type-badge {
       max-width: 100% !important;
     }
     body.lumin-raised .appointment-week-event > p:first-child {

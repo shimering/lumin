@@ -75,7 +75,7 @@ test('schedule controls and compact attendance work across themes, devices and l
     };
     ${['syncDashboardMobileTabs', 'renderDashboard', 'changeDashboardDay', 'showDashboardToday', 'renderMyAttendanceState',
       'queueHrAttendancePushNotification', 'recordMobileAttendance', 'updateAppointmentViewButtons',
-      'setAppointmentCalendarMode', 'changeAppointmentPeriod', 'showAppointmentToday', 'appointmentWeekRangeLabel'].map(source).join('\n')}
+      'setAppointmentCalendarMode', 'changeAppointmentPeriod', 'appointmentSwipeAnchor', 'appointmentPeriodDateAtOffset', 'showAppointmentToday', 'appointmentWeekRangeLabel'].map(source).join('\n')}
     document.getElementById('auth-gate').classList.add('hidden');
     document.getElementById('app-shell').classList.remove('hidden');
     window.LuminMobileNav = { isPhone: () => innerWidth < 768 };

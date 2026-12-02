@@ -82,15 +82,23 @@ test('overlapping appointments sit side by side within stable doctor columns acr
     let appointments = ${JSON.stringify(entries)}, appointmentStaff = [{userId:'a'}, {userId:'b'}];
     let appointmentSelectedDate = new Date(2026,9,13), appointmentDayHourHeight = 96;
     let selectedAppointmentId = null, appointmentCardPopoverId = null, currentUiLanguage = 'en', appointmentDoctorFilter = 'all';
-    let appointmentDayDragGesture = null, appointmentDaySwipeGesture = null, appointmentDayTouchGesture = null;
-    let appointmentDaySwipeClickGuardUntil = 0;
-    let appointmentCalendarMode = 'day', appointmentDaySwipeAnimating = false, appointmentDayPinchGesture = null;
+    let appointmentDayDragGesture = null, appointmentWeekDragGesture = null, appointmentMonthDragGesture = null;
+    let appointmentSwipeWheel = null, appointmentSwipePointer = null, appointmentSwipeTouch = null, appointmentSwipeSettling = null;
+    let appointmentRangeSelectionGesture = null, appointmentRangeSelectionActive = false;
+    let appointmentDaySwipeClickGuardUntil = 0, appointmentPeriodSwipeClickGuardUntil = 0, appointmentMonthDragClickGuardUntil = 0;
+    let appointmentCalendarMode = 'day', appointmentDayPinchGesture = null, appointmentWeekPinchGesture = null;
+    let appointmentVisibleMonth = new Date(2026,9,1), appointmentToday = new Date(2026,9,13);
+    let appointmentWeekHourHeight = 96, appointmentWeekNavigationDirection = 0;
     const APPOINTMENT_TIME_STEP = 15, APPOINTMENT_MIN_DURATION = 15, APPOINTMENT_CARD_DRAG_DELAY = 500, APPOINTMENT_RANGE_MOVE_TOLERANCE = 12;
+    const APPOINTMENT_SWIPE_MIN_DISTANCE = 64, APPOINTMENT_SWIPE_AXIS_RATIO = 1.2, APPOINTMENT_WHEEL_IDLE_MS = 120, APPOINTMENT_SWIPE_SETTLE_MS = 240;
     const appointmentDayFormatter = new Intl.DateTimeFormat('en', {dateStyle:'long'}), appointmentCompactDayFormatter = appointmentDayFormatter;
+    const appointmentMonthFormatter = new Intl.DateTimeFormat('en', {month:'long', year:'numeric'});
+    const appointmentWeekdayFormatter = new Intl.DateTimeFormat('en', {weekday:'short'});
+    const appointmentWeekRangeFormatter = new Intl.DateTimeFormat('en-GB', {day:'2-digit', month:'short'});
     const appointmentTimeFormatter = new Intl.DateTimeFormat('en', {hour:'2-digit', minute:'2-digit', hour12:true});
     window.editable = true;
-    function appointmentsForDate() { return appointments.filter(item => appointmentDoctorFilter === 'all' || item.assignedUserId === appointmentDoctorFilter); }
-    function appointmentDateKey() { return '2026-10-13'; }
+    function appointmentsForDate(date) { return appointments.filter(item => appointmentDateKey(new Date(item.startAt)) === appointmentDateKey(date) && (appointmentDoctorFilter === 'all' || item.assignedUserId === appointmentDoctorFilter)); }
+    function appointmentDateKey(date) { return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-'); }
     function escapeAppointmentText(value) { const el = document.createElement('span'); el.textContent = String(value ?? ''); return el.innerHTML; }
     function canonicalAppointmentStatus(value) { return value; }
     function appointmentStatusVisualStyle(item) { return '--appointment-doctor-rgb:' + (item.assignedUserId === 'a' ? '101,163,13' : '124,58,237') + ';--appointment-doctor-color:' + item.appointmentColor + ';--appointment-status-color:#0891b2;color:#334155'; }
@@ -103,8 +111,15 @@ test('overlapping appointments sit side by side within stable doctor columns acr
     function armAppointmentCardPopoverTouchGuard() {}
     function toggleAppointmentCardPopover(id) { window.openedAppointment = id; window.popoverOpenCalls = (window.popoverOpenCalls || 0) + 1; }
     function closeAppointmentCardPopover() {}
-    function renderAppointments() { renderAppointmentDayTimeline(); }
-    function resetAppointmentDaySwipeVisual() {}
+    function beginAppointmentWeekDrag() {}
+    function beginAppointmentMonthDrag() {}
+    function scheduleAppointmentCalendarViewportUpdate() {}
+    function renderAppointments() {
+      document.querySelectorAll('[data-appointment-swipe]').forEach(surface => surface.classList.toggle('hidden', surface.dataset.appointmentSwipe !== appointmentCalendarMode));
+      if (appointmentCalendarMode === 'month') renderAppointmentCalendar();
+      else if (appointmentCalendarMode === 'week') renderAppointmentWeekTimeline();
+      else renderAppointmentDayTimeline();
+    }
     function autoScrollAppointmentWeek() {}
     function persistDraggedAppointment(id, minutes) { window.savedMove = {id, minutes}; }
     function persistResizedAppointment(id, duration) { window.savedResize = {id, duration}; appointments = appointments.map(item => item.id === id ? {...item, duration} : item); renderAppointmentDayTimeline(); }
@@ -112,14 +127,22 @@ test('overlapping appointments sit side by side within stable doctor columns acr
     function showAppointmentDayZoomIndicator() {}
     ${['layoutDayAppointments', 'layoutDayDoctorAppointments', 'appointmentMinuteOfDay', 'appointmentDurationLabel',
       'appointmentEndDate', 'appointmentTimeRange', 'appointmentTimeFromMinutes', 'renderAppointmentDayTimeline',
+      'renderAppointmentDayTimelineContent', 'appointmentDayInitialScrollTop', 'sizeAppointmentDayTimeline',
       'beginAppointmentDrag', 'beginAppointmentResize', 'activateAppointmentCard', 'appointmentRootZoomScale', 'applyAppointmentDayHourHeight',
-      'syncAppointmentDayHorizontalScroll', 'appointmentDaySwipeTargetIsInteractive', 'beginAppointmentDayTouchSwipe'].map(helper).join('\n')}
+      'syncAppointmentDayHorizontalScroll', 'appointmentSwipeSurface', 'appointmentSwipeAnchor',
+      'appointmentPeriodDateAtOffset', 'appointmentSwipeOffset', 'appointmentSwipeCanPage', 'renderAppointmentSwipePreview',
+      'updateAppointmentSwipeVisual', 'resetAppointmentSwipe', 'settleAppointmentSwipe', 'appointmentSwipeIsBusy',
+      'beginAppointmentSwipe', 'trackAppointmentSwipe', 'finishAppointmentSwipe', 'trackAppointmentWheelSwipe', 'setupAppointmentSwipeNavigation',
+      'changeAppointmentPeriod', 'sameAppointmentDate', 'appointmentDayIndexFromSaturday', 'appointmentWeekStart', 'appointmentWeekDates',
+      'appointmentWeekRangeLabel', 'renderAppointmentWeekTimeline', 'renderAppointmentWeekTimelineContent', 'positionAppointmentWeekScroll',
+      'renderAppointmentCalendar', 'renderAppointmentMonthGrid', 'fitAppointmentMonthCards'].map(helper).join('\n')}
     document.getElementById('auth-gate').remove();
     document.getElementById('app-shell').classList.remove('hidden');
     document.querySelectorAll('section[id^="view-"]').forEach(el => el.classList.add('hidden'));
     document.getElementById('view-appointments').classList.remove('hidden');
     document.getElementById('appointments-month-view').classList.add('hidden');
     document.getElementById('appointments-day-view').classList.remove('hidden');
+    setupAppointmentSwipeNavigation();
     renderAppointmentDayTimeline();
   ` });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
@@ -271,11 +294,6 @@ test('overlapping appointments sit side by side within stable doctor columns acr
       assert.equal(await page.locator('#appointments-day-view').evaluate(el => getComputedStyle(el).touchAction), 'pan-x pan-y');
       assert.equal(await page.locator('[data-appointment-slot-surface]').evaluate(el => getComputedStyle(el).touchAction), 'pan-x pan-y');
       for (const element of await page.locator('[data-timeline-appointment-id]').all()) assert.ok((await element.boundingBox()).width >= 44);
-      assert.equal(await page.evaluate(() => {
-        appointmentDayTouchGesture = null;
-        beginAppointmentDayTouchSwipe({target: document.querySelector('[data-appointment-slot-surface]'), touches: [{identifier:1, clientX:100, clientY:200}]});
-        return appointmentDayTouchGesture;
-      }), null, 'horizontal scrolling does not start date navigation');
       if (dir === 'ltr' && scale === 1) {
         await scroll.evaluate(el => { el.scrollLeft = 0; });
         const bounds = await scroll.boundingBox();
@@ -288,6 +306,7 @@ test('overlapping appointments sit side by side within stable doctor columns acr
         }
         await session.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
         await page.waitForFunction(() => document.getElementById('appointments-day-timeline-scroll').scrollLeft > 10, null, {timeout:3000});
+        assert.equal(await page.locator('.appointment-swipe-preview').count(), 0, 'horizontal column scrolling does not preview another day');
         await session.detach();
       }
       await card('dense-3-2').focus();
@@ -295,6 +314,117 @@ test('overlapping appointments sit side by side within stable doctor columns acr
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'calendar scrolling never widens the page');
     }
     await page.evaluate(entries => { appointments = entries; document.documentElement.style.zoom = ''; }, entries);
+  });
+  await t.test('day swipes peek before paging and short or vertical gestures keep the date', async () => {
+    const source = await page.locator('#appointments-day-timeline-scroll').evaluate(el => el.dataset.dateKey);
+    const panel = page.locator('#appointments-day-timeline-scroll');
+    const preview = page.locator('.appointment-swipe-preview');
+    const dayKey = () => panel.evaluate(el => el.dataset.dateKey);
+    await page.setViewportSize({width:1440, height:900});
+    await page.evaluate(() => {
+      document.documentElement.dir = 'ltr';
+      appointments.push({...appointments[0], id:'tomorrow', patient:'Tomorrow patient', startAt:new Date(2026,9,14,19).toISOString()});
+      renderAppointmentDayTimeline();
+      document.getElementById('appointments-day-timeline-scroll').scrollTop = 17 * 96;
+    });
+    const box = await panel.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + 130);
+    await page.mouse.wheel(35, 0);
+    assert.equal(await preview.getAttribute('aria-hidden'), 'true');
+    assert.ok(await preview.evaluate(el => el.inert && el.textContent.includes('Tomorrow patient')));
+    assert.equal(await dayKey(), source);
+    await preview.waitFor({state:'detached'});
+    assert.equal(await dayKey(), source);
+    const initialTop = await panel.evaluate(el => el.scrollTop);
+    await page.mouse.wheel(0, 75);
+    await page.waitForFunction(initial => document.getElementById('appointments-day-timeline-scroll').scrollTop > initial, initialTop);
+    assert.equal(await preview.count(), 0);
+    await page.waitForFunction(() => appointmentSwipeWheel === null);
+    await page.mouse.wheel(95, 0);
+    await page.waitForFunction(() => document.getElementById('appointments-day-timeline-scroll').dataset.dateKey === '2026-10-14');
+    assert.equal(await card('tomorrow').count(), 1);
+    assert.equal(await preview.count(), 0);
+
+    await page.setViewportSize({width:390, height:850});
+    const touchBox = await panel.boundingBox();
+    const x = touchBox.x + touchBox.width / 2, y = touchBox.y + 120;
+    const session = await page.context().newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x,y}]});
+    await session.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:x+45,y}]});
+    await preview.waitFor({state:'attached'});
+    assert.equal(await preview.getAttribute('data-offset'), '-1');
+    assert.equal(await dayKey(), '2026-10-14');
+    await session.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:x+105,y}]});
+    await session.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    await page.waitForFunction(expected => document.getElementById('appointments-day-timeline-scroll').dataset.dateKey === expected, source);
+    await session.detach();
+  });
+  await t.test('week swipes preview the next week and touch paging respects horizontal grid edges', async () => {
+    await page.setViewportSize({width:1440, height:900});
+    await page.evaluate(() => {
+      appointmentCalendarMode = 'week';
+      appointments.push({...appointments[0], id:'next-week', patient:'Next week patient', startAt:new Date(2026,9,20,19).toISOString()});
+      renderAppointments();
+    });
+    const panel = page.locator('#appointments-week-scroll');
+    const preview = page.locator('.appointment-swipe-preview');
+    await page.waitForFunction(() => document.getElementById('appointments-week-scroll').scrollTop > 0);
+    await panel.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+    const box = await panel.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + 130);
+    await page.mouse.wheel(35, 0);
+    assert.ok(await preview.evaluate(el => el.inert && el.textContent.includes('Next week patient')));
+    assert.equal(await panel.getAttribute('data-week-key'), '2026-10-10');
+    await preview.waitFor({state:'detached'});
+    await page.mouse.wheel(100, 0);
+    await page.waitForFunction(() => document.getElementById('appointments-week-scroll').dataset.weekKey === '2026-10-17');
+
+    await page.setViewportSize({width:390, height:850});
+    await panel.evaluate(el => { el.scrollLeft = 0; });
+    const touchBox = await panel.boundingBox();
+    const x = touchBox.x + touchBox.width / 2, y = touchBox.y + 130;
+    const session = await page.context().newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x,y}]});
+    await session.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:x+42,y}]});
+    await preview.waitFor({state:'attached', timeout:3000});
+    assert.equal(await preview.getAttribute('data-offset'), '-1');
+    await session.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:x+103,y}]});
+    await session.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    await page.waitForFunction(() => document.getElementById('appointments-week-scroll').dataset.weekKey === '2026-10-10');
+    await session.detach();
+  });
+  await t.test('month swipes page and preview in right-to-left layouts', async () => {
+    await page.setViewportSize({width:390, height:850});
+    await page.evaluate(() => {
+      document.documentElement.dir = 'rtl';
+      appointmentCalendarMode = 'month';
+      appointments.push({...appointments[0], id:'next-month', patient:'Next month patient', startAt:new Date(2026,10,12,10).toISOString()});
+      renderAppointments();
+    });
+    const panel = page.locator('#appointments-month-scroll');
+    const preview = page.locator('.appointment-swipe-preview');
+    const box = await panel.boundingBox();
+    const x = box.x + box.width / 2, y = box.y + 95;
+    const session = await page.context().newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x,y}]});
+    await session.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:x+40,y}]});
+    await preview.waitFor({state:'attached', timeout:3000});
+    assert.equal(await preview.getAttribute('data-offset'), '1');
+    assert.equal(await preview.getAttribute('data-side'), 'left');
+    assert.ok(await preview.evaluate(el => el.inert && el.textContent.includes('November 2026') && el.textContent.includes('Next month patient')));
+    assert.equal(await page.locator('#appointments-mobile-heading').textContent(), 'October 2026');
+    await session.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:x+100,y}]});
+    await session.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    await page.waitForFunction(() => document.getElementById('appointments-mobile-heading').textContent === 'November 2026');
+    await session.detach();
+
+    await page.setViewportSize({width:1440, height:900});
+    await panel.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+    const desktopBox = await panel.boundingBox();
+    await page.mouse.move(desktopBox.x + desktopBox.width / 2, desktopBox.y + 95);
+    await page.mouse.wheel(100, 0);
+    await page.waitForFunction(() => document.getElementById('appointments-month-heading').textContent === 'October 2026');
+    await page.evaluate(() => { appointmentCalendarMode = 'day'; renderAppointments(); });
   });
   if (process.env.LUMIN_CALENDAR_PREVIEW_DIR) {
     fs.mkdirSync(process.env.LUMIN_CALENDAR_PREVIEW_DIR, { recursive: true });

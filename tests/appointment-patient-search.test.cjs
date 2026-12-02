@@ -82,7 +82,7 @@ test('appointment patient search opens immediately and shows up to ten summaries
     function appointmentDurationLabel(minutes){return minutes+' min'}
     function closeNewPatientModal(){patientModalReturnToAppointment=false;document.getElementById('modal-new-patient').classList.add('hidden')}
     function setPatientFormMessage(){}
-    function resetAppointmentDaySwipeVisual(){}
+    function resetAppointmentSwipe(){}
     function markLocalAppointmentChange(){}
     function replaceAppointmentRecord(data){return {id:data.id,startAt:data.appointment_at,status:data.status}}
     function queueGoogleCalendarAppointmentSync(){}

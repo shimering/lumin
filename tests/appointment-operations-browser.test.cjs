@@ -62,7 +62,7 @@ test('optional appointment operations save, edit and open the chart across deskt
     let appointmentDayDragGesture=null,appointmentWeekDragGesture=null,appointmentDaySwipeGesture=null,appointmentDayTouchGesture=null;
     let appointmentPeriodSwipeGesture=null,appointmentPeriodTouchGesture=null,appointmentDaySwipeClickGuardUntil=0,appointmentPeriodSwipeClickGuardUntil=0;
     let appointmentDayHourHeight=96;
-    function resetAppointmentDaySwipeVisual(){} function resetAppointmentPeriodSwipeVisual(){}
+    function resetAppointmentSwipe(){}
     function clearAppointmentWeekEdgeHold(){} function setAppointmentWeekDropTarget(){} function autoScrollAppointmentWeek(){}
     function appointmentWeekDates(date){return Array.from({length:7},(_,i)=>new Date(date.getFullYear(),date.getMonth(),date.getDate()+i))}
     ${html.slice(html.indexOf('    const PRIMARY_TOOTH_BY_SLOT ='),html.indexOf('    const CONDITION_LABELS ='))}
