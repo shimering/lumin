@@ -1787,11 +1787,16 @@
     .appointment-swipe-panel,
     .appointment-swipe-preview {
       transform: translate3d(0, 0, 0);
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
     }
     .appointment-swipe-panel.is-swipe-tracking,
     .appointment-swipe-preview.is-swipe-tracking {
       transition: none;
+    }
+    .appointment-swipe-panel.is-swipe-tracking,
+    .appointment-swipe-surface.is-swipe-settling > .appointment-swipe-panel,
+    .appointment-swipe-preview {
+      will-change: transform;
     }
     .appointment-swipe-preview {
       position: absolute;
@@ -10611,11 +10616,12 @@
     const APPOINTMENT_SWIPE_MIN_DISTANCE = 64;
     const APPOINTMENT_SWIPE_AXIS_RATIO = 1.2;
     const APPOINTMENT_WHEEL_IDLE_MS = 120;
-    const APPOINTMENT_SWIPE_SETTLE_MS = 240;
+    const APPOINTMENT_SWIPE_SETTLE_FALLBACK_MS = 175;
     const APPOINTMENT_RANGE_LONG_PRESS_DELAY = 450;
     const APPOINTMENT_RANGE_MOVE_TOLERANCE = 12;
     const APPOINTMENT_MOVE_SETTLE_HOLD = 2500;
     let appointmentSwipeWheel = null;
+    let appointmentSwipeWheelTail = null;
     let appointmentSwipePointer = null;
     let appointmentSwipeTouch = null;
     let appointmentSwipeSettling = null;
@@ -34236,9 +34242,10 @@
 
     function appointmentsForDate(date) {
       const activeDoctorId = normaliseAppointmentDoctorFilter(appointmentDoctorFilter);
+      const dateKey = appointmentDateKey(date);
       return appointments
         .filter(appointment =>
-          appointment.date === appointmentDateKey(date)
+          appointment.date === dateKey
           && (activeDoctorId === 'all'
               || appointment.assignedUserId === activeDoctorId
               || (activeDoctorId === 'unassigned' && !appointment.assignedUserId))
@@ -38290,24 +38297,41 @@
       return preview;
     }
 
-    function updateAppointmentSwipeVisual(surface, deltaX) {
-      const panel = surface.querySelector('.appointment-swipe-panel');
+    function updateAppointmentSwipeVisual(gesture) {
+      cancelAnimationFrame(gesture.frame);
+      gesture.frame = null;
+      const { surface, deltaX } = gesture;
+      const panel = gesture.panel ??= surface.querySelector('.appointment-swipe-panel');
       if (!deltaX) {
         panel.style.removeProperty('transform');
-        surface.querySelector('.appointment-swipe-preview')?.remove();
+        gesture.preview?.remove();
+        gesture.preview = null;
         return;
       }
-      const width = Math.max(panel.offsetWidth, 1);
-      const shift = Math.max(-width * 0.45, Math.min(width * 0.45, deltaX / appointmentRootZoomScale()));
+      const width = gesture.width ??= Math.max(panel.offsetWidth, 1);
+      const scale = gesture.scale ??= appointmentRootZoomScale();
+      const shift = Math.max(-width, Math.min(width, deltaX / scale));
       const side = -Math.sign(shift);
-      const preview = renderAppointmentSwipePreview(surface, panel, appointmentSwipeOffset(deltaX), side);
+      const offset = appointmentSwipeOffset(deltaX);
+      if (gesture.preview?.dataset.offset !== String(offset)) {
+        gesture.preview = renderAppointmentSwipePreview(surface, panel, offset, side);
+      }
       panel.classList.add('is-swipe-tracking');
       panel.style.transform = `translateX(${shift}px)`;
-      preview.style.transform = `translateX(${shift + side * width}px)`;
+      gesture.preview.style.transform = `translateX(${shift + side * width}px)`;
+    }
+
+    function queueAppointmentSwipeVisual(gesture, deltaX) {
+      gesture.deltaX = deltaX;
+      gesture.frame ??= requestAnimationFrame(() => updateAppointmentSwipeVisual(gesture));
     }
 
     function resetAppointmentSwipe(mode) {
       window.clearTimeout(appointmentSwipeWheel?.timer);
+      window.clearTimeout(appointmentSwipeSettling?.settleTimer);
+      for (const gesture of [appointmentSwipeWheel, appointmentSwipePointer, appointmentSwipeTouch]) {
+        if (gesture?.frame != null) cancelAnimationFrame(gesture.frame);
+      }
       appointmentSwipeWheel = null;
       appointmentSwipePointer = null;
       appointmentSwipeTouch = null;
@@ -38328,7 +38352,9 @@
     function settleAppointmentSwipe(gesture, offset) {
       const { mode, anchor, surface } = gesture;
       const panel = surface.querySelector('.appointment-swipe-panel');
-      const preview = surface.querySelector('.appointment-swipe-preview');
+      cancelAnimationFrame(gesture.frame);
+      if (offset) updateAppointmentSwipeVisual(gesture);
+      const preview = gesture.preview;
       const finish = () => {
         if (preview && !preview.isConnected) return;
         resetAppointmentSwipe(mode);
@@ -38338,7 +38364,8 @@
           changeAppointmentPeriod(offset, { animate: false });
         }
       };
-      if (!preview || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const reachedDestination = offset && Math.abs(gesture.deltaX) >= gesture.width * gesture.scale;
+      if (!preview || reachedDestination || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         finish();
         return;
       }
@@ -38351,7 +38378,10 @@
       preview.classList.remove('is-swipe-tracking');
       panel.style.transform = offset ? `translateX(${side * -100}%)` : 'translateX(0)';
       preview.style.transform = offset ? 'translateX(0)' : `translateX(${side * 100}%)`;
-      window.setTimeout(finish, APPOINTMENT_SWIPE_SETTLE_MS);
+      preview.addEventListener('transitionend', event => {
+        if (event.target === preview && event.propertyName === 'transform') finish();
+      });
+      gesture.settleTimer = window.setTimeout(finish, APPOINTMENT_SWIPE_SETTLE_FALLBACK_MS);
     }
 
     function appointmentSwipeIsBusy() {
@@ -38404,7 +38434,7 @@
       }
       if (gesture.axis === 'horizontal') {
         if (event.cancelable) event.preventDefault();
-        updateAppointmentSwipeVisual(gesture.surface, deltaX);
+        queueAppointmentSwipeVisual(gesture, deltaX);
       }
     }
 
@@ -38429,7 +38459,7 @@
       const commit = !event.type.endsWith('cancel') && !appointmentSwipeIsBusy()
         && Math.abs(deltaX) >= APPOINTMENT_SWIPE_MIN_DISTANCE
         && Math.abs(deltaX) > Math.abs(deltaY) * APPOINTMENT_SWIPE_AXIS_RATIO;
-      if (commit) updateAppointmentSwipeVisual(gesture.surface, deltaX);
+      gesture.deltaX = deltaX;
       settleAppointmentSwipe(gesture, commit ? appointmentSwipeOffset(deltaX) : 0);
     }
 
@@ -38441,6 +38471,13 @@
         || (!event.deltaX && !event.deltaY)) return;
 
       const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY) * APPOINTMENT_SWIPE_AXIS_RATIO;
+      const now = performance.now();
+      const tail = appointmentSwipeWheelTail;
+      if (horizontal && tail?.surface === surface && (now < tail.until || appointmentSwipeSettling?.surface === surface)) {
+        if (event.cancelable) event.preventDefault();
+        tail.until = now + APPOINTMENT_WHEEL_IDLE_MS;
+        return;
+      }
       if (appointmentSwipeSettling) {
         if (horizontal && event.cancelable) event.preventDefault();
         return;
@@ -38457,15 +38494,23 @@
       window.clearTimeout(gesture.timer);
       gesture.timer = window.setTimeout(() => {
         appointmentSwipeWheel = null;
-        if (!gesture.horizontal) return;
-        const offset = Math.abs(gesture.deltaX) >= APPOINTMENT_SWIPE_MIN_DISTANCE ? appointmentSwipeOffset(gesture.deltaX) : 0;
-        settleAppointmentSwipe(gesture, offset);
+        if (gesture.horizontal) settleAppointmentSwipe(gesture, 0);
       }, APPOINTMENT_WHEEL_IDLE_MS);
       if (!gesture.horizontal) return;
 
       event.preventDefault();
-      gesture.deltaX += deltaX;
-      updateAppointmentSwipeVisual(surface, gesture.deltaX);
+      const distance = gesture.deltaX + deltaX;
+      if (Math.abs(distance) < APPOINTMENT_SWIPE_MIN_DISTANCE) {
+        queueAppointmentSwipeVisual(gesture, distance);
+        return;
+      }
+
+      // Start paging on a deliberate swipe and consume the rest of its trackpad momentum.
+      window.clearTimeout(gesture.timer);
+      appointmentSwipeWheel = null;
+      appointmentSwipeWheelTail = { surface, until: now + APPOINTMENT_WHEEL_IDLE_MS };
+      gesture.deltaX = distance;
+      settleAppointmentSwipe(gesture, appointmentSwipeOffset(distance));
     }
 
     function setupAppointmentSwipeNavigation() {

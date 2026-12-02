@@ -84,13 +84,14 @@ test('overlapping appointments sit side by side within stable doctor columns acr
     let selectedAppointmentId = null, appointmentCardPopoverId = null, currentUiLanguage = 'en', appointmentDoctorFilter = 'all';
     let appointmentDayDragGesture = null, appointmentWeekDragGesture = null, appointmentMonthDragGesture = null;
     let appointmentSwipeWheel = null, appointmentSwipePointer = null, appointmentSwipeTouch = null, appointmentSwipeSettling = null;
+    let appointmentSwipeWheelTail = null;
     let appointmentRangeSelectionGesture = null, appointmentRangeSelectionActive = false;
     let appointmentDaySwipeClickGuardUntil = 0, appointmentPeriodSwipeClickGuardUntil = 0, appointmentMonthDragClickGuardUntil = 0;
     let appointmentCalendarMode = 'day', appointmentDayPinchGesture = null, appointmentWeekPinchGesture = null;
     let appointmentVisibleMonth = new Date(2026,9,1), appointmentToday = new Date(2026,9,13);
     let appointmentWeekHourHeight = 96, appointmentWeekNavigationDirection = 0;
     const APPOINTMENT_TIME_STEP = 15, APPOINTMENT_MIN_DURATION = 15, APPOINTMENT_CARD_DRAG_DELAY = 500, APPOINTMENT_RANGE_MOVE_TOLERANCE = 12;
-    const APPOINTMENT_SWIPE_MIN_DISTANCE = 64, APPOINTMENT_SWIPE_AXIS_RATIO = 1.2, APPOINTMENT_WHEEL_IDLE_MS = 120, APPOINTMENT_SWIPE_SETTLE_MS = 240;
+    const APPOINTMENT_SWIPE_MIN_DISTANCE = 64, APPOINTMENT_SWIPE_AXIS_RATIO = 1.2, APPOINTMENT_WHEEL_IDLE_MS = 120, APPOINTMENT_SWIPE_SETTLE_FALLBACK_MS = 175;
     const appointmentDayFormatter = new Intl.DateTimeFormat('en', {dateStyle:'long'}), appointmentCompactDayFormatter = appointmentDayFormatter;
     const appointmentMonthFormatter = new Intl.DateTimeFormat('en', {month:'long', year:'numeric'});
     const appointmentWeekdayFormatter = new Intl.DateTimeFormat('en', {weekday:'short'});
@@ -131,7 +132,7 @@ test('overlapping appointments sit side by side within stable doctor columns acr
       'beginAppointmentDrag', 'beginAppointmentResize', 'activateAppointmentCard', 'appointmentRootZoomScale', 'applyAppointmentDayHourHeight',
       'syncAppointmentDayHorizontalScroll', 'appointmentSwipeSurface', 'appointmentSwipeAnchor',
       'appointmentPeriodDateAtOffset', 'appointmentSwipeOffset', 'appointmentSwipeCanPage', 'renderAppointmentSwipePreview',
-      'updateAppointmentSwipeVisual', 'resetAppointmentSwipe', 'settleAppointmentSwipe', 'appointmentSwipeIsBusy',
+      'updateAppointmentSwipeVisual', 'queueAppointmentSwipeVisual', 'resetAppointmentSwipe', 'settleAppointmentSwipe', 'appointmentSwipeIsBusy',
       'beginAppointmentSwipe', 'trackAppointmentSwipe', 'finishAppointmentSwipe', 'trackAppointmentWheelSwipe', 'setupAppointmentSwipeNavigation',
       'changeAppointmentPeriod', 'sameAppointmentDate', 'appointmentDayIndexFromSaturday', 'appointmentWeekStart', 'appointmentWeekDates',
       'appointmentWeekRangeLabel', 'renderAppointmentWeekTimeline', 'renderAppointmentWeekTimelineContent', 'positionAppointmentWeekScroll',
@@ -341,7 +342,19 @@ test('overlapping appointments sit side by side within stable doctor columns acr
     assert.equal(await preview.count(), 0);
     await page.waitForFunction(() => appointmentSwipeWheel === null);
     await page.mouse.wheel(95, 0);
-    await page.waitForFunction(() => document.getElementById('appointments-day-timeline-scroll').dataset.dateKey === '2026-10-14');
+    const datesDuringMomentum = await panel.evaluate(el => new Promise(resolve => {
+      const dates = [];
+      const interval = setInterval(() => {
+        el.dispatchEvent(new WheelEvent('wheel', {deltaX: 20, bubbles: true, cancelable: true}));
+        dates.push(el.dataset.dateKey);
+        if (dates.length === 24) {
+          clearInterval(interval);
+          resolve(dates);
+        }
+      }, 20);
+    }));
+    assert.ok(datesDuringMomentum.includes('2026-10-14'), 'paging completes before the trackpad stops sending momentum');
+    assert.ok(datesDuringMomentum.every(date => date === source || date === '2026-10-14'), 'one swipe moves exactly one period');
     assert.equal(await card('tomorrow').count(), 1);
     assert.equal(await preview.count(), 0);
 
