@@ -2098,6 +2098,7 @@
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     .appointment-day-subgrid,
     .appointment-week-subgrid {
@@ -36764,10 +36765,15 @@
 
     function clearAppointmentRangeGesture(gesture, removePreview = true) {
       window.clearTimeout(gesture?.timer);
+      if (gesture) {
+        window.removeEventListener('pointermove', gesture.onMove);
+        window.removeEventListener('pointerup', gesture.onFinish);
+        window.removeEventListener('pointercancel', gesture.onCancel);
+        if (gesture.onTouchMove) {
+          window.removeEventListener('touchmove', gesture.onTouchMove, true);
+        }
+      }
       if (gesture?.surface) {
-        gesture.surface.removeEventListener('pointermove', gesture.onMove);
-        gesture.surface.removeEventListener('pointerup', gesture.onFinish);
-        gesture.surface.removeEventListener('pointercancel', gesture.onCancel);
         if (removePreview) gesture.surface.querySelector('[data-appointment-range-preview]')?.remove();
         if (gesture.mode === 'week') setAppointmentWeekDropTarget(gesture.surface);
       }
@@ -36788,12 +36794,14 @@
       const targetDate = mode === 'week' ? appointmentWeekDates(appointmentSelectedDate)[dayIndex] : new Date(appointmentSelectedDate);
       const gesture = {
         pointerId: event.pointerId,
+        pointerType: event.pointerType,
         surface,
         mode,
         dayIndex,
         targetDate,
         startX: event.clientX,
         startY: event.clientY,
+        lastY: event.clientY,
         anchorMinutes: appointmentMinutesAtClientY(surface, event.clientY),
         active: false,
         startMinutes: 0,
@@ -36801,8 +36809,15 @@
         durationMinutes: APPOINTMENT_TIME_STEP
       };
 
+      gesture.onTouchMove = touchEvent => {
+        if (gesture.pointerType === 'mouse' || !gesture.active) return;
+        if (touchEvent.cancelable) touchEvent.preventDefault();
+        touchEvent.stopPropagation();
+      };
+
       gesture.onMove = moveEvent => {
         if (moveEvent.pointerId !== gesture.pointerId) return;
+        gesture.lastY = moveEvent.clientY;
         const deltaX = moveEvent.clientX - gesture.startX;
         const deltaY = moveEvent.clientY - gesture.startY;
         if (!gesture.active) {
@@ -36847,15 +36862,20 @@
         } else {
           resetAppointmentSwipe('day');
         }
-        surface.setPointerCapture?.(gesture.pointerId);
+        try {
+          surface.setPointerCapture?.(gesture.pointerId);
+        } catch (_) {}
         navigator.vibrate?.(20);
-        updateAppointmentRangePreview(gesture, gesture.startY);
+        updateAppointmentRangePreview(gesture, gesture.lastY);
       }, APPOINTMENT_RANGE_LONG_PRESS_DELAY);
 
       appointmentRangeSelectionGesture = gesture;
-      surface.addEventListener('pointermove', gesture.onMove, { passive: false });
-      surface.addEventListener('pointerup', gesture.onFinish);
-      surface.addEventListener('pointercancel', gesture.onCancel);
+      if (gesture.pointerType !== 'mouse') {
+        window.addEventListener('touchmove', gesture.onTouchMove, { passive: false, capture: true });
+      }
+      window.addEventListener('pointermove', gesture.onMove, { passive: false });
+      window.addEventListener('pointerup', gesture.onFinish);
+      window.addEventListener('pointercancel', gesture.onCancel);
     }
 
     function setAppointmentWeekDropTarget(surface, dayIndex = null) {
