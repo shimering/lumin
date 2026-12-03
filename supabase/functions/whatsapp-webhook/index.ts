@@ -1808,7 +1808,7 @@ async function handleGeminiToolCall(
 
       let aptQuery = supabase
         .from("appointments")
-        .select("id, appointment_at, duration_minutes, status, assigned_user_id, appointment_type")
+        .select("id, patient_id, appointment_at, duration_minutes, status, assigned_user_id, appointment_type")
         .gte("appointment_at", queryStartUtc)
         .lte("appointment_at", queryEndUtc)
         .neq("status", "Cancelled");
@@ -1825,7 +1825,11 @@ async function handleGeminiToolCall(
           if (local.dateStr !== targetDate) return null;
           const duration = Number(apt.duration_minutes) || durationMinutes;
           return {
+            id: apt.id,
+            patient_id: apt.patient_id,
             assigned_user_id: apt.assigned_user_id,
+            status: apt.status,
+            appointment_type: apt.appointment_type,
             startMin: local.startMin,
             endMin: local.startMin + duration,
             timeStr: local.timeStr,
@@ -1845,6 +1849,8 @@ async function handleGeminiToolCall(
 
       const availableSlots: string[] = [];
       const occupiedSlots: string[] = [];
+      const patientBookedSlots: string[] = [];
+      const patientBookedDetails: any[] = [];
       const slotDoctorMap: Record<string, string[]> = {};
       const isToday = targetDate === clinicNow.dateStr;
 
@@ -1872,12 +1878,30 @@ async function handleGeminiToolCall(
           return !isConflict;
         });
 
+        const ownOverlappingApt = conversation.patient_id
+          ? bookedAppointments.find((apt: any) =>
+              apt.patient_id === conversation.patient_id &&
+              slotStartMin < apt.endMin &&
+              slotEndMin > apt.startMin
+            )
+          : null;
+
+        if (ownOverlappingApt) {
+          patientBookedSlots.push(slot);
+          patientBookedDetails.push({
+            time: slot,
+            appointment_id: ownOverlappingApt.id,
+            status: ownOverlappingApt.status || "Scheduled",
+            visit_type: ownOverlappingApt.appointment_type || "Check-up",
+          });
+        }
+
         if (freeDocsAtSlot.length > 0) {
           availableSlots.push(slot);
           if (!selectedDoctor) {
             slotDoctorMap[slot] = freeDocsAtSlot.map((d: any) => `Dr. ${d.fullName}`);
           }
-        } else {
+        } else if (!ownOverlappingApt) {
           occupiedSlots.push(slot);
         }
       }
@@ -1900,6 +1924,8 @@ async function handleGeminiToolCall(
         available_slots: availableSlots,
         available_doctors_by_slot: !selectedDoctor ? slotDoctorMap : undefined,
         occupied_slots: occupiedSlots,
+        patient_booked_slots: patientBookedSlots,
+        patient_booked_appointments: patientBookedDetails.length > 0 ? patientBookedDetails : undefined,
         total_free: availableSlots.length,
         total_occupied: occupiedSlots.length,
       };
@@ -1928,6 +1954,10 @@ async function handleGeminiToolCall(
         };
       }
 
+      const patientOwnNote = singleDayRes.patient_booked_slots.length > 0
+        ? `PATIENT ALREADY BOOKED: The current patient already has an appointment registered on this date at: ${singleDayRes.patient_booked_slots.join(", ")}. This is THEIR OWN appointment — NEVER tell them it was taken by someone else! Confirm their existing appointment directly (or call confirm_patient_appointment if they are confirming it). `
+        : "";
+
       return {
         available: singleDayRes.available,
         date: singleDayRes.date,
@@ -1940,13 +1970,15 @@ async function handleGeminiToolCall(
         available_slots: singleDayRes.available_slots,
         available_doctors_by_slot: singleDayRes.available_doctors_by_slot,
         occupied_slots: singleDayRes.occupied_slots,
+        patient_booked_slots: singleDayRes.patient_booked_slots,
+        patient_booked_appointments: singleDayRes.patient_booked_appointments,
         total_free: singleDayRes.total_free,
         total_occupied: singleDayRes.total_occupied,
-        rules_and_warnings: !selectedDoctor
+        rules_and_warnings: patientOwnNote + (!selectedDoctor
           ? `CRITICAL: When proposing or booking any slot from available_slots, only offer or book it with a doctor listed in available_doctors_by_slot for that specific slot. If the patient requested a specific doctor, NEVER offer or book a slot where that doctor is not available.`
           : singleDayRes.occupied_slots.length > 0
-          ? `IMPORTANT: The following slots are OCCUPIED/ALREADY BOOKED: ${singleDayRes.occupied_slots.join(", ")}. NEVER offer or book any occupied slot. If the patient requested an occupied slot, tell them it is taken and propose alternative slots from available_slots.`
-          : `All scheduled ${durationMinutes}-minute slots on this date are currently available.`,
+          ? `IMPORTANT: The following slots are OCCUPIED/ALREADY BOOKED by other patients: ${singleDayRes.occupied_slots.join(", ")}. NEVER offer or book any occupied slot. If the patient requested an occupied slot, tell them it is taken and propose alternative slots from available_slots.`
+          : `All scheduled ${durationMinutes}-minute slots on this date are currently available.`),
       };
     }
 
@@ -1958,7 +1990,7 @@ async function handleGeminiToolCall(
       const d = new Date(baseMs + offset * 24 * 3600 * 1000);
       const currDateStr = d.toISOString().slice(0, 10);
       const dayRes = await computeDateAvailability(currDateStr);
-      if (dayRes.doctorWorks && dayRes.available) {
+      if (dayRes.doctorWorks && (dayRes.available || dayRes.patient_booked_slots.length > 0)) {
         availableDays.push(dayRes);
       }
     }
@@ -2632,6 +2664,61 @@ async function handleGeminiToolCall(
       }
     }
 
+    // 2.5 Same-patient idempotency guard: if this patient already has a non-cancelled overlapping appointment,
+    // return it instead of treating it as SLOT_OCCUPIED ("taken by someone else") or creating a duplicate.
+    if (patientId) {
+      const checkStartIso = new Date(reqStartMs - 4 * 3600 * 1000).toISOString();
+      const checkEndIso = new Date(reqEndMs + 4 * 3600 * 1000).toISOString();
+      const { data: patientExistingApts } = await supabase
+        .from("appointments")
+        .select("id, patient_id, appointment_at, duration_minutes, status, assigned_user_id, appointment_type")
+        .eq("patient_id", patientId)
+        .neq("status", "Cancelled")
+        .gte("appointment_at", checkStartIso)
+        .lte("appointment_at", checkEndIso);
+
+      const samePatientApt = (patientExistingApts || []).find((apt: any) => {
+        const aStart = Date.parse(apt.appointment_at);
+        const aEnd = aStart + (Number(apt.duration_minutes) || duration) * 60 * 1000;
+        const overlaps = reqStartMs < aEnd && reqEndMs > aStart;
+        if (!overlaps) return false;
+        if (assignedUserId && apt.assigned_user_id && apt.assigned_user_id !== assignedUserId) {
+          return false;
+        }
+        return true;
+      });
+
+      if (samePatientApt) {
+        let existingDoctorName = confirmedDoctorName;
+        if (samePatientApt.assigned_user_id && (!assignedUserId || existingDoctorName === "General Clinic")) {
+          const { data: docUser } = await supabase
+            .from("user_profiles")
+            .select("full_name")
+            .eq("user_id", samePatientApt.assigned_user_id)
+            .maybeSingle();
+          if (docUser?.full_name) {
+            existingDoctorName = `Dr. ${docUser.full_name}`;
+          }
+        }
+        const existingDuration = Number(samePatientApt.duration_minutes) || duration;
+        return {
+          success: true,
+          already_booked: true,
+          appointment_id: samePatientApt.id,
+          patient_name: finalPatientName || patient_name || conversation.patient_name,
+          patient_phone: conversation.phone || null,
+          date,
+          time,
+          duration_minutes: existingDuration,
+          duration: existingDuration === 60 ? "ساعة واحدة (1 hour)" : `${existingDuration} دقيقة (${existingDuration} mins)`,
+          doctor: existingDoctorName,
+          visit_type: samePatientApt.appointment_type || visit_type || "Check-up",
+          status: samePatientApt.status || "Scheduled",
+          message: `هذا الموعد مسجل بالفعل باسم نفس المريض (${finalPatientName || "المريض"}) يوم ${date} الساعة ${time} مع ${existingDoctorName}. لا تبلغ المريض أن الموعد محجوز لشخص آخر، بل أكد له أن موعده مسجل ومثبت باسمه بنجاح.`,
+        };
+      }
+    }
+
     // If doctor not specified or not matched, automatically resolve to active doctor scheduled to work at this time
     if (!assignedUserId) {
       const [{ data: activeDocs }, { data: staffSettings }] = await Promise.all([
@@ -2691,13 +2778,14 @@ async function handleGeminiToolCall(
 
       const { data: existingApts } = await supabase
         .from("appointments")
-        .select("id, appointment_at, duration_minutes, status")
+        .select("id, patient_id, appointment_at, duration_minutes, status")
         .eq("assigned_user_id", assignedUserId)
         .neq("status", "Cancelled")
         .gte("appointment_at", checkStartIso)
         .lte("appointment_at", checkEndIso);
 
       const hasConflict = (existingApts || []).some((apt: any) => {
+        if (patientId && apt.patient_id === patientId) return false;
         const aStart = Date.parse(apt.appointment_at);
         const aEnd = aStart + (Number(apt.duration_minutes) || duration) * 60 * 1000;
         return reqStartMs < aEnd && reqEndMs > aStart;
