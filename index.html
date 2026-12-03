@@ -100,7 +100,6 @@
   <script src="lumin-patient-swipe.js?v=2"></script>
   <script src="lumin-patients.js?v=5"></script>
   <script src="lumin-chart-sync.js?v=2"></script>
-  <link rel="stylesheet" href="lumin-chart-voice.css?v=2" />
   <script src="lumin-chart-media.js?v=22"></script>
   <script src="lumin-xray-rotation.js?v=1"></script>
   <script src="lumin-tooth-notes.js?v=3"></script>
@@ -6780,52 +6779,6 @@
               </div>
             </div>
 
-            <div id="chart-voice" data-media-user-content hidden>
-              <button type="button" data-voice-open aria-expanded="false" aria-controls="chart-voice-panel">
-                <i data-lucide="mic" aria-hidden="true"></i>
-                <span data-en="Voice charting" data-ar="الإدخال الصوتي للمخطط">Voice charting</span>
-              </button>
-              <div id="chart-voice-panel" data-voice-panel hidden>
-                <div class="chart-voice-model">
-                  <div>
-                    <strong data-en="Gemma 4 on this device" data-ar="Gemma 4 على هذا الجهاز">Gemma 4 on this device</strong>
-                    <p data-voice-model-status role="status"></p>
-                    <progress data-voice-progress max="100" value="0" hidden
-                      aria-label="Gemma model download progress / تقدّم تنزيل نموذج Gemma"></progress>
-                  </div>
-                  <div class="chart-voice-actions">
-                    <button type="button" data-voice-download>Download model · 2.4 GB</button>
-                    <button type="button" data-voice-remove hidden data-en="Delete model" data-ar="حذف النموذج">Delete model</button>
-                  </div>
-                </div>
-                <p data-en="Say the tooth, procedure, status and surfaces. Recordings are interpreted on this device."
-                   data-ar="اذكر السن والإجراء والحالة والأسطح. تُفسَّر التسجيلات على هذا الجهاز."></p>
-                <div class="chart-voice-actions">
-                  <button type="button" data-voice-record>Record command</button>
-                  <button type="button" data-voice-reset hidden data-en="Start over" data-ar="ابدأ من جديد">Start over</button>
-                  <label class="chart-voice-spoken">
-                    <input type="checkbox" data-voice-spoken checked />
-                    <span data-en="Read aloud and listen for confirmation" data-ar="قراءة المسودة والاستماع للتأكيد">Read aloud and listen for confirmation</span>
-                  </label>
-                </div>
-                <p data-voice-status role="status" dir="auto"></p>
-                <p data-voice-details role="status" dir="auto" hidden></p>
-                <p data-voice-heard dir="auto" hidden></p>
-                <form data-voice-review hidden>
-                  <ul data-voice-rows></ul>
-                  <p data-voice-connection hidden data-en="Reconnect to save this draft to the shared chart." data-ar="اتصل بالإنترنت لحفظ المسودة في المخطط المشترك."></p>
-                  <div class="chart-voice-actions">
-                    <button type="button" data-voice-read hidden data-en="Read draft aloud" data-ar="اقرأ المسودة بصوت عالٍ">Read draft aloud</button>
-                    <button type="button" data-voice-reply hidden>Say confirm or cancel</button>
-                    <button type="submit" data-voice-add data-en="Add to chart" data-ar="إضافة إلى المخطط">Add to chart</button>
-                  </div>
-                </form>
-                <div class="chart-voice-footer mt-2">
-                  <button type="button" data-voice-close data-en="Close" data-ar="إغلاق">Close</button>
-                </div>
-              </div>
-            </div>
-
             <div class="space-y-3 p-3 md:p-4">
               <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] font-bold text-slate-400">
                 <span>Patient right</span>
@@ -10806,7 +10759,6 @@
 
     // ================= PER-USER INTERFACE LANGUAGE =================
     let currentUiLanguage = 'en';
-    let chartVoiceControl = null;
     let currentUiTheme = 'flat';
     let currentUiTint = 'blue';
     let currentUiBackground = 'default';
@@ -11895,7 +11847,6 @@
 
     function applyUiLanguage(language, refreshViews = true) {
       currentUiLanguage = language === 'ar' ? 'ar' : 'en';
-      if (typeof chartVoiceControl !== 'undefined') chartVoiceControl?.sync();
       const isArabic = currentUiLanguage === 'ar';
       document.documentElement.lang = currentUiLanguage;
       document.documentElement.dir = isArabic ? 'rtl' : 'ltr';
@@ -30734,7 +30685,6 @@
       }
       activeWorkspacePatientId = patientId;
       activePatientId = patientId;
-      if (typeof chartVoiceControl !== 'undefined') chartVoiceControl?.sync();
       void prefetchChartPatientMedia(patientId);
       await switchView('chart');
     }
@@ -30747,7 +30697,6 @@
 
       activePatientId = patient.id;
       activeWorkspacePatientId = patient.id;
-      chartVoiceControl?.sync();
       updatePatientWorkspaceNavigation(patient, 'chart');
       void loadChartPatientMedia(patient.id);
 
@@ -31282,73 +31231,6 @@
       saveActivePatientChart();
       void window.LuminConsents?.procedureApplied(patient, operationCode, createdAt);
       return true;
-    }
-
-    function chartVoiceContext() {
-      const patient = getActivePatient();
-      if (!currentSession?.user?.id || !hasPageAccess('chart') || !patient
-          || patientWorkspaceLoadingId === patient.id || document.getElementById('view-chart').classList.contains('hidden')) return null;
-      return JSON.stringify([currentSession.user.id, patient.id]);
-    }
-
-    function chartVoiceSurfaceMap(palmer, patient = getActivePatient()) {
-      const slot = resolveToothSlotNumber(palmer);
-      if (!slot || !patient || dentitionForSlot(slot, patient) !== 'permanent') return {};
-      const names = { M: 'mesial', D: 'distal', O: 'occlusal', I: 'incisal', B: 'buccal', L: 'lingual' };
-      return Object.fromEntries(CHART_SURFACES.map(surface => [names[surfaceAbbreviation(String(slot), surface)], surface]));
-    }
-
-    async function applyChartVoiceDraft(entries, context, catalogOptions) {
-      if (!context || context !== chartVoiceContext()) return false;
-      const patient = getActivePatient();
-      const resolved = entries.map(entry => {
-        const operation = catalogOptions(entry.type, dentalOperations).find(item => item.id === entry.operationId);
-        const surfaceMap = chartVoiceSurfaceMap(entry.tooth, patient);
-        if (!operation || !Object.hasOwn(OPERATION_STATUSES, entry.status) || !Object.keys(surfaceMap).length
-            || entry.surfaces.some(surface => !Object.hasOwn(surfaceMap, surface))
-            || (operation.actionScope === 'surface') !== Boolean(entry.surfaces.length)) return null;
-        return { operation, status: entry.status, target: {
-          tooth: String(resolveToothSlotNumber(entry.tooth)), surfaces: entry.surfaces.map(surface => surfaceMap[surface])
-        } };
-      });
-      if (!resolved.length || resolved.some(entry => !entry)) return false;
-
-      const previousChartState = patient.chartState;
-      const draft = { ...patient, chartState: clonePatientChart(previousChartState) };
-      const createdAt = new Date().toISOString();
-      for (const { operation, status, target } of resolved) {
-        const append = operation.actionScope === 'surface' ? appendChartSurfaceConditions : appendChartWholeOperations;
-        append(draft, [target], operation.code, status, operation.price, operation.steps, createdAt);
-      }
-      patient.chartState = draft.chartState;
-      const saved = await saveActivePatientChart(patient, { previousChartState });
-      if (context === chartVoiceContext()) {
-        renderChartFindingTeeth(resolved.map(entry => entry.target.tooth));
-        renderFindingsList();
-      }
-      if (saved) {
-        for (const code of new Set(resolved.map(entry => entry.operation.code))) {
-          void window.LuminConsents?.procedureApplied(patient, code, createdAt);
-        }
-      }
-      return saved;
-    }
-
-    async function initChartVoice() {
-      const { bindChartVoice, voiceCatalogOptions } = await import('./lumin-chart-voice.mjs?v=3');
-      const root = document.getElementById('chart-voice');
-      chartVoiceControl = bindChartVoice(root, {
-        context: chartVoiceContext,
-        catalog: () => dentalOperations,
-        apply: (entries, context) => applyChartVoiceDraft(entries, context, voiceCatalogOptions),
-        language: () => currentUiLanguage,
-        surfaceNames: tooth => Object.keys(chartVoiceSurfaceMap(tooth))
-      });
-      root.hidden = false;
-      chartVoiceControl.sync();
-      new MutationObserver(() => chartVoiceControl.sync()).observe(document.getElementById('view-chart'), {
-        attributes: true, attributeFilter: ['class']
-      });
     }
 
     // Apply exactly one whole-mouth operation without consulting tooth selection.
@@ -42395,7 +42277,6 @@
 
     // Startup Initialization
     window.addEventListener('DOMContentLoaded', async () => {
-      void initChartVoice().catch(error => console.error('Could not load voice charting:', error));
       window.LuminAccounts.init({
         db,
         session: () => currentSession,

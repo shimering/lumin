@@ -11,7 +11,6 @@
     "test:sql": "node --test tests/security-sql.test.cjs"
   },
   "dependencies": {
-    "@litert-lm/core": "0.19.0",
     "@supabase/supabase-js": "2.117.3",
     "dompurify": "3.4.17",
     "esbuild": "0.28.2",
