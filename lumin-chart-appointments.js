@@ -2,6 +2,7 @@
 const chartAppointments = {
   records: [], dateKey: '', userId: null, status: 'idle', error: null,
   pending: null, expiresAt: 0, generation: 0, collapsed: chartAppointmentsDefaultCollapsed(), timer: null,
+  autoCollapsed: false, idleTimer: null,
   exits: new Map()
 };
 
@@ -44,18 +45,58 @@ function updateChartSidePanelLayout() {
   if (typeof updateClinicalActionsRailLayout === 'function') updateClinicalActionsRailLayout();
 }
 
-function toggleChartAppointmentsPanel() {
-  chartAppointments.collapsed = !chartAppointments.collapsed;
+function cancelChartAppointmentsAutoCollapse() {
+  if (chartAppointments.idleTimer !== null) window.clearTimeout(chartAppointments.idleTimer);
+  chartAppointments.idleTimer = null;
+  chartAppointments.autoCollapsed = false;
+}
+
+function setChartAppointmentsCollapsed(collapsed) {
+  cancelChartAppointmentsAutoCollapse();
+  chartAppointments.collapsed = collapsed;
   renderChartAppointmentsPanel();
+}
+
+function toggleChartAppointmentsPanel() {
+  setChartAppointmentsCollapsed(!chartAppointments.collapsed);
   document.getElementById('chart-appointments-collapse')?.focus({ preventScroll: true });
 }
 
-function setChartAppointmentsActive(active) {
+function restoreIdleChartAppointments() {
+  if (!chartAppointments.autoCollapsed || chartAppointments.idleTimer !== null || !chartAppointmentsCanView()) return;
+  // Both panels use the same rail. Let an open procedure picker finish before restoring the queue.
+  if (typeof clinicalActionsPanel !== 'undefined' && clinicalActionsPanel.open) return;
+  setChartAppointmentsCollapsed(false);
+}
+
+function handleChartAppointmentsActivity(event) {
+  if (chartAppointments.timer === null || !chartAppointmentsCanView()
+    || (chartAppointments.collapsed && !chartAppointments.autoCollapsed)) return;
+  const target = event.target;
+  if (!target.closest?.('#view-chart') || target.closest('#chart-appointments-panel, #chart-media-collapse')) return;
+  if (event.type === 'keydown' && event.key === 'Tab') return;
+
+  if (chartAppointments.idleTimer !== null) window.clearTimeout(chartAppointments.idleTimer);
+  chartAppointments.idleTimer = window.setTimeout(() => {
+    chartAppointments.idleTimer = null;
+    restoreIdleChartAppointments();
+  }, 10000);
+  if (chartAppointments.collapsed) return;
+
+  chartAppointments.autoCollapsed = true;
+  chartAppointments.collapsed = true;
+  const hadFocus = document.getElementById('chart-appointments-body')?.contains(document.activeElement);
+  renderChartAppointmentsPanel();
+  if (hadFocus) document.getElementById('chart-appointments-collapse')?.focus({ preventScroll: true });
+}
+
+function setChartAppointmentsActive(active, options = {}) {
   if (chartAppointments.timer) window.clearInterval(chartAppointments.timer);
   chartAppointments.timer = null;
+  if (!active || !options.preservePanel) cancelChartAppointmentsAutoCollapse();
   if (!active) return;
   if (!chartAppointmentsCanView()) { resetChartAppointments(); return; }
-  chartAppointments.collapsed = chartAppointmentsDefaultCollapsed();
+  if (!options.preservePanel) chartAppointments.collapsed = chartAppointmentsDefaultCollapsed();
   void loadChartAppointments();
   chartAppointments.timer = window.setInterval(() => {
     if (document.visibilityState !== 'visible') return;
@@ -71,6 +112,7 @@ function resetChartAppointments(options = {}) {
   const timer = options.keepTimer ? chartAppointments.timer : null;
   const collapsed = options.keepTimer ? chartAppointments.collapsed : chartAppointmentsDefaultCollapsed();
   if (chartAppointments.timer && !options.keepTimer) window.clearInterval(chartAppointments.timer);
+  if (!options.keepTimer) cancelChartAppointmentsAutoCollapse();
   chartAppointments.exits.forEach(animation => animation.cancel());
   chartAppointments.exits.clear();
   Object.assign(chartAppointments, {
@@ -157,9 +199,14 @@ function createChartAppointmentCard(entry) {
   card.type = 'button';
   card.className = 'chart-appointment-card';
   card.dataset.appointmentId = entry.id;
-  card.innerHTML = '<time class="chart-appointment-time" dir="auto"></time><span class="chart-appointment-name" dir="auto" data-media-user-content></span>';
+  card.innerHTML = `
+    <span class="chart-appointment-status-dot" aria-hidden="true"></span>
+    <span class="chart-appointment-details">
+      <span class="chart-appointment-name" dir="auto" data-media-user-content></span>
+      <span class="chart-appointment-meta"><time dir="auto"></time><span class="chart-appointment-status"></span></span>
+    </span>`;
   card.addEventListener('click', async () => {
-    const current = chartAppointments.records.find(record => record.id === card.dataset.appointmentId);
+    const current = chartAppointments.records.find(record => String(record.id) === card.dataset.appointmentId);
     if (!chartAppointmentsCanView() || !current || !chartAppointmentIsPending(current)) return;
     card.disabled = true;
     try { await openPatientChart(current.patientId); }
@@ -178,6 +225,7 @@ function updateChartAppointmentCard(card, entry) {
   time.textContent = label;
   card.querySelector('.chart-appointment-name').textContent = entry.patient;
   const status = currentUiLanguage === 'ar' ? arabicUiPhrase(card.dataset.status) : card.dataset.status;
+  card.querySelector('.chart-appointment-status').textContent = status;
   card.title = `${entry.patient} · ${label} · ${status}`;
   card.setAttribute('aria-label', `${chartAppointmentsText('Open dental chart', 'فتح مخطط الأسنان')}: ${card.title}`);
   card.setAttribute('aria-current', entry.patientId === activePatientId ? 'true' : 'false');
@@ -268,3 +316,6 @@ function renderChartAppointmentsPanel() {
 }
 
 document.addEventListener('DOMContentLoaded', renderChartAppointmentsPanel);
+for (const eventName of ['click', 'keydown', 'input', 'wheel', 'touchmove']) {
+  document.addEventListener(eventName, handleChartAppointmentsActivity, { capture: true, passive: true });
+}

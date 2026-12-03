@@ -208,8 +208,7 @@ test('midnight rollover refreshes the day, clears yesterday, and keeps the rollo
 });
 
 test('chart navigation, local saves, realtime refresh, reconnect, and offline shell include the queue', () => {
-  assert.match(source('switchView'), /viewName === 'chart' && typeof collapseChartSidePanels === 'function'\) collapseChartSidePanels\(\);[\s\S]*?setChartAppointmentsActive\(viewName === 'chart'\)/);
-  assert.match(source('switchView'), /setChartAppointmentsActive\(viewName === 'chart'\)/);
+  assert.match(source('switchView'), /collapseChartSidePanels\(\{ preserveAppointments: chartWasVisible \}\);[\s\S]*?setChartAppointmentsActive\(viewName === 'chart', \{ preservePanel: chartWasVisible \}\)/);
   assert.match(source('flushRealtimeRefresh'), /realtimeViewIsVisible\('chart'\)[\s\S]*?loadChartAppointments\(\{ refresh: true, throwOnError: true \}\)/);
   assert.match(source('queueRealtimeLoadedRefresh'), /realtimeViewIsVisible\('chart'\)/);
   assert.match(source('replaceNormalisedAppointmentRecord'), /updateChartAppointmentRecord\(normalized\)/);
@@ -217,5 +216,6 @@ test('chart navigation, local saves, realtime refresh, reconnect, and offline sh
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const appointmentsScript = html.match(/src="(lumin-chart-appointments\.js\?v=\d+)"/)[1];
   assert.ok(sw.includes('/' + appointmentsScript), 'the offline shell uses the current appointment script');
-  assert.match(sw, /lumin-chart-appointments.css\?v=1/);
+  const appointmentsStyle = html.match(/href="(lumin-chart-appointments\.css\?v=\d+)"/)[1];
+  assert.ok(sw.includes('/' + appointmentsStyle), 'the offline shell uses the current appointment stylesheet');
 });

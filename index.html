@@ -100,10 +100,10 @@
   <script src="lumin-patient-swipe.js?v=2"></script>
   <script src="lumin-patients.js?v=5"></script>
   <script src="lumin-chart-sync.js?v=2"></script>
-  <script src="lumin-chart-media.js?v=22"></script>
+  <script src="lumin-chart-media.js?v=23"></script>
   <script src="lumin-xray-rotation.js?v=1"></script>
   <script src="lumin-tooth-notes.js?v=3"></script>
-  <script src="lumin-chart-appointments.js?v=4"></script>
+  <script src="lumin-chart-appointments.js?v=5"></script>
   <script src="lumin-chart-dates.js?v=1"></script>
   <script src="lumin-ortho-visits.js?v=3"></script>
   <script src="lumin-specialty-picker.js?v=3"></script>
@@ -5747,7 +5747,7 @@
   <link rel="stylesheet" href="lumin-chart-media.css?v=9" />
   <link rel="stylesheet" href="lumin-xray-rotation.css?v=1" />
   <link rel="stylesheet" href="lumin-tooth-notes.css?v=5" />
-  <link rel="stylesheet" href="lumin-chart-appointments.css?v=2" />
+  <link rel="stylesheet" href="lumin-chart-appointments.css?v=3" />
   <link rel="stylesheet" href="lumin-clinical-actions.css?v=15" />
   <link rel="stylesheet" href="lumin-media-teeth.css?v=1" />
   <link rel="stylesheet" href="lumin-quotations.css?v=7" />
@@ -31295,6 +31295,7 @@
       const viewPayments = document.getElementById('view-payments');
       const viewPrescriptions = document.getElementById('view-prescriptions');
       const viewChart = document.getElementById('view-chart');
+      const chartWasVisible = !viewChart.classList.contains('hidden');
       const viewAppointments = document.getElementById('view-appointments');
       const viewPrices = document.getElementById('view-prices');
       const viewAdmin = document.getElementById('view-admin');
@@ -31358,8 +31359,8 @@
       if (whatsAppActive) resetWhatsAppWindowScroll();
 
       document.getElementById(`view-${viewName}`)?.classList.remove('hidden');
-      if (viewName === 'chart' && typeof collapseChartSidePanels === 'function') collapseChartSidePanels();
-      if (typeof setChartAppointmentsActive === 'function') setChartAppointmentsActive(viewName === 'chart');
+      if (viewName === 'chart' && typeof collapseChartSidePanels === 'function') collapseChartSidePanels({ preserveAppointments: chartWasVisible });
+      if (typeof setChartAppointmentsActive === 'function') setChartAppointmentsActive(viewName === 'chart', { preservePanel: chartWasVisible });
       if (workspaceView) {
         const cachedPatient = getKnownPatient(requestedPatientId);
         if (cachedPatient && cachedPatient.recordComplete !== false) {

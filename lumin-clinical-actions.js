@@ -503,6 +503,7 @@ function setClinicalActionsPanelOpen(open) {
     clinicalActionsPanel.open = true;
   }
   updateClinicalActionsRailLayout();
+  if (!open && typeof restoreIdleChartAppointments === 'function') restoreIdleChartAppointments();
 }
 
 function toggleClinicalActionsPanel() {
@@ -582,14 +583,14 @@ function setupClinicalActionsSheetSwipe() {
   panel.addEventListener('touchcancel', finish, { passive: false });
 }
 
-function collapseChartSidePanels() {
+function collapseChartSidePanels({ preserveAppointments = false } = {}) {
   // Record the retained selection so chart refreshes do not reopen the rail.
   syncClinicalActionsPanel();
   clinicalActionsPanel.open = false;
   clinicalActionsPanel.scopeFilter = '';
   clinicalActionsPanel.openedFromWholeMouthPill = false;
   if (typeof chartPatientMedia !== 'undefined') chartPatientMedia.collapsed = true;
-  if (typeof chartAppointments !== 'undefined') chartAppointments.collapsed = true;
+  if (!preserveAppointments && typeof chartAppointments !== 'undefined') chartAppointments.collapsed = true;
   if (typeof renderChartMediaPanel === 'function') renderChartMediaPanel();
   if (typeof renderChartAppointmentsPanel === 'function') renderChartAppointmentsPanel();
   updateClinicalActionsRailLayout();

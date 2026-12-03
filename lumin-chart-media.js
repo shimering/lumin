@@ -339,8 +339,7 @@ function toggleChartMediaPanel() {
   if (chartPatientMedia.collapsed) chartMediaPreviousFocus = document.activeElement;
   chartPatientMedia.collapsed = !chartPatientMedia.collapsed;
   if (chartMediaIsLandscape() && typeof chartAppointments !== 'undefined' && chartAppointmentsCanView()) {
-    chartAppointments.collapsed = chartPatientMedia.collapsed;
-    renderChartAppointmentsPanel();
+    setChartAppointmentsCollapsed(chartPatientMedia.collapsed);
   }
   renderChartMediaPanel();
   if (!chartMediaIsLandscape()) {

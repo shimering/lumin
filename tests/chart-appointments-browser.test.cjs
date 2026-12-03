@@ -69,8 +69,8 @@ test('account-specific chart appointments open only in landscape and preserve re
     const db={from(){return {select(){return this},eq(column,value){window.assignmentFilter=[column,value];return this},gte(){return this},lt(){return this},order(){return this},async range(){window.queryCount++;return window.failReads?{error:Error('Offline')}:{data:structuredClone(window.serverRows)};}}}};
     ${helpers}
   ` });
-  await page.addScriptTag({ url: base + '/lumin-chart-media.js?v=11' });
-  await page.addScriptTag({ url: base + '/lumin-chart-appointments.js?v=4' });
+  await page.addScriptTag({ url: base + '/lumin-chart-media.js' });
+  await page.addScriptTag({ url: base + '/lumin-chart-appointments.js' });
   await page.addScriptTag({ url: base + '/lumin-mobile-nav.js' });
   await page.evaluate(async () => {
     document.getElementById('auth-gate').classList.add('hidden');
@@ -162,9 +162,42 @@ test('account-specific chart appointments open only in landscape and preserve re
   await page.evaluate(()=>{currentUiLanguage='en';document.documentElement.dir='ltr';setChartAppointmentsActive(true);chartPatientMedia.collapsed=false;renderChartMediaPanel();renderChartAppointmentsPanel();window.scrollTo(0,0);});
   await page.locator('.chart-appointment-card').nth(1).click();
   assert.deepEqual(await page.evaluate(()=>window.openedChart),{view:'chart',patientId:'patient-1'});
-  const initialShadow=await page.locator('[data-appointment-id="2"]').evaluate(node=>getComputedStyle(node).boxShadow);
+  const statusCard=page.locator('[data-appointment-id="2"]');
+  const initialFill=await statusCard.evaluate(node=>getComputedStyle(node).backgroundImage);
+  assert.equal(await statusCard.locator('.chart-appointment-status').textContent(),'Checked in');
   await page.evaluate(async()=>{serverRows[2].status='In progress';await loadChartAppointments({refresh:true});});
-  assert.notEqual(await page.locator('[data-appointment-id="2"]').evaluate(node=>getComputedStyle(node).boxShadow),initialShadow);
+  assert.notEqual(await statusCard.evaluate(node=>getComputedStyle(node).backgroundImage),initialFill);
+  assert.equal(await statusCard.locator('.chart-appointment-status').textContent(),'In progress');
+
+  await page.clock.install();
+  const queueBody=page.locator('#chart-appointments-body');
+  const queueToggle=page.locator('#chart-appointments-collapse');
+  const chart=page.locator('.arch-scroll');
+  await chart.dispatchEvent('click');
+  assert.equal(await queueBody.isVisible(),false,'using the chart collapses the queue');
+  await page.clock.fastForward(7000);
+  await chart.dispatchEvent('keydown', {key:'ArrowRight'});
+  await page.clock.fastForward(4000);
+  assert.equal(await queueBody.isVisible(),false,'another chart action restarts the idle countdown');
+  await page.clock.fastForward(6500);
+  assert.equal(await queueBody.isVisible(),true,'the queue reopens after 10 seconds of inactivity');
+
+  await queueToggle.click();
+  await chart.dispatchEvent('wheel');
+  await page.evaluate(()=>setChartAppointmentsActive(true, {preservePanel:true}));
+  await page.clock.fastForward(11000);
+  assert.equal(await queueBody.isVisible(),false,'manual collapse survives chart activity and another patient chart');
+  await queueToggle.click();
+  await chart.dispatchEvent('click');
+  await page.locator('#chart-media-collapse').click();
+  await page.clock.fastForward(11000);
+  assert.equal(await queueBody.isVisible(),false,'manually closing the shared rail cancels a pending reopen');
+  await page.locator('#chart-media-collapse').click();
+  await chart.dispatchEvent('click');
+  await page.evaluate(()=>setChartAppointmentsActive(false));
+  await page.clock.fastForward(11000);
+  assert.equal(await queueBody.isVisible(),false,'leaving the chart cancels a pending reopen');
+  await page.evaluate(()=>setChartAppointmentsActive(true));
   await page.emulateMedia({reducedMotion:'no-preference'});
   for(const language of ['en','ar']) {
     await page.evaluate(async language=>{
