@@ -5417,6 +5417,244 @@
     }
   </style>
   <link rel="stylesheet" href="lumin-theme.css?v=27" />
+  <style id="admin-access-styles">
+    #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav {
+      gap: 0.25rem;
+      padding: 0.25rem 0 0.625rem;
+      border: 0;
+      border-bottom: 1px solid #dbe4ef;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    body #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav button {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding-inline: 0.75rem;
+      border: 0;
+      border-radius: 0.625rem;
+      background: transparent;
+      box-shadow: none;
+      color: #475569;
+      font-weight: 600;
+      white-space: nowrap;
+      outline: none;
+    }
+    body #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav button:hover { background: #f1f5f9; }
+    body #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav button[aria-selected="true"] { background: #e8f0ff; color: #1d4ed8; }
+    body.lumin-raised #app-shell #view-admin:has(#admin-panel-access:not(.hidden)) > .app-page-bar {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    #admin-panel-access {
+      --access-ink: #17253d;
+      --access-muted: #475569;
+      --access-divider: #dbe4ef;
+      --access-hover: #edf3fa;
+      --access-blue: #2563eb;
+      --access-drawer-width: clamp(27rem, 31vw, 34rem);
+      min-width: 0;
+      padding: 0.5rem clamp(0rem, 1.8vw, 2rem) 1.5rem;
+      color: var(--access-ink);
+      text-align: start;
+    }
+    .admin-access-title { margin: 0 0 0.625rem; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 700; letter-spacing: -0.025em; }
+    .admin-access-section { padding-block: 1.25rem; }
+    .admin-access-section + .admin-access-section { border-top: 1px solid var(--access-divider); }
+    .admin-access-section-head, .admin-access-toolbar, .admin-access-section-title,
+    .admin-user-name, .admin-access-row-actions { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+    .admin-access-section-head { justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+    .admin-access-section:last-of-type .admin-access-section-head { margin-bottom: 0; }
+    .admin-access-section-title > svg { width: 1.25rem; height: 1.25rem; flex: none; color: var(--access-muted); }
+    .admin-access-section-title h4 { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; }
+    .admin-access-section-title p, .admin-role-hint { color: var(--access-muted); font-size: 0.875rem; }
+    .admin-access-search { display: flex; align-items: center; position: relative; min-width: 0; }
+    .admin-access-search > svg { position: absolute; inset-inline-start: 0.75rem; width: 1rem; height: 1rem; color: var(--access-muted); pointer-events: none; }
+    #admin-panel-access .admin-access-search input, #admin-panel-access .admin-drawer-field :is(input, select) {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.75rem;
+      border: 1px solid var(--access-divider);
+      border-radius: 0.625rem;
+      background: #fff;
+      box-shadow: none;
+      padding: 0.625rem 0.75rem;
+      color: var(--access-ink);
+      font-size: 0.9375rem;
+    }
+    #admin-panel-access .admin-access-search input { width: clamp(10rem, 24vw, 22rem); padding-inline-start: 2.25rem; }
+    .admin-access-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding-inline: 0.875rem;
+      border-radius: 0.625rem;
+      font-size: 0.875rem;
+      font-weight: 650;
+      transition: background-color 150ms ease-out, transform 150ms ease-out;
+    }
+    .admin-access-button svg, .admin-user-name > svg, .admin-role-row summary svg { width: 1rem; height: 1rem; flex: none; }
+    .admin-access-button:active:not(:disabled), .admin-role-row summary:active { transform: scale(0.98); }
+    .admin-access-button:disabled { opacity: 0.5; pointer-events: none; }
+    .admin-access-primary { background: var(--access-blue); color: #fff; }
+    .admin-access-primary:hover { background: #1d4ed8; }
+    .admin-access-secondary { border: 1px solid var(--access-divider); background: #fff; color: var(--access-ink); }
+    .admin-access-secondary:hover, .admin-access-icon:hover { background: var(--access-hover); }
+    .admin-access-icon { width: 2.75rem; padding: 0; color: var(--access-muted); }
+    .admin-access-danger:hover { background: #fff1f2; color: #be123c; }
+    #admin-panel-access :is(button, input, select, summary):focus-visible,
+    body #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav button:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+    }
+    #app-shell #admin-users-table {
+      width: 100%;
+      table-layout: fixed;
+      background: transparent;
+      color: var(--access-ink);
+      font-size: 0.875rem;
+      text-align: start;
+    }
+    #app-shell #admin-users-table :is(thead, th) { background: transparent; }
+    #admin-users-table :is(th, td) { padding: 0.625rem 0.5rem; border-bottom: 1px solid var(--access-divider); overflow-wrap: anywhere; text-align: start; }
+    #admin-users-table th { color: var(--access-muted); font-weight: 650; }
+    #admin-users-table th:nth-child(1) { width: 32%; }
+    #admin-users-table th:nth-child(2), #admin-users-table th:nth-child(3) { width: 17%; }
+    #admin-users-table th:nth-child(4) { width: 10%; }
+    #admin-users-table th:nth-child(5) { width: 12%; }
+    #admin-users-table th:last-child { width: 6.75rem; }
+    .admin-user-name, .admin-role-name { gap: 0.625rem; }
+    .admin-user-name small { display: block; color: var(--access-muted); font-size: 0.8125rem; }
+    .admin-access-row-actions { justify-content: flex-end; gap: 0.125rem; }
+    .admin-access-row-actions > button { flex: 0 0 2.75rem; }
+    .admin-access-pill { display: inline-block; padding: 0.1875rem 0.625rem; border-radius: 9999px; background: #eaf0f7; color: #334155; font-size: 0.75rem; font-weight: 650; }
+    .admin-access-active { background: #e6f6ed; color: #166534; }
+    .admin-access-self { background: #e8f0ff; color: #1d4ed8; }
+    #admin-panel-access #admin-roles-list { padding: 0; }
+    .admin-role-row { border-bottom: 1px solid var(--access-divider); }
+    .admin-role-row summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 2.75rem;
+      padding: 0.625rem 0.5rem;
+      list-style: none;
+      cursor: pointer;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+    .admin-role-row summary::-webkit-details-marker { display: none; }
+    .admin-role-row summary:hover, .admin-role-row[open] summary { background: var(--access-hover); }
+    .admin-role-name { display: flex; align-items: center; min-width: 0; }
+    .admin-role-pages { color: var(--access-muted); }
+    .admin-role-row[open] .admin-role-chevron { transform: rotate(180deg); }
+    .admin-role-editor { padding: 0.75rem; }
+    .admin-role-hint { margin-block-end: 0.625rem; }
+    .admin-permission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.5rem; }
+    #admin-panel-access .admin-permission-grid > :is(div, label) {
+      padding: 0.25rem 0.75rem;
+      border: 1px solid var(--access-divider);
+      border-radius: 0.625rem;
+      background: #fff;
+      box-shadow: none;
+    }
+    #admin-panel-access :is(.admin-permission-grid, .admin-role-editor, .admin-access-role-drawer) label:not(.admin-drawer-field),
+    .admin-role-editor button { min-height: 2.75rem; }
+    #admin-panel-access .admin-permission-grid input[type="checkbox"]:not(.sr-only) { flex: none; }
+    .admin-access-role-drawer .admin-permission-grid { grid-template-columns: 1fr; }
+    .admin-role-columns {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 1rem;
+      gap: 0.75rem;
+      padding: 0.625rem 0.5rem;
+      border-bottom: 1px solid var(--access-divider);
+      color: var(--access-muted);
+      font-size: 0.875rem;
+      font-weight: 650;
+    }
+    @media (min-width: 768px) {
+      .admin-role-columns:has(+ #admin-roles-list details) { display: grid; }
+    }
+    @media (min-width: 1280px) {
+      #admin-panel-access:has(> .admin-access-drawer[open]) { padding-inline-end: calc(var(--access-drawer-width) + 1rem); }
+    }
+    .admin-access-switch { position: relative; display: flex; flex: none; align-items: center; gap: 0.625rem; min-height: 2.75rem; cursor: pointer; font-size: 0.875rem; font-weight: 650; }
+    .admin-access-switch input { position: absolute; inset-inline-start: 0; width: 2.75rem; height: 2.75rem; opacity: 0; cursor: inherit; }
+    .admin-access-switch input + span { width: 2.75rem; height: 1.5rem; border-radius: 9999px; background: #64748b; padding: 0.1875rem; display: flex; align-items: center; }
+    .admin-access-switch input + span::before { content: ""; width: 1.125rem; height: 1.125rem; background: #fff; border-radius: 50%; }
+    .admin-access-switch input:checked + span { background: var(--access-blue); justify-content: end; }
+    .admin-access-switch input:focus-visible + span { outline: 2px solid var(--access-blue); outline-offset: 3px; }
+    .admin-access-switch input:disabled + span { opacity: 0.5; }
+    .admin-access-doctor { justify-content: space-between; }
+    .admin-access-doctor input { inset-inline-start: auto; inset-inline-end: 0; }
+    .admin-access-doctor small { display: block; color: var(--access-muted); font-size: 0.8125rem; font-weight: 400; }
+    .admin-access-drawer {
+      position: fixed;
+      inset: 0;
+      margin: 0;
+      margin-inline-start: auto;
+      width: min(100%, var(--access-drawer-width));
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      overflow: hidden;
+      border: 0;
+      background: #fff;
+      color: var(--access-ink);
+      box-shadow: 0 8px 40px #0f172a22;
+    }
+    .admin-access-drawer::backdrop { background: rgb(15 23 42 / 12%); backdrop-filter: blur(1px); }
+    body:has(.admin-access-drawer[open]) { overflow: hidden; }
+    .admin-access-drawer form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+    .admin-drawer-header, .admin-drawer-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.625rem; padding: 1rem 1.5rem; }
+    .admin-drawer-header { padding-top: max(1rem, env(safe-area-inset-top)); }
+    .admin-drawer-header h4 { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; }
+    .admin-drawer-body { display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem 1.5rem 1rem; overflow-y: auto; overscroll-behavior: contain; }
+    .admin-drawer-field { display: grid; gap: 0.375rem; font-size: 0.875rem; font-weight: 650; }
+    .admin-drawer-field :is(input, select) { font-weight: 400; }
+    .admin-drawer-password { position: relative; }
+    #admin-panel-access .admin-drawer-password input { padding-inline-end: 3rem; }
+    .admin-drawer-password button { position: absolute; inset-inline-end: 0; inset-block-start: 0; }
+    .admin-drawer-footer { justify-content: flex-end; border-top: 1px solid var(--access-divider); padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    .admin-access-empty { display: grid; justify-items: center; gap: 0.5rem; padding: 1.5rem; text-align: center; }
+    .admin-access-empty p { color: var(--access-muted); }
+    .admin-access-empty-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #e8f0ff; color: #1d4ed8; }
+    .admin-access-empty-icon svg { width: 1.125rem; height: 1.125rem; }
+    .admin-access-skeleton { display: block; min-height: 2.75rem; border-radius: 0.5rem; background: #dbe4ef; animation: admin-access-pulse 1.4s ease-in-out infinite alternate; }
+    @keyframes admin-access-pulse { to { opacity: 0.45; } }
+    @media (max-width: 767px) {
+      .admin-access-section-head { flex-wrap: wrap; }
+      .admin-access-toolbar { width: 100%; }
+      .admin-access-toolbar > button { flex-shrink: 0; }
+      .admin-access-search { flex: 1; }
+      #admin-panel-access .admin-access-search input { width: 100%; }
+      #admin-users-table tbody { padding: 0; }
+      #admin-users-table tbody td::before { color: #475569; font-size: 0.75rem; text-transform: none; letter-spacing: normal; }
+      #admin-users-table tr[data-refresh-key] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #admin-users-table tr[data-refresh-key] > td { display: block; }
+      #admin-users-table tr[data-refresh-key] > :is(td:first-child, td:last-child) { grid-column: 1 / -1; }
+      #admin-users-table tr[data-refresh-key] > td:not(:first-child, :last-child)::before { display: block; margin-bottom: 0.125rem; }
+      #admin-users-table tr[data-refresh-key] > td:last-child { padding-block: 0 !important; }
+      #admin-users-table tr[data-refresh-key] > td:last-child::before { display: none; }
+      #admin-users-table tbody tr[data-refresh-key] > td:last-child > div { justify-content: flex-end; }
+      .admin-role-row summary { grid-template-columns: minmax(0, 1fr) auto; }
+      .admin-role-pages { grid-row: 2; grid-column: 1; padding-inline-start: 1.625rem; }
+      .admin-role-chevron { grid-row: 1; grid-column: 2; }
+      .admin-access-drawer { inset-block-start: auto; height: min(90dvh, 52rem); margin: 0 auto; width: 100%; border-radius: 1rem 1rem 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .admin-access-button { transition: none; }
+      .admin-access-skeleton { animation: none; }
+    }
+  </style>
   <link rel="stylesheet" href="lumin-invoice-cards.css?v=3" />
   <link rel="stylesheet" href="lumin-backgrounds.css?v=1" />
   <link rel="stylesheet" href="lumin-whatsapp-actions.css?v=2" />
@@ -7012,7 +7250,7 @@
     <section id="view-admin" class="hidden space-y-6">
       <div class="app-page-bar"><div class="app-page-heading"><span class="app-page-icon" aria-hidden="true"><i data-lucide="shield-check"></i></span><h2 class="app-page-title">Admin</h2></div></div>
 
-      <div class="flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xs" role="tablist" aria-label="Administration sections">
+      <div class="admin-section-nav flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xs" role="tablist" aria-label="Administration sections">
         <button id="admin-tab-access" type="button" role="tab" aria-selected="true" aria-controls="admin-panel-access" onclick="switchAdminTab('access')" class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-black text-white transition">
           <i data-lucide="users-round" class="h-4 w-4"></i> Users &amp; access
         </button>
@@ -7224,176 +7462,168 @@
         </div>
       </div>
 
-      <div id="admin-panel-access" role="tabpanel" aria-labelledby="admin-tab-access" class="space-y-6">
-      <div class="flex flex-col gap-4 rounded-2xl border border-blue-200 bg-gradient-to-br from-white to-blue-50/70 p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-start gap-3">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><i data-lucide="clock-3" class="h-5 w-5"></i></span>
-          <div>
-            <h3 class="text-sm font-black text-slate-800">App time format</h3>
-            <p class="mt-1 text-xs leading-5 text-slate-500">Use a 12-hour clock with AM and PM throughout the clinic app. Turn it off for 24-hour time.</p>
-            <p id="admin-time-format-preview" class="mt-2 text-[11px] font-black text-blue-700">Example: 08:00–17:30</p>
-          </div>
-        </div>
-        <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-blue-200 bg-white px-4 py-3 shadow-sm sm:min-w-56">
-          <span><span class="block text-xs font-black text-slate-700">12-hour clock</span><span class="mt-0.5 block text-[10px] font-bold text-slate-400">Show AM / PM</span></span>
-          <span class="relative inline-flex shrink-0 items-center">
-            <input id="admin-time-format-toggle" type="checkbox" onchange="saveClinicTimeFormat(this.checked, this)" class="peer sr-only" />
-            <span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2"></span>
-            <span class="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5"></span>
-          </span>
-        </label>
-        <p id="admin-time-format-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold sm:basis-full" role="status"></p>
-      </div>
-      <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <form id="create-login-user-form" onsubmit="handleCreateLoginUser(event)" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><i data-lucide="user-plus" class="h-4 w-4"></i></span>
-            <div>
-              <h3 class="text-sm font-black text-slate-800">Add login user</h3>
-              <p class="text-xs text-slate-400">The email is confirmed immediately.</p>
+      <div id="admin-panel-access" role="tabpanel" aria-labelledby="admin-tab-access" data-admin-access-content>
+        <h3 class="admin-access-title">Users &amp; access</h3>
+
+        <section class="admin-access-section" aria-labelledby="admin-login-users-title">
+          <div class="admin-access-section-head">
+            <div class="admin-access-section-title">
+              <i data-lucide="users-round" aria-hidden="true"></i>
+              <div><h4 id="admin-login-users-title">Login users</h4><p>Staff who can log in to the clinic app.</p></div>
+            </div>
+            <div class="admin-access-toolbar">
+              <label class="admin-access-search">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input id="admin-user-search" type="search" autocomplete="off" aria-label="Search login users" placeholder="Search login users" oninput="renderAdminUsers()" />
+              </label>
+              <button id="admin-add-user" class="admin-access-button admin-access-primary" type="button" aria-haspopup="dialog" onclick="openAdminAccessDrawer('user')"><i data-lucide="plus" aria-hidden="true"></i><span>Add user</span></button>
             </div>
           </div>
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label>
-              <span class="mb-1.5 block text-xs font-bold text-slate-600">Full name</span>
-              <input id="admin-user-full-name" required minlength="2" maxlength="100" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
-            </label>
-            <label>
-              <span class="mb-1.5 block text-xs font-bold text-slate-600">Login name</span>
-              <input id="admin-user-login-name" required minlength="2" maxlength="50" autocomplete="off" placeholder="e.g. dr sara" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
-            </label>
-          </div>
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label>
-              <span class="mb-1.5 block text-xs font-bold text-slate-600">User type</span>
-              <select id="admin-user-role" required class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></select>
-            </label>
-            <label>
-              <span class="mb-1.5 block text-xs font-bold text-slate-600">Email address</span>
-              <input id="admin-user-email" type="email" required autocomplete="off" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
-            </label>
-          </div>
-          <label>
-            <span class="mb-1.5 block text-xs font-bold text-slate-600">Temporary password</span>
-            <input id="admin-user-password" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
-          </label>
-          <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <span>
-              <span class="block text-xs font-black text-slate-700">Doctor</span>
-              <span class="mt-0.5 block text-[11px] text-slate-400">Allow this user to receive assigned appointments.</span>
-            </span>
-            <span class="relative inline-flex shrink-0 items-center">
-              <input id="admin-user-is-doctor" type="checkbox" class="peer sr-only" />
-              <span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2"></span>
-              <span class="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5"></span>
-            </span>
-          </label>
-          <p id="admin-user-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold" role="status"></p>
-          <button id="admin-create-user-button" type="submit" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">
-            <i data-lucide="user-plus" class="h-4 w-4"></i> Create login
-          </button>
-        </form>
-
-        <form id="create-role-form" onsubmit="handleCreateRole(event)" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><i data-lucide="badge-check" class="h-4 w-4"></i></span>
-            <div>
-              <h3 class="text-sm font-black text-slate-800">Create user type</h3>
-              <p class="text-xs text-slate-400">Name the type and select its pages.</p>
-            </div>
-          </div>
-          <label>
-            <span class="mb-1.5 block text-xs font-bold text-slate-600">Type name</span>
-            <input id="admin-role-name" required minlength="2" maxlength="60" placeholder="e.g. Receptionist" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
-          </label>
-          <fieldset>
-            <legend class="mb-2 text-xs font-bold text-slate-600">Pages this type can view</legend>
-            <div id="new-role-permissions" class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <div class="rounded-xl border border-blue-200 bg-blue-50/50 p-3"><label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" value="patients" onchange="syncNewRoleLoyaltyToggle()" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Patients</label><label class="mt-2 flex min-h-11 cursor-pointer items-center justify-between gap-2 border-t border-blue-200 pt-2 text-sm font-bold text-blue-800"><span><span class="block">Show Loyalty tab</span><span class="mt-1 block text-xs font-normal">Includes managing patient membership, points, and rewards.</span></span><span class="relative inline-flex shrink-0 items-center"><input id="admin-role-loyalty" type="checkbox" role="switch" disabled class="peer sr-only" /><span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4"></span></span></label></div>
-              <div class="inv-permissions"><label><input type="checkbox" value="inventory">Inventory</label><label><input type="checkbox" value="inventory_manage">Manage inventory items and categories</label><label><input type="checkbox" value="inventory_receive">Receive inventory stock</label><label><input type="checkbox" value="inventory_use">Record inventory usage</label><label><input type="checkbox" value="inventory_adjust">Set opening stock and reverse movements</label></div>
-              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="chart" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Clinical Chart</label>
-              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="appointments" onchange="syncNewRoleAppointmentModifyToggle()" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Appointments</label>
-              <div class="rounded-xl border border-violet-200 bg-violet-50/50 p-3">
-                <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" value="finances" onchange="syncNewRoleFinanceDeptsToggle()" class="h-4 w-4 rounded border-slate-300 text-violet-600" /> Finances</label>
-                <label class="mt-2 flex cursor-pointer items-center justify-between gap-2 border-t border-violet-200/70 pt-2 text-[10px] font-black text-violet-800">
-                  <span><span class="block">Dashboard invoices</span><span class="mt-0.5 block font-semibold text-violet-600">Show the invoice panel on the Dashboard.</span></span>
-                  <span class="relative inline-flex shrink-0 items-center">
-                    <input id="admin-role-dashboard-invoices" type="checkbox" class="peer sr-only" />
-                    <span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2"></span>
-                    <span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4"></span>
-                  </span>
-                </label>
-                <label class="mt-2 flex cursor-pointer items-center justify-between gap-2 border-t border-violet-200/70 pt-2 text-[10px] font-black text-violet-800">
-                  <span><span class="block">Show Depts tab</span><span class="mt-0.5 block font-semibold text-violet-600">Show patient unpaid invoices and contact actions.</span></span>
-                  <span class="relative inline-flex shrink-0 items-center">
-                    <input id="admin-role-finance-depts" type="checkbox" role="switch" disabled class="peer sr-only" />
-                    <span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2 peer-disabled:opacity-50"></span>
-                    <span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4 peer-disabled:opacity-70"></span>
-                  </span>
-                </label>
-              </div>
-              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="analytics" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Analytics</label>
-              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="hr" onchange="syncNewRoleHrModifyToggle()" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> HR</label>
-              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="implants" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Implant Progress</label>
-              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="prices" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Prices</label>
-            </div>
-          </fieldset>
-          <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3">
-            <span>
-              <span class="block text-xs font-black text-slate-700">Can modify appointments</span>
-              <span id="new-role-appointment-access-label" class="mt-0.5 block text-[11px] text-slate-400">Enable Appointments access first.</span>
-            </span>
-            <span class="relative inline-flex shrink-0 items-center">
-              <input id="admin-role-appointment-modify" type="checkbox" disabled onchange="updateNewRoleAppointmentModifyLabel()" class="peer sr-only" />
-              <span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-emerald-600 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500 peer-focus-visible:ring-offset-2"></span>
-              <span class="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5 peer-disabled:opacity-70"></span>
-            </span>
-          </label>
-          <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50/60 px-4 py-3">
-            <span><span class="block text-xs font-black text-slate-700">Can manage HR &amp; payroll</span><span id="new-role-hr-access-label" class="mt-0.5 block text-[11px] text-slate-400">Enable HR access first.</span></span>
-            <span class="relative inline-flex shrink-0 items-center"><input id="admin-role-hr-modify" type="checkbox" disabled onchange="updateNewRoleHrModifyLabel()" class="peer sr-only" /><span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-rose-600 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5 peer-disabled:opacity-70"></span></span>
-          </label>
-          <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3">
-            <span>
-              <span class="block text-xs font-black text-slate-700">Incoming WhatsApp notifications</span>
-              <span class="mt-0.5 block text-[11px] text-slate-400">Send push notifications to this user type for incoming patient WhatsApp messages.</span>
-            </span>
-            <span class="relative inline-flex shrink-0 items-center">
-              <input id="admin-role-whatsapp-notifications" type="checkbox" class="peer sr-only" />
-              <span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-emerald-600 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500 peer-focus-visible:ring-offset-2"></span>
-              <span class="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5"></span>
-            </span>
-          </label>
-          <p id="admin-role-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold" role="status"></p>
-          <button id="admin-create-role-button" type="submit" class="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-wait disabled:opacity-60">
-            <i data-lucide="plus" class="h-4 w-4"></i> Create type
-          </button>
-        </form>
-      </div>
-
-      <div class="rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div class="border-b border-slate-100 p-5">
-          <h3 class="text-sm font-black text-slate-800">User types and page access</h3>
-          <p class="mt-1 text-xs text-slate-400">Changes apply the next time users navigate or sign in.</p>
-          <p id="admin-roles-list-message" class="hidden mt-3 rounded-xl px-3 py-2 text-xs font-bold" role="status"></p>
-        </div>
-        <div id="admin-roles-list" class="grid grid-cols-1 gap-4 p-5 lg:grid-cols-2"></div>
-      </div>
-
-      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div class="border-b border-slate-100 p-5">
-          <h3 class="text-sm font-black text-slate-800">Login users</h3>
-          <p class="mt-1 text-xs text-slate-400">Choose who is a doctor, change user types, or deactivate access. Only active doctors appear when assigning an appointment.</p>
-        </div>
-        <div class="mobile-scroll-region overflow-x-auto">
-          <table id="admin-users-table" class="mobile-card-table w-full min-w-[1040px] text-left text-sm">
-            <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <tr><th class="px-5 py-3.5">User</th><th class="px-5 py-3.5">Login name</th><th class="px-5 py-3.5">Email</th><th class="px-5 py-3.5">Type</th><th class="px-5 py-3.5">Doctor</th><th class="px-5 py-3.5">Active</th><th class="px-5 py-3.5 text-right">Action</th></tr>
-            </thead>
-            <tbody id="admin-users-table-body" class="divide-y divide-slate-100"></tbody>
+          <p id="admin-user-message" class="hidden" role="status"></p>
+          <table id="admin-users-table" class="mobile-card-table">
+            <thead><tr><th scope="col">Full name</th><th scope="col">Login name</th><th scope="col">User type</th><th scope="col">Doctor</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="admin-users-table-body">
+              <tr aria-busy="true"><td colspan="6"><span class="admin-access-skeleton"></span><span class="sr-only">Loading users…</span></td></tr>
+            </tbody>
           </table>
-        </div>
-      </div>
+        </section>
+
+        <section class="admin-access-section" aria-labelledby="admin-user-types-title">
+          <div class="admin-access-section-head">
+            <div class="admin-access-section-title">
+              <i data-lucide="layers" aria-hidden="true"></i>
+              <div><h4 id="admin-user-types-title">User types</h4><p>Roles that group permissions and page access.</p></div>
+            </div>
+            <button class="admin-access-button admin-access-secondary" type="button" aria-haspopup="dialog" onclick="openAdminAccessDrawer('role')"><i data-lucide="plus" aria-hidden="true"></i><span>Create user type</span></button>
+          </div>
+          <p id="admin-roles-list-message" class="hidden" role="status"></p>
+          <div class="admin-role-columns" aria-hidden="true"><span>Type name</span><span>Pages this type can view</span></div>
+          <div id="admin-roles-list"><div class="admin-access-skeleton" aria-busy="true"><span class="sr-only">Loading user types…</span></div></div>
+        </section>
+
+        <section class="admin-access-section" aria-labelledby="admin-clock-title">
+          <div class="admin-access-section-head">
+            <div class="admin-access-section-title">
+              <i data-lucide="clock-3" aria-hidden="true"></i>
+              <div><h4 id="admin-clock-title">App time format</h4><p id="admin-time-format-preview">Example: 08:00–17:30</p></div>
+            </div>
+            <label class="admin-access-switch">
+              <input id="admin-time-format-toggle" type="checkbox" role="switch" onchange="saveClinicTimeFormat(this.checked, this)" />
+              <span aria-hidden="true"></span><span>12-hour clock</span>
+            </label>
+          </div>
+          <p id="admin-time-format-message" class="hidden" role="status"></p>
+        </section>
+
+        <dialog id="admin-user-drawer" class="admin-access-drawer" aria-labelledby="admin-user-drawer-title" oncancel="if (document.getElementById('admin-create-user-button').disabled) event.preventDefault()" onclose="resetAdminAccessDrawer('user')">
+          <form id="create-login-user-form" onsubmit="handleCreateLoginUser(event)">
+            <header class="admin-drawer-header">
+              <h4 id="admin-user-drawer-title">Add user</h4>
+              <button class="admin-access-button admin-access-icon" type="button" aria-label="Close" onclick="closeAdminAccessDrawer('user')"><i data-lucide="x" aria-hidden="true"></i></button>
+            </header>
+            <div class="admin-drawer-body">
+              <label class="admin-drawer-field"><span>Full name</span><input id="admin-user-full-name" required minlength="2" maxlength="100" autocomplete="name" autofocus /></label>
+              <label class="admin-drawer-field"><span>Login name</span><input id="admin-user-login-name" required minlength="2" maxlength="50" autocomplete="off" /></label>
+              <label class="admin-drawer-field"><span>Email address</span><input id="admin-user-email" type="email" required autocomplete="off" dir="ltr" /></label>
+              <label class="admin-drawer-field"><span>User type</span><select id="admin-user-role" required><option value="" disabled selected>Select a user type</option></select></label>
+              <div class="admin-drawer-field">
+                <label for="admin-user-password">Temporary password</label>
+                <div class="admin-drawer-password">
+                  <input id="admin-user-password" type="password" required minlength="8" autocomplete="new-password" />
+                  <button id="admin-user-password-visibility" class="admin-access-button admin-access-icon" type="button" aria-label="Show password" aria-pressed="false" onclick="toggleAdminUserPassword()"><i data-lucide="eye" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <label class="admin-access-switch admin-access-doctor">
+                <span><strong>Doctor</strong><small>Allow appointment assignments.</small></span>
+                <input id="admin-user-is-doctor" type="checkbox" role="switch" />
+                <span aria-hidden="true"></span>
+              </label>
+              <p id="admin-user-drawer-message" class="hidden" role="alert"></p>
+            </div>
+            <footer class="admin-drawer-footer">
+              <button type="button" class="admin-access-button admin-access-secondary" onclick="closeAdminAccessDrawer('user')">Cancel</button>
+              <button id="admin-create-user-button" type="submit" class="admin-access-button admin-access-primary">Create login</button>
+            </footer>
+          </form>
+        </dialog>
+
+        <dialog id="admin-role-drawer" class="admin-access-drawer admin-access-role-drawer" aria-labelledby="admin-role-drawer-title" oncancel="if (document.getElementById('admin-create-role-button').disabled) event.preventDefault()" onclose="resetAdminAccessDrawer('role')">
+          <form id="create-role-form" onsubmit="handleCreateRole(event)">
+            <header class="admin-drawer-header">
+              <h4 id="admin-role-drawer-title">Create user type</h4>
+              <button class="admin-access-button admin-access-icon" type="button" aria-label="Close" onclick="closeAdminAccessDrawer('role')"><i data-lucide="x" aria-hidden="true"></i></button>
+            </header>
+            <div class="admin-drawer-body">
+              <label class="admin-drawer-field">
+                <span>Type name</span>
+                <input id="admin-role-name" autofocus required minlength="2" maxlength="60" placeholder="e.g. Receptionist" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+              </label>
+              <fieldset>
+                <legend class="mb-2 text-xs font-bold text-slate-600">Pages this type can view</legend>
+                <div id="new-role-permissions" class="admin-permission-grid">
+                  <div class="rounded-xl border border-slate-200 bg-blue-50/50 p-3"><label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" value="patients" onchange="syncNewRoleLoyaltyToggle()" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Patients</label><label class="mt-2 flex min-h-11 cursor-pointer items-center justify-between gap-2 border-t border-slate-200 pt-2 text-sm font-bold text-blue-800"><span><span class="block">Show Loyalty tab</span><span class="mt-1 block text-xs font-normal">Includes managing patient membership, points, and rewards.</span></span><span class="relative inline-flex shrink-0 items-center"><input id="admin-role-loyalty" type="checkbox" role="switch" disabled class="peer sr-only" /><span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4"></span></span></label></div>
+                  <div class="inv-permissions"><label><input type="checkbox" value="inventory">Inventory</label><label><input type="checkbox" value="inventory_manage">Manage inventory items and categories</label><label><input type="checkbox" value="inventory_receive">Receive inventory stock</label><label><input type="checkbox" value="inventory_use">Record inventory usage</label><label><input type="checkbox" value="inventory_adjust">Set opening stock and reverse movements</label></div>
+                  <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="chart" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Clinical Chart</label>
+                  <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="appointments" onchange="syncNewRoleAppointmentModifyToggle()" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Appointments</label>
+                  <div class="rounded-xl border border-slate-200 bg-violet-50/50 p-3">
+                    <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" value="finances" onchange="syncNewRoleFinanceDeptsToggle()" class="h-4 w-4 rounded border-slate-300 text-violet-600" /> Finances</label>
+                    <label class="mt-2 flex cursor-pointer items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[10px] font-black text-violet-800">
+                      <span><span class="block">Dashboard invoices</span><span class="mt-0.5 block font-semibold text-violet-600">Show the invoice panel on the Dashboard.</span></span>
+                      <span class="relative inline-flex shrink-0 items-center">
+                        <input id="admin-role-dashboard-invoices" type="checkbox" class="peer sr-only" />
+                        <span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2"></span>
+                        <span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4"></span>
+                      </span>
+                    </label>
+                    <label class="mt-2 flex cursor-pointer items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[10px] font-black text-violet-800">
+                      <span><span class="block">Show Debts tab</span><span class="mt-0.5 block font-semibold text-violet-600">Show patient unpaid invoices and contact actions.</span></span>
+                      <span class="relative inline-flex shrink-0 items-center">
+                        <input id="admin-role-finance-depts" type="checkbox" role="switch" disabled class="peer sr-only" />
+                        <span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2 peer-disabled:opacity-50"></span>
+                        <span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4 peer-disabled:opacity-70"></span>
+                      </span>
+                    </label>
+                  </div>
+                  <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="analytics" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Analytics</label>
+                  <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="hr" onchange="syncNewRoleHrModifyToggle()" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> HR</label>
+                  <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="implants" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Implant Progress</label>
+                  <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs font-bold text-slate-600"><input type="checkbox" value="prices" class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Prices</label>
+                </div>
+              </fieldset>
+              <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-amber-50/60 px-4 py-3">
+                <span>
+                  <span class="block text-xs font-black text-slate-700">Can modify appointments</span>
+                  <span id="new-role-appointment-access-label" class="mt-0.5 block text-[11px] text-slate-400">Enable Appointments access first.</span>
+                </span>
+                <span class="relative inline-flex shrink-0 items-center">
+                  <input id="admin-role-appointment-modify" type="checkbox" disabled onchange="updateNewRoleAppointmentModifyLabel()" class="peer sr-only" />
+                  <span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-emerald-600 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500 peer-focus-visible:ring-offset-2"></span>
+                  <span class="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5 peer-disabled:opacity-70"></span>
+                </span>
+              </label>
+              <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-rose-50/60 px-4 py-3">
+                <span><span class="block text-xs font-black text-slate-700">Can manage HR &amp; payroll</span><span id="new-role-hr-access-label" class="mt-0.5 block text-[11px] text-slate-400">Enable HR access first.</span></span>
+                <span class="relative inline-flex shrink-0 items-center"><input id="admin-role-hr-modify" type="checkbox" disabled onchange="updateNewRoleHrModifyLabel()" class="peer sr-only" /><span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-rose-600 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5 peer-disabled:opacity-70"></span></span>
+              </label>
+              <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-emerald-50/60 px-4 py-3">
+                <span>
+                  <span class="block text-xs font-black text-slate-700">Incoming WhatsApp notifications</span>
+                  <span class="mt-0.5 block text-[11px] text-slate-400">Send push notifications to this user type for incoming patient WhatsApp messages.</span>
+                </span>
+                <span class="relative inline-flex shrink-0 items-center">
+                  <input id="admin-role-whatsapp-notifications" type="checkbox" class="peer sr-only" />
+                  <span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-emerald-600 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500 peer-focus-visible:ring-offset-2"></span>
+                  <span class="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5"></span>
+                </span>
+              </label>
+              <p id="admin-role-message" class="hidden" role="alert"></p>
+            </div>
+            <footer class="admin-drawer-footer">
+              <button type="button" class="admin-access-button admin-access-secondary" onclick="closeAdminAccessDrawer('role')">Cancel</button>
+              <button id="admin-create-role-button" type="submit" class="admin-access-button admin-access-primary">Create type</button>
+            </footer>
+          </form>
+        </dialog>
       </div>
 
       <div id="admin-panel-print-forms" role="tabpanel" aria-labelledby="admin-tab-print-forms" class="hidden space-y-6">
@@ -10246,6 +10476,7 @@
     let googleCalendarOAuthResultHandled = false;
     let adminRoles = [];
     let adminUsers = [];
+    let adminAccessLoaded = false;
     let activeManagedUserId = null;
     let whatsappMessageTemplates = [];
     let whatsappTemplatesLoaded = false;
@@ -10800,6 +11031,51 @@
     const uiAttributeStates = new WeakMap();
     const TRANSLATABLE_ATTRIBUTES = ['placeholder', 'title', 'aria-label'];
     const ARABIC_UI_TEXT = Object.freeze({
+      "Staff who can log in to the clinic app.": "الموظفون الذين يمكنهم تسجيل الدخول إلى تطبيق العيادة.",
+      "Search login users": "البحث في حسابات تسجيل الدخول",
+      "Add user": "إضافة مستخدم",
+      "Roles that group permissions and page access.": "أنواع المستخدمين تحدد الصلاحيات والصفحات المتاحة.",
+      "Create user type": "إنشاء نوع مستخدم",
+      "Loading users…": "جارٍ تحميل المستخدمين…",
+      "Loading user types…": "جارٍ تحميل أنواع المستخدمين…",
+      "Users & access": "المستخدمون والصلاحيات",
+      "Login users": "حسابات تسجيل الدخول",
+      "User types": "أنواع المستخدمين",
+      "App time format": "تنسيق الوقت في التطبيق",
+      "12-hour clock": "نظام ١٢ ساعة",
+      "Select a user type": "اختر نوع المستخدم",
+      "Temporary password": "كلمة مرور مؤقتة",
+      "Show password": "إظهار كلمة المرور",
+      "Hide password": "إخفاء كلمة المرور",
+      "Allow appointment assignments.": "السماح بتعيين المواعيد لهذا المستخدم.",
+      "Create login": "إنشاء حساب",
+      "Create type": "إنشاء النوع",
+      "Type name": "اسم النوع",
+      "No matching users": "لا يوجد مستخدمون مطابقون",
+      "Try a different name, email, or user type.": "جرّب اسمًا أو بريدًا إلكترونيًا أو نوع مستخدم مختلفًا.",
+      "Clear search": "مسح البحث",
+      "No login users found.": "لا توجد حسابات تسجيل دخول.",
+      "Add the first staff account to get started.": "أضف أول حساب لأحد الموظفين للبدء.",
+      "No user types found.": "لا توجد أنواع مستخدمين.",
+      "All pages": "جميع الصفحات",
+      "No pages": "لا توجد صفحات",
+      "Edit login": "تعديل حساب تسجيل الدخول",
+      "Delete login": "حذف حساب تسجيل الدخول",
+      "Pages this type can view": "الصفحات المتاحة لهذا النوع",
+      "Changes apply the next time users navigate or sign in.": "تُطبّق التغييرات عند التنقل أو تسجيل الدخول مجددًا.",
+      "Show Debts tab": "إظهار تبويب المستحقات",
+      "Email address": "البريد الإلكتروني",
+      "You": "أنت",
+      "Inactive": "غير نشط",
+      "No": "لا",
+      "Creating...": "جارٍ الإنشاء...",
+      "Select at least one page for this user type.": "اختر صفحة واحدة على الأقل لهذا النوع.",
+      "Could not create the user type.": "تعذّر إنشاء نوع المستخدم.",
+      "Could not create the login.": "تعذّر إنشاء حساب تسجيل الدخول.",
+      "Delete type": "حذف النوع",
+      "Save permissions": "حفظ الصلاحيات",
+      "User type created. Reload the page to refresh the list.": "تم إنشاء نوع المستخدم. أعد تحميل الصفحة لتحديث القائمة.",
+      "Login created. Reload the page to refresh the list.": "تم إنشاء الحساب. أعد تحميل الصفحة لتحديث القائمة.",
       "Settlement": "التسوية",
       "Whole month": "الشهر بالكامل",
       "Single day": "يوم واحد",
@@ -11741,6 +12017,7 @@
     function isUiTranslationExcluded(node) {
       const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
       if (element?.closest('.admin-visit-types-card, #modal-appointment-visit-type-form')) return Boolean(element.closest('[data-visit-type-name]'));
+      if (element?.closest('[data-admin-access-content]')) return Boolean(element.closest('[data-admin-access-value]'));
       return Boolean(element?.closest('#view-chart, #view-admin, #view-prices, #view-patient-scans, #patient-media-tooth-picker, .patient-workspace-name, [data-storage-connection-badge], [data-storage-server-dialog], [data-media-user-content]'));
     }
 
@@ -11900,6 +12177,10 @@
       document.getElementById('view-chart')?.setAttribute('dir', 'ltr');
       document.getElementById('view-admin')?.setAttribute('lang', 'en');
       document.getElementById('view-admin')?.setAttribute('dir', 'ltr');
+      const accessPanel = document.getElementById('admin-panel-access');
+      accessPanel?.setAttribute('dir', isArabic ? 'rtl' : 'ltr');
+      accessPanel?.setAttribute('lang', currentUiLanguage);
+      if (adminAccessLoaded) renderAdminUsers();
       const viewPricesEl = document.getElementById('view-prices');
       if (viewPricesEl) viewPricesEl.setAttribute('dir', pricesPageLanguage === 'ar' ? 'rtl' : 'ltr');
       const languageToggle = document.getElementById('settings-language-toggle');
@@ -11907,6 +12188,7 @@
       const mobileTriggerLabel = document.getElementById('mobile-header-trigger-label');
       if (mobileTriggerLabel) mobileTriggerLabel.textContent = isArabic ? 'لومين' : 'Lumin';
       configureAppointmentFormatters();
+      renderAdminTimeFormatPreview();
       appointments = appointments.map(entry => ({
         ...entry,
         time: appointmentTimeFormatter.format(new Date(entry.startAt))
@@ -12204,6 +12486,7 @@
     }
 
     function prepareAuthSurface() {
+      document.querySelectorAll('.admin-access-drawer[open]').forEach(drawer => drawer.close());
       stopStorageConnectionMonitor();
       closeStoragePresetDialog();
       resetUiTheme();
@@ -12597,13 +12880,8 @@
 
     function renderAdminClinicSettings() {
       const toggle = document.getElementById('admin-time-format-toggle');
-      const preview = document.getElementById('admin-time-format-preview');
       if (toggle) toggle.checked = useTwelveHourTime;
-      if (preview) {
-        const morning = new Date(2000, 0, 1, 8, 0);
-        const evening = new Date(2000, 0, 1, 17, 30);
-        preview.textContent = `Example: ${appointmentTimeFormatter.format(morning)}–${appointmentTimeFormatter.format(evening)}`;
-      }
+      renderAdminTimeFormatPreview();
       const diagnosisFeeInput = document.getElementById('admin-diagnosis-fee-default');
       if (diagnosisFeeInput) diagnosisFeeInput.value = String(defaultDiagnosisFee);
       renderAdminAppointmentStatusColors();
@@ -12623,6 +12901,14 @@
         else field.value = value;
       });
       renderAdminWhatsAppDispatchMode();
+    }
+
+    function renderAdminTimeFormatPreview() {
+      const preview = document.getElementById('admin-time-format-preview');
+      if (!preview) return;
+      const morning = new Date(2000, 0, 1, 8, 0);
+      const evening = new Date(2000, 0, 1, 17, 30);
+      preview.textContent = `${currentUiLanguage === 'ar' ? 'مثال' : 'Example'}: ${appointmentTimeFormatter.format(morning)}–${appointmentTimeFormatter.format(evening)}`;
     }
 
     function renderAdminWhatsAppDispatchMode() {
@@ -18528,6 +18814,7 @@
       if (hrSettingsResult.error) throw hrSettingsResult.error;
       adminRoles = rolesResult.data || [];
       adminUsers = usersResult.data || [];
+      adminAccessLoaded = true;
       hrStaffSettings = hrSettingsResult.data || [];
       renderAdminRoleOptions();
       renderAdminRoles();
@@ -18543,7 +18830,10 @@
 
     function renderAdminRoleOptions() {
       const select = document.getElementById('admin-user-role');
-      select.innerHTML = adminRoles.map(role => `<option value="${role.id}">${escapeHtml(role.name)}</option>`).join('');
+      const selectedRole = select.value;
+      const options = adminRoles.map(role => `<option data-admin-access-value value="${role.id}">${escapeHtml(role.name)}</option>`).join('');
+      setStableHtml(select, '<option value="" disabled selected>Select a user type</option>' + options);
+      if (adminRoles.some(role => role.id === selectedRole)) select.value = selectedRole;
     }
 
     function roleHasPermission(role, pageKey) {
@@ -18707,25 +18997,28 @@
 
     function renderAdminRoles() {
       const container = document.getElementById('admin-roles-list');
-      setStableHtml(container, adminRoles.map(role => `
-        <article data-refresh-key="${escapeHtml(String(role.id))}" class="rounded-2xl border ${role.is_admin ? 'border-blue-200 bg-blue-50/40' : 'border-slate-200 bg-white'} p-4">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <h4 class="text-sm font-black text-slate-800">${escapeHtml(role.name)}</h4>
-              <p class="mt-1 text-[11px] font-bold ${role.is_admin ? 'text-blue-600' : 'text-slate-400'}">${role.is_admin ? 'System administrator · full access' : 'Custom user type'}</p>
-            </div>
-            ${role.is_system ? '<i data-lucide="lock-keyhole" class="h-4 w-4 text-blue-500"></i>' : ''}
-          </div>
-          <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+      setStableHtml(container, adminRoles.map(role => {
+        const pages = APP_PAGES.filter(page => roleHasPermission(role, page.key));
+        const pageSummary = role.is_admin ? 'All pages' : pages.map(page => `<span>${escapeHtml(page.label)}</span>`).join(', ') || 'No pages';
+        return `
+        <details data-refresh-key="${escapeHtml(String(role.id))}" class="admin-role-row">
+          <summary>
+            <span class="admin-role-name"><i data-lucide="${role.is_system ? 'shield-check' : 'shield'}" aria-hidden="true"></i><strong data-admin-access-value dir="auto">${escapeHtml(role.name)}</strong></span>
+            <span class="admin-role-pages">${pageSummary}</span>
+            <i class="admin-role-chevron" data-lucide="chevron-down" aria-hidden="true"></i>
+          </summary>
+          <div class="admin-role-editor">
+            <p class="admin-role-hint">Changes apply the next time users navigate or sign in.</p>
+          <div class="admin-permission-grid">
             ${APP_PAGES.map(page => page.key === 'patients' ? `
-              <div class="rounded-lg border border-blue-200 bg-blue-50/50 px-3 py-2"><label class="flex items-center gap-2 text-[11px] font-bold text-slate-600"><input data-role-permission="${role.id}" value="patients" type="checkbox" onchange="syncRoleLoyaltyToggle('${role.id}')" ${roleHasPermission(role, page.key) ? 'checked' : ''} ${role.is_system ? 'disabled' : ''} class="h-4 w-4 rounded border-slate-300 text-blue-600" />${escapeHtml(page.label)}</label><label class="mt-2 flex min-h-11 items-center justify-between gap-2 border-t border-blue-200 pt-2 text-sm font-bold text-blue-800"><span><span class="block">Show Loyalty tab</span><span class="mt-1 block text-xs font-normal">Includes managing patient membership, points, and rewards.</span></span><span class="relative inline-flex shrink-0 items-center"><input data-role-loyalty="${role.id}" type="checkbox" role="switch" ${roleHasPermission(role, 'patients') && roleHasPermission(role, 'loyalty') ? 'checked' : ''} ${role.is_system || !roleHasPermission(role, 'patients') ? 'disabled' : ''} class="peer sr-only" /><span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4"></span></span></label></div>
+              <div class="rounded-lg border border-slate-200 bg-blue-50/50 px-3 py-2"><label class="flex items-center gap-2 text-[11px] font-bold text-slate-600"><input data-role-permission="${role.id}" value="patients" type="checkbox" onchange="syncRoleLoyaltyToggle('${role.id}')" ${roleHasPermission(role, page.key) ? 'checked' : ''} ${role.is_system ? 'disabled' : ''} class="h-4 w-4 rounded border-slate-300 text-blue-600" />${escapeHtml(page.label)}</label><label class="mt-2 flex min-h-11 items-center justify-between gap-2 border-t border-slate-200 pt-2 text-sm font-bold text-blue-800"><span><span class="block">Show Loyalty tab</span><span class="mt-1 block text-xs font-normal">Includes managing patient membership, points, and rewards.</span></span><span class="relative inline-flex shrink-0 items-center"><input data-role-loyalty="${role.id}" type="checkbox" role="switch" ${roleHasPermission(role, 'patients') && roleHasPermission(role, 'loyalty') ? 'checked' : ''} ${role.is_system || !roleHasPermission(role, 'patients') ? 'disabled' : ''} class="peer sr-only" /><span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4"></span></span></label></div>
             ` : page.key === 'appointments' ? `
-              <div class="rounded-lg border border-amber-200 bg-amber-50/50 px-3 py-2">
+              <div class="rounded-lg border border-slate-200 bg-amber-50/50 px-3 py-2">
                 <label class="flex items-center gap-2 text-[11px] font-bold text-slate-600">
                   <input data-role-permission="${role.id}" value="appointments" type="checkbox" onchange="syncRoleAppointmentModifyToggle('${role.id}')" ${roleHasPermission(role, page.key) ? 'checked' : ''} ${role.is_system ? 'disabled' : ''} class="h-4 w-4 rounded border-slate-300 text-blue-600" />
                   ${escapeHtml(page.label)}
                 </label>
-                <label class="mt-2 flex ${role.is_system ? 'cursor-default' : 'cursor-pointer'} items-center justify-between gap-2 border-t border-amber-200/70 pt-2 text-[10px] font-black text-amber-800">
+                <label class="mt-2 flex ${role.is_system ? 'cursor-default' : 'cursor-pointer'} items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[10px] font-black text-amber-800">
                   <span data-role-appointment-mode-label="${role.id}">${roleCanModifyAppointments(role) ? 'Can modify' : 'Read only'}</span>
                   <span class="relative inline-flex shrink-0 items-center">
                     <input data-role-appointment-modify="${role.id}" type="checkbox" onchange="updateRoleAppointmentModifyLabel('${role.id}')" ${roleCanModifyAppointments(role) ? 'checked' : ''} ${role.is_system || !roleHasPermission(role, page.key) ? 'disabled' : ''} class="peer sr-only" />
@@ -18735,23 +19028,23 @@
                 </label>
               </div>
             ` : page.key === 'finances' ? `
-              <div class="rounded-lg border border-violet-200 bg-violet-50/50 px-3 py-2">
+              <div class="rounded-lg border border-slate-200 bg-violet-50/50 px-3 py-2">
                 <label class="flex items-center gap-2 text-[11px] font-bold text-slate-600"><input data-role-permission="${role.id}" value="finances" type="checkbox" onchange="syncRoleFinanceDeptsToggle('${role.id}')" ${roleHasPermission(role, page.key) ? 'checked' : ''} ${role.is_system ? 'disabled' : ''} class="h-4 w-4 rounded border-slate-300 text-violet-600" />${escapeHtml(page.label)}</label>
-                <label class="mt-2 flex ${role.is_system ? 'cursor-default' : 'cursor-pointer'} items-center justify-between gap-2 border-t border-violet-200/70 pt-2 text-[10px] font-black text-violet-800">
+                <label class="mt-2 flex ${role.is_system ? 'cursor-default' : 'cursor-pointer'} items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[10px] font-black text-violet-800">
                   <span><span class="block">Dashboard invoices</span><span class="mt-0.5 block font-semibold text-violet-600">Show the invoice panel on the Dashboard.</span></span>
                   <span class="relative inline-flex shrink-0 items-center"><input data-role-dashboard-invoices="${role.id}" type="checkbox" ${roleShowsDashboardInvoices(role) ? 'checked' : ''} ${role.is_system ? 'disabled' : ''} class="peer sr-only" /><span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4 peer-disabled:opacity-70"></span></span>
                 </label>
-                <label class="mt-2 flex ${role.is_system ? 'cursor-default' : 'cursor-pointer'} items-center justify-between gap-2 border-t border-violet-200/70 pt-2 text-[10px] font-black text-violet-800">
-                  <span><span class="block">Show Depts tab</span><span class="mt-0.5 block font-semibold text-violet-600">Show patient unpaid invoices and contact actions.</span></span>
+                <label class="mt-2 flex ${role.is_system ? 'cursor-default' : 'cursor-pointer'} items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[10px] font-black text-violet-800">
+                  <span><span class="block">Show Debts tab</span><span class="mt-0.5 block font-semibold text-violet-600">Show patient unpaid invoices and contact actions.</span></span>
                   <span class="relative inline-flex shrink-0 items-center"><input data-role-finance-depts="${role.id}" type="checkbox" role="switch" ${roleHasPermission(role, 'finances') && roleShowsFinanceDepts(role) ? 'checked' : ''} ${role.is_system || !roleHasPermission(role, 'finances') ? 'disabled' : ''} class="peer sr-only" /><span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4 peer-disabled:opacity-70"></span></span>
                 </label>
               </div>
             ` : page.key === 'inventory' ? `
               <div class="inv-permissions"><label><input data-role-permission="${role.id}" value="inventory" type="checkbox" ${roleHasPermission(role, 'inventory') ? 'checked' : ''} ${role.is_system ? 'disabled' : ''}>${escapeHtml(page.label)}</label>${LuminInventoryModel.permissions.map(permission => `<label><input data-role-permission="${role.id}" value="${permission.key}" type="checkbox" ${roleHasPermission(role, permission.key) ? 'checked' : ''} ${role.is_system ? 'disabled' : ''}>${escapeHtml(currentUiLanguage === 'ar' ? permission.ar : permission.label)}</label>`).join('')}</div>
             ` : page.key === 'hr' ? `
-              <div class="rounded-lg border border-rose-200 bg-rose-50/50 px-3 py-2">
+              <div class="rounded-lg border border-slate-200 bg-rose-50/50 px-3 py-2">
                 <label class="flex items-center gap-2 text-[11px] font-bold text-slate-600"><input data-role-permission="${role.id}" value="hr" type="checkbox" onchange="syncRoleHrModifyToggle('${role.id}')" ${roleHasPermission(role, page.key) ? 'checked' : ''} ${role.is_system ? 'disabled' : ''} class="h-4 w-4 rounded border-slate-300 text-rose-600" />${escapeHtml(page.label)}</label>
-                <label class="mt-2 flex ${role.is_system ? 'cursor-default' : 'cursor-pointer'} items-center justify-between gap-2 border-t border-rose-200/70 pt-2 text-[10px] font-black text-rose-800"><span data-role-hr-mode-label="${role.id}">${roleCanModifyHr(role) ? 'Can manage payroll' : 'Read only'}</span><span class="relative inline-flex shrink-0 items-center"><input data-role-hr-modify="${role.id}" type="checkbox" onchange="updateRoleHrModifyLabel('${role.id}')" ${roleCanModifyHr(role) ? 'checked' : ''} ${role.is_system || !roleHasPermission(role, page.key) ? 'disabled' : ''} class="peer sr-only" /><span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-rose-600 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4 peer-disabled:opacity-70"></span></span></label>
+                <label class="mt-2 flex ${role.is_system ? 'cursor-default' : 'cursor-pointer'} items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[10px] font-black text-rose-800"><span data-role-hr-mode-label="${role.id}">${roleCanModifyHr(role) ? 'Can manage payroll' : 'Read only'}</span><span class="relative inline-flex shrink-0 items-center"><input data-role-hr-modify="${role.id}" type="checkbox" onchange="updateRoleHrModifyLabel('${role.id}')" ${roleCanModifyHr(role) ? 'checked' : ''} ${role.is_system || !roleHasPermission(role, page.key) ? 'disabled' : ''} class="peer sr-only" /><span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-rose-600 peer-disabled:opacity-50"></span><span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4 peer-disabled:opacity-70"></span></span></label>
               </div>
             ` : `
               <label class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-bold text-slate-600">
@@ -18760,7 +19053,7 @@
               </label>
             `).join('')}
           </div>
-          <label class="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5">
+          <label class="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-emerald-50/60 px-3.5 py-2.5">
             <div class="flex items-center gap-2.5">
               <i data-lucide="message-square" class="h-4 w-4 shrink-0 text-emerald-600"></i>
               <div>
@@ -18780,46 +19073,115 @@
               <button type="button" onclick="saveRolePermissions('${role.id}')" class="rounded-lg bg-slate-900 px-3 py-2 text-[11px] font-black text-white transition hover:bg-slate-700">Save permissions</button>
             </div>
           `}
-        </article>
-      `).join(''));
-      lucide.createIcons();
+          </div>
+        </details>
+        `;
+      }).join('') || '<p class="admin-access-empty">No user types found.</p>', {
+        updateNode(previous, next) {
+          next.open = previous.open;
+          return next;
+        }
+      });
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderAdminUsers() {
+      if (!adminAccessLoaded) return;
       const tbody = document.getElementById('admin-users-table-body');
-      setStableHtml(tbody, adminUsers.map(user => {
+      const query = document.getElementById('admin-user-search').value.trim().toLocaleLowerCase();
+      const labels = ['Login name', 'User type', 'Doctor', 'Status', 'Actions'].map(label => escapeHtml(currentUiLanguage === 'ar' ? arabicUiPhrase(label) : label));
+      const rolesById = new Map(adminRoles.map(role => [role.id, role.name]));
+      const rows = adminUsers.map(user => {
+        const roleName = rolesById.get(user.role_id) || '';
+        if (query && ![user.full_name, user.login_name, user.email, roleName].some(value => String(value || '').toLocaleLowerCase().includes(query))) return '';
         const isCurrentUser = user.user_id === currentSession?.user.id;
-        const roleOptions = adminRoles.map(role => `<option value="${role.id}" ${role.id === user.role_id ? 'selected' : ''}>${escapeHtml(role.name)}</option>`).join('');
+        const userId = escapeHtml(String(user.user_id));
         return `
-          <tr data-refresh-key="${escapeHtml(String(user.user_id))}">
-            <td data-label="User" class="px-5 py-4"><span class="font-bold text-slate-800">${escapeHtml(user.full_name)}</span>${isCurrentUser ? '<span class="ml-2 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-600">You</span>' : ''}</td>
-            <td data-label="Login name" class="px-5 py-4 font-mono text-xs font-bold text-blue-600">${escapeHtml(user.login_name)}</td>
-            <td data-label="Email" class="px-5 py-4 text-slate-500">${escapeHtml(user.email)}</td>
-            <td data-label="Type" class="px-5 py-4"><select data-managed-user-role="${user.user_id}" ${isCurrentUser ? 'disabled' : ''} class="min-w-40 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-600 disabled:bg-slate-100">${roleOptions}</select></td>
-            <td data-label="Doctor" class="px-5 py-4">
-              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-600">
-                <span class="relative inline-flex items-center">
-                  <input data-managed-user-doctor="${user.user_id}" type="checkbox" ${user.is_doctor ? 'checked' : ''} class="peer sr-only" />
-                  <span class="h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2"></span>
-                  <span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4"></span>
-                </span>
-                <span>${user.is_doctor ? 'Doctor' : 'No'}</span>
-              </label>
+          <tr data-refresh-key="${userId}">
+            <td>
+              <div class="admin-user-name">
+                <i data-lucide="user-round" aria-hidden="true"></i>
+                <div><strong data-admin-access-value dir="auto">${escapeHtml(user.full_name)}</strong>${isCurrentUser ? ' <span class="admin-access-pill admin-access-self">You</span>' : ''}
+                  <small data-admin-access-value dir="auto">${escapeHtml(user.email)}</small>
+                </div>
+              </div>
             </td>
-            <td data-label="Active" class="px-5 py-4"><label class="inline-flex items-center gap-2 text-xs font-bold text-slate-600"><input data-managed-user-active="${user.user_id}" type="checkbox" ${user.active ? 'checked' : ''} ${isCurrentUser ? 'disabled' : ''} class="h-4 w-4 rounded border-slate-300 text-blue-600" /> Enabled</label></td>
-            <td data-label="Actions" class="px-5 py-4 text-right"><div class="flex flex-wrap items-center justify-end gap-2">${isCurrentUser ? '<span class="text-[10px] font-bold text-slate-400">Account protected</span>' : ''}<button type="button" onclick="openManagedUserEditor('${user.user_id}')" class="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-[11px] font-black text-violet-700 transition hover:bg-violet-100">Edit login</button><button type="button" data-save-managed-user="${user.user_id}" onclick="updateManagedUser('${user.user_id}')" class="rounded-lg border border-blue-200 px-3 py-2 text-[11px] font-black text-blue-600 transition hover:bg-blue-50">Save access</button>${isCurrentUser ? '' : `<button type="button" data-delete-managed-user="${user.user_id}" onclick="deleteManagedUser('${user.user_id}')" class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-black text-red-600 transition hover:border-red-300 hover:bg-red-100">Delete</button>`}</div></td>
+            <td data-label="${labels[0]}"><bdi data-admin-access-value>${escapeHtml(user.login_name)}</bdi></td>
+            <td data-label="${labels[1]}"><bdi data-admin-access-value>${escapeHtml(roleName || '—')}</bdi></td>
+            <td data-label="${labels[2]}"><span>${user.is_doctor ? 'Yes' : 'No'}</span></td>
+            <td data-label="${labels[3]}"><span class="admin-access-pill ${user.active ? 'admin-access-active' : ''}">${user.active ? 'Active' : 'Inactive'}</span></td>
+            <td data-label="${labels[4]}">
+              <div class="admin-access-row-actions">
+                <button type="button" class="admin-access-button admin-access-icon" aria-label="Edit login" title="Edit login" onclick="openManagedUserEditor('${userId}', this)"><i data-lucide="pencil" aria-hidden="true"></i></button>
+                ${isCurrentUser ? '' : `<button type="button" class="admin-access-button admin-access-icon admin-access-danger" aria-label="Delete login" title="Delete login" data-delete-managed-user="${userId}" onclick="deleteManagedUser('${userId}')"><i data-lucide="trash-2" aria-hidden="true"></i></button>`}
+              </div>
+            </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="7" class="px-5 py-8 text-center text-sm text-slate-400">No login users found.</td></tr>');
+      }).join('');
+      const emptyTitle = query ? 'No matching users' : 'No login users found.';
+      const emptyHint = query ? 'Try a different name, email, or user type.' : 'Add the first staff account to get started.';
+      const emptyAction = query
+        ? '<button class="admin-access-button admin-access-secondary" type="button" onclick="clearAdminUserSearch()">Clear search</button>'
+        : `<button class="admin-access-button admin-access-primary" type="button" onclick="openAdminAccessDrawer('user')">Add user</button>`;
+      setStableHtml(tbody, rows || `<tr><td colspan="6"><div class="admin-access-empty"><span class="admin-access-empty-icon"><i data-lucide="${query ? 'search' : 'users-round'}" aria-hidden="true"></i></span><strong>${emptyTitle}</strong><p>${emptyHint}</p>${emptyAction}</div></td></tr>`);
+      if (window.lucide) lucide.createIcons();
     }
 
-    function openManagedUserEditor(userId) {
+    function clearAdminUserSearch() {
+      const input = document.getElementById('admin-user-search');
+      input.value = '';
+      renderAdminUsers();
+      input.focus({ preventScroll: true });
+    }
+
+    function openAdminAccessDrawer(kind) {
+      if (!hasPageAccess('admin')) return;
+      if (document.getElementById(`admin-create-${kind}-button`).disabled) return;
+      document.getElementById(`admin-${kind}-drawer`).showModal();
+    }
+
+    function closeAdminAccessDrawer(kind) {
+      if (document.getElementById(`admin-create-${kind}-button`).disabled) return;
+      document.getElementById(`admin-${kind}-drawer`).close();
+    }
+
+    function resetAdminAccessDrawer(kind) {
+      const drawer = document.getElementById(`admin-${kind}-drawer`);
+      if (drawer.open) return;
+      drawer.querySelector('form').reset();
+      if (kind === 'user') {
+        toggleAdminUserPassword(false);
+        setAdminMessage('admin-user-drawer-message', '');
+      } else {
+        syncNewRoleLoyaltyToggle();
+        syncNewRoleFinanceDeptsToggle();
+        syncNewRoleAppointmentModifyToggle();
+        syncNewRoleHrModifyToggle();
+        setAdminMessage('admin-role-message', '');
+      }
+    }
+
+    function toggleAdminUserPassword(show = document.getElementById('admin-user-password').type === 'password') {
+      const input = document.getElementById('admin-user-password');
+      const button = document.getElementById('admin-user-password-visibility');
+      input.type = show ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(show));
+      button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      button.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" aria-hidden="true"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openManagedUserEditor(userId, trigger) {
       if (!hasPageAccess('admin')) return;
       const user = adminUsers.find(item => item.user_id === userId);
       if (!user) return;
       activeManagedUserId = userId;
       const isCurrentUser = userId === currentSession?.user.id;
       const roleSelect = document.getElementById('managed-user-role');
+      const saveButton = document.getElementById('managed-user-save');
+      saveButton.disabled = false;
+      saveButton.innerHTML = '<i data-lucide="save" class="h-4 w-4"></i> Save login';
       roleSelect.innerHTML = adminRoles.map(role => `<option value="${role.id}" ${role.id === user.role_id ? 'selected' : ''}>${escapeHtml(role.name)}</option>`).join('');
       roleSelect.disabled = isCurrentUser;
       document.getElementById('managed-user-full-name').value = user.full_name || '';
@@ -18835,6 +19197,7 @@
       document.getElementById('managed-user-modal-summary').textContent = `${user.full_name} · ${user.login_name}`;
       setAdminMessage('managed-user-message', '');
       const modal = document.getElementById('modal-managed-user');
+      modal.returnFocus = trigger;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.getElementById('managed-user-full-name').focus();
@@ -18848,6 +19211,8 @@
       modal.classList.remove('flex');
       document.getElementById('managed-user-form')?.reset();
       setAdminMessage('managed-user-message', '');
+      modal.returnFocus?.focus({ preventScroll: true });
+      modal.returnFocus = null;
     }
 
     async function saveManagedUserEditor(event) {
@@ -18915,6 +19280,7 @@
       const name = document.getElementById('admin-role-name').value.trim();
       const selectedPages = [...document.querySelectorAll('#new-role-permissions input[value]:checked')].map(input => input.value);
       const button = document.getElementById('admin-create-role-button');
+      if (button.disabled) return;
       setAdminMessage('admin-role-message', '');
       if (!selectedPages.length) {
         setAdminMessage('admin-role-message', 'Select at least one page for this user type.', 'error');
@@ -18923,8 +19289,13 @@
       button.disabled = true;
       button.textContent = 'Creating...';
 
+      const whatsappNotifications = Boolean(document.getElementById('admin-role-whatsapp-notifications')?.checked);
+      const appointmentCanModify = Boolean(document.getElementById('admin-role-appointment-modify')?.checked && selectedPages.includes('appointments'));
+      const hrCanModify = Boolean(document.getElementById('admin-role-hr-modify')?.checked && selectedPages.includes('hr'));
+      const showDashboardInvoices = Boolean(document.getElementById('admin-role-dashboard-invoices')?.checked);
+      const showLoyalty = Boolean(document.getElementById('admin-role-loyalty')?.checked && selectedPages.includes('patients'));
+      const showFinanceDepts = Boolean(document.getElementById('admin-role-finance-depts')?.checked && selectedPages.includes('finances'));
       try {
-        const whatsappNotifications = Boolean(document.getElementById('admin-role-whatsapp-notifications')?.checked);
         const { data: role, error: roleError } = await db
           .from('access_roles')
           .insert({ name, is_admin: false, is_system: false, whatsapp_notifications: whatsappNotifications })
@@ -18932,11 +19303,6 @@
           .single();
         if (roleError) throw roleError;
 
-        const appointmentCanModify = Boolean(document.getElementById('admin-role-appointment-modify')?.checked && selectedPages.includes('appointments'));
-        const hrCanModify = Boolean(document.getElementById('admin-role-hr-modify')?.checked && selectedPages.includes('hr'));
-        const showDashboardInvoices = Boolean(document.getElementById('admin-role-dashboard-invoices')?.checked);
-        const showLoyalty = Boolean(document.getElementById('admin-role-loyalty')?.checked && selectedPages.includes('patients'));
-        const showFinanceDepts = Boolean(document.getElementById('admin-role-finance-depts')?.checked && selectedPages.includes('finances'));
         const permissions = ROLE_PERMISSION_PAGES.map(page => ({
           role_id: role.id,
           page_key: page.key,
@@ -18950,19 +19316,14 @@
           throw permissionError;
         }
 
-        document.getElementById('create-role-form').reset();
-        syncNewRoleLoyaltyToggle();
-        syncNewRoleFinanceDeptsToggle();
-        syncNewRoleAppointmentModifyToggle();
-        syncNewRoleHrModifyToggle();
-        setAdminMessage('admin-role-message', `User type “${name}” created.`);
-        await loadAdminData();
+        document.getElementById('admin-role-drawer').close();
+        setAdminMessage('admin-roles-list-message', currentUiLanguage === 'ar' ? `تم إنشاء نوع المستخدم «${name}».` : `User type “${name}” created.`);
+        await loadAdminData().catch(() => setAdminMessage('admin-roles-list-message', 'User type created. Reload the page to refresh the list.'));
       } catch (error) {
         setAdminMessage('admin-role-message', error.message || 'Could not create the user type.', 'error');
       } finally {
         button.disabled = false;
-        button.innerHTML = '<i data-lucide="plus" class="h-4 w-4"></i> Create type';
-        lucide.createIcons();
+        button.textContent = 'Create type';
       }
     }
 
@@ -19026,6 +19387,7 @@
       event.preventDefault();
       if (!hasPageAccess('admin')) return;
       const button = document.getElementById('admin-create-user-button');
+      if (button.disabled) return;
       const payload = {
         action: 'create-user',
         full_name: document.getElementById('admin-user-full-name').value.trim(),
@@ -19035,7 +19397,7 @@
         role_id: document.getElementById('admin-user-role').value,
         is_doctor: document.getElementById('admin-user-is-doctor').checked
       };
-      setAdminMessage('admin-user-message', '');
+      setAdminMessage('admin-user-drawer-message', '');
       button.disabled = true;
       button.textContent = 'Creating...';
 
@@ -19049,68 +19411,16 @@
           } catch (_) {}
           throw new Error(message);
         }
-        document.getElementById('create-login-user-form').reset();
-        setAdminMessage('admin-user-message', `Login created for ${data.user.email}.`);
-        await loadAdminData();
+        document.getElementById('admin-user-search').value = '';
+        document.getElementById('admin-user-drawer').close();
+        const email = data?.user?.email || payload.email;
+        setAdminMessage('admin-user-message', currentUiLanguage === 'ar' ? `تم إنشاء حساب تسجيل الدخول لـ ${email}.` : `Login created for ${email}.`);
+        await loadAdminData().catch(() => setAdminMessage('admin-user-message', 'Login created. Reload the page to refresh the list.'));
       } catch (error) {
-        setAdminMessage('admin-user-message', error.message || 'Could not create the login.', 'error');
+        setAdminMessage('admin-user-drawer-message', error.message || 'Could not create the login.', 'error');
       } finally {
         button.disabled = false;
-        button.innerHTML = '<i data-lucide="user-plus" class="h-4 w-4"></i> Create login';
-        lucide.createIcons();
-      }
-    }
-
-    async function updateManagedUser(userId) {
-      if (!hasPageAccess('admin')) return;
-      const isCurrentUser = userId === currentSession?.user.id;
-      const roleId = document.querySelector(`[data-managed-user-role="${userId}"]`).value;
-      const active = document.querySelector(`[data-managed-user-active="${userId}"]`).checked;
-      const isDoctor = document.querySelector(`[data-managed-user-doctor="${userId}"]`).checked;
-      const button = document.querySelector(`[data-save-managed-user="${userId}"]`);
-      if (button) {
-        button.disabled = true;
-        button.textContent = 'Saving...';
-      }
-
-      try {
-        if (isCurrentUser) {
-          const { error } = await db.functions.invoke('admin-users', {
-            body: { action: 'update-doctor', user_id: userId, is_doctor: isDoctor }
-          });
-          if (error) {
-            let message = error.message;
-            try {
-              const details = await error.context?.json();
-              if (details?.error) message = details.error;
-            } catch (_) {}
-            throw new Error(message);
-          }
-        } else {
-          const { error } = await db
-            .from('user_profiles')
-            .update({
-              role_id: roleId,
-              is_doctor: isDoctor,
-              active,
-              updated_at: new Date().toISOString()
-            })
-            .eq('user_id', userId);
-          if (error) throw error;
-        }
-
-        await loadAdminData();
-        if (hasPageAccess('appointments')) {
-          await fetchAppointmentsFromDB();
-        }
-      } catch (error) {
-        alert('Failed to update the login: ' + (error.message || 'Unknown error.'));
-        await loadAdminData();
-      } finally {
-        if (button) {
-          button.disabled = false;
-          button.textContent = 'Save';
-        }
+        button.textContent = 'Create login';
       }
     }
 
@@ -19123,7 +19433,7 @@
       const button = document.querySelector(`[data-delete-managed-user="${userId}"]`);
       if (button) {
         button.disabled = true;
-        button.textContent = 'Deleting...';
+        button.setAttribute('aria-busy', 'true');
       }
       try {
         const { error } = await db.functions.invoke('admin-users', {
@@ -19141,9 +19451,10 @@
         await loadAdminData();
       } catch (error) {
         alert('Failed to delete the login: ' + (error.message || 'Unknown error.'));
+      } finally {
         if (button) {
           button.disabled = false;
-          button.textContent = 'Delete';
+          button.removeAttribute('aria-busy');
         }
       }
     }
@@ -30802,6 +31113,7 @@
         resetWhatsAppWindowScroll();
       }
       viewPrices?.classList.add('hidden');
+      if (viewName !== 'admin') viewAdmin.querySelectorAll('.admin-access-drawer[open]').forEach(drawer => drawer.close());
       viewAdmin.classList.add('hidden');
       viewSettings.classList.add('hidden');
 

@@ -184,10 +184,11 @@ test('real invoice renderer refreshes quietly and preserves unaffected controls'
       const container = document.createElement('div'); container.id = 'admin-roles-list'; document.body.appendChild(container);
       renderAdminRoles();
       const card = container.children[0], checkbox = card.querySelector('[data-role-permission]');
+      card.open = true;
       checkbox.checked = true; checkbox.focus();
       adminRoles[1].name = 'Reception team'; renderAdminRoles();
       const preserved = card === container.children[0] && checkbox.checked && checkbox === document.activeElement;
-      const updated = container.children[1].querySelector('h4').textContent === 'Reception team';
+      const updated = container.children[1].querySelector('.admin-role-name strong').textContent === 'Reception team';
       container.remove(); return {preserved,updated};
     });
     assert.deepEqual(result, {preserved:true,updated:true});
