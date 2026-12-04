@@ -5439,7 +5439,7 @@
   <link rel="stylesheet" href="vendor/quill/quill.core-2.0.2.css" />
   <link rel="stylesheet" href="lumin-consent-editor.css?v=9" />
   <link rel="stylesheet" href="lumin-consent-layout.css?v=2" />
-  <link rel="stylesheet" href="lumin-accounts.css?v=1" />
+  <link rel="stylesheet" href="lumin-accounts.css?v=2" />
   <style id="finance-ledger-styles">
     #finance-summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #finance-summary-cards > div { min-width: 0; }
@@ -5659,6 +5659,9 @@
         <p id="login-error" class="hidden rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700" role="alert"></p>
         <button id="login-submit" type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-black text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">
           <i data-lucide="log-in" class="h-4 w-4"></i> Sign in
+        </button>
+        <button id="login-passkey" type="button" onclick="handlePasskeyLogin()" class="la-button la-entry w-full" hidden>
+          <i data-lucide="fingerprint" class="h-4 w-4" aria-hidden="true"></i><span>Sign in with a passkey</span>
         </button>
         <button id="login-saved-accounts" type="button" class="la-button la-entry" onclick="LuminAccounts.open(this)" aria-haspopup="dialog" aria-expanded="false" hidden>
           <i data-lucide="users-round" class="h-4 w-4"></i><span>Saved accounts</span>
@@ -8247,6 +8250,27 @@
           </button>
         </form>
 
+        <section id="settings-passkeys-card" aria-labelledby="settings-passkeys-title" class="hidden space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><i data-lucide="fingerprint" class="h-5 w-5" aria-hidden="true"></i></span>
+            <div class="min-w-0">
+              <h3 id="settings-passkeys-title" class="text-sm font-semibold text-slate-900">Passkeys</h3>
+              <p class="text-sm text-slate-600">Use your face, fingerprint, or device PIN to sign in. Set up passkeys on a device you control.</p>
+            </div>
+          </div>
+          <ul id="settings-passkeys-list" class="space-y-2" aria-label="Your passkeys"></ul>
+          <form id="settings-passkey-form" onsubmit="handleAddPasskey(event)" class="hidden flex flex-wrap items-end gap-3">
+            <div class="min-w-0 flex-1" style="min-width: min(100%, 14rem)">
+              <label for="settings-passkey-password" class="mb-1.5 block text-xs font-bold text-slate-600">Current password</label>
+              <input id="settings-passkey-password" type="password" required autocomplete="current-password" class="min-h-[44px] w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+            </div>
+            <button id="settings-passkey-add" type="submit" class="la-button la-primary la-entry">
+              <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i><span>Add passkey</span>
+            </button>
+          </form>
+          <p id="settings-passkeys-message" class="hidden rounded-xl px-3 py-2 text-sm" role="status"></p>
+        </section>
+
         <div id="settings-accounts-card" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
@@ -10146,6 +10170,7 @@
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
+        experimental: { passkey: true },
         storage: window.localStorage
       }
     }); // [source: 1]
@@ -11533,6 +11558,27 @@
       'Appointment color saved. Existing and future appointments assigned to you now use this color.': 'تم حفظ لون الموعد. تستخدم المواعيد الحالية والمستقبلية المسندة إليك هذا اللون.',
       'Could not save the appointment color.': 'تعذر حفظ لون الموعد.',
       'Change password': 'تغيير كلمة المرور',
+      'Sign in with a passkey': 'تسجيل الدخول بمفتاح مرور',
+      'Waiting for your passkey…': 'بانتظار مفتاح المرور…',
+      'Passkeys': 'مفاتيح المرور',
+      'Your passkeys': 'مفاتيح المرور الخاصة بك',
+      'Passkey': 'مفتاح مرور',
+      'Use your face, fingerprint, or device PIN to sign in. Set up passkeys on a device you control.': 'استخدم التعرّف على الوجه أو بصمة الإصبع أو رمز الجهاز لتسجيل الدخول. أضف مفاتيح المرور على جهاز تتحكم فيه.',
+      'Current password': 'كلمة المرور الحالية',
+      'Add passkey': 'إضافة مفتاح مرور',
+      'Remove passkey': 'إزالة مفتاح المرور',
+      'Confirm removal': 'تأكيد الإزالة',
+      'No passkeys added yet.': 'لم تُضف أي مفاتيح مرور بعد.',
+      'Loading passkeys…': 'جارٍ تحميل مفاتيح المرور…',
+      'Passkey added.': 'تمت إضافة مفتاح المرور.',
+      'Passkey removed.': 'تمت إزالة مفتاح المرور.',
+      'Could not load your passkeys.': 'تعذر تحميل مفاتيح المرور الخاصة بك.',
+      'Passkeys are unavailable here. You can sign in with your password.': 'مفاتيح المرور غير متاحة هنا. يمكنك تسجيل الدخول بكلمة المرور.',
+      'This staff account could not be authorized. Contact your clinic administrator.': 'تعذر التحقق من صلاحية حساب الموظف. تواصل مع مسؤول العيادة.',
+      'Could not sign in with a passkey. Try again or use your password.': 'تعذر تسجيل الدخول بمفتاح مرور. حاول مرة أخرى أو استخدم كلمة المرور.',
+      'Could not verify your current password. Check it and try again.': 'تعذر التحقق من كلمة المرور الحالية. تحقق منها وحاول مرة أخرى.',
+      'Could not add a passkey. Try again on this device.': 'تعذرت إضافة مفتاح مرور. حاول مرة أخرى على هذا الجهاز.',
+      'Could not remove the passkey. Try again.': 'تعذرت إزالة مفتاح المرور. حاول مرة أخرى.',
       'Your current password is required for verification.': 'كلمة المرور الحالية مطلوبة للتحقق.',
       'Current or temporary password': 'كلمة المرور الحالية أو المؤقتة',
       'New password': 'كلمة المرور الجديدة',
@@ -12218,6 +12264,7 @@
       prepareAuthSurface();
       document.getElementById('auth-recovery-status').classList.add('hidden');
       document.getElementById('login-form').classList.remove('hidden');
+      document.getElementById('login-passkey').hidden = !supportsPasskeys();
       if (message !== null) setLoginError(message);
       const hasRememberedIdentifier = restoreRememberedLoginIdentifier();
       requestAnimationFrame(() => document.getElementById(hasRememberedIdentifier ? 'login-password' : 'login-identifier').focus());
@@ -13271,6 +13318,7 @@
     async function applyAuthSession(session) {
       if (window.LuminAccounts?.isTransitioning()) return;
       if (!session) {
+        clearPasskeySettings();
         closeWhatsAppMessageMenu();
         closeChartFindingDateDialog({ force: true, restoreFocus: false });
         resetChartPatientMedia();
@@ -13462,6 +13510,7 @@
         return;
       }
 
+      clearPasskeySettings();
       try {
         const access = await loadCurrentUserAccess(session);
         currentSession = session;
@@ -13685,35 +13734,101 @@
       return authRecoveryPromise;
     }
 
+    let loginInProgress = false;
+    let settingsPasskeyOperation = null;
+    let passkeyListRequest = 0;
+
+    function supportsPasskeys() {
+      return window.isSecureContext && window.self === window.top &&
+        typeof window.PublicKeyCredential === 'function' &&
+        typeof navigator.credentials?.get === 'function' && typeof navigator.credentials?.create === 'function';
+    }
+
+    function createIsolatedAuthClient(storageKey = 'lumin-account-probe') {
+      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey, experimental: { passkey: true } },
+        global: { fetch: (input, init = {}) => fetch(input, { ...init, signal: AbortSignal.timeout(20000) }) }
+      });
+    }
+
+    async function requestPasswordLogin(client, identifier, password) {
+      const { data, error } = await client.functions.invoke('user-login', { body: { identifier, password } });
+      if (error) {
+        let message = error.message;
+        try {
+          const details = await error.context?.json();
+          if (details?.error) message = details.error;
+        } catch (_) {}
+        throw new Error(message);
+      }
+      if (!data?.access_token || !data?.refresh_token) throw new Error('The login service returned an invalid session.');
+      return { access_token: data.access_token, refresh_token: data.refresh_token };
+    }
+
+    function setLoginBusy(busy) {
+      loginInProgress = busy;
+      ['login-submit', 'login-passkey'].forEach(id => { document.getElementById(id).disabled = busy; });
+    }
+
+    async function handlePasskeyLogin() {
+      if (!supportsPasskeys() || loginInProgress || window.LuminAccounts?.isTransitioning()) return;
+      resetAuthRecoveryState();
+      authLogoutInProgress = false;
+      setLoginError('');
+      setLoginBusy(true);
+      const label = document.querySelector('#login-passkey span');
+      label.textContent = 'Waiting for your passkey…';
+      let probe;
+      let candidate;
+      let installed = false;
+      try {
+        probe = createIsolatedAuthClient('lumin-passkey-login-probe');
+        const { data, error } = await probe.auth.signInWithPasskey();
+        if (error) throw error;
+        candidate = data?.session;
+        if (!candidate) throw new Error('Missing passkey session');
+        await loadCurrentUserAccess(candidate, probe);
+        const { data: existing, error: sessionError } = await db.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (existing.session || window.LuminAccounts?.isTransitioning()) return;
+        const { data: result, error: installError } = await db.auth.setSession({
+          access_token: candidate.access_token,
+          refresh_token: candidate.refresh_token
+        });
+        if (installError) throw installError;
+        installed = true;
+        document.getElementById('login-form').reset();
+        await queueAuthSessionApplication(result.session);
+      } catch (error) {
+        if (error?.code === 'LUMIN_ACCESS_CONFIGURATION') {
+          setLoginError('This staff account could not be authorized. Contact your clinic administrator.');
+        } else if (error?.code === 'passkey_disabled') {
+          setLoginError('Passkeys are unavailable here. You can sign in with your password.');
+        } else {
+          setLoginError('Could not sign in with a passkey. Try again or use your password.');
+        }
+      } finally {
+        if (candidate && !installed) void probe.auth.signOut({ scope: 'local' }).catch(() => {});
+        label.textContent = 'Sign in with a passkey';
+        setLoginBusy(false);
+      }
+    }
+
     async function handleLogin(event) {
       event.preventDefault();
+      if (loginInProgress || window.LuminAccounts?.isTransitioning()) return;
       resetAuthRecoveryState();
       authLogoutInProgress = false;
       const identifier = document.getElementById('login-identifier').value.trim();
       const password = document.getElementById('login-password').value;
       const button = document.getElementById('login-submit');
       setLoginError('');
-      button.disabled = true;
+      setLoginBusy(true);
       button.textContent = 'Signing in...';
 
       try {
-        const { data: loginData, error: loginError } = await db.functions.invoke('user-login', {
-          body: { identifier, password }
-        });
-        if (loginError) {
-          let message = loginError.message;
-          try {
-            const details = await loginError.context?.json();
-            if (details?.error) message = details.error;
-          } catch (_) {}
-          throw new Error(message);
-        }
-        if (!loginData?.access_token || !loginData?.refresh_token) throw new Error('The login service returned an invalid session.');
-
-        const { data, error: sessionError } = await db.auth.setSession({
-          access_token: loginData.access_token,
-          refresh_token: loginData.refresh_token
-        });
+        const tokens = await requestPasswordLogin(db, identifier, password);
+        const { data, error: sessionError } = await db.auth.setSession(tokens);
         if (sessionError) throw sessionError;
         await queueAuthSessionApplication(data.session);
         saveRememberedLoginIdentifier(identifier, document.getElementById('login-remember-identifier').checked);
@@ -13731,7 +13846,7 @@
       } catch (error) {
         setLoginError(error.message || 'Sign in failed. Check the login name/email and password.');
       } finally {
-        button.disabled = false;
+        setLoginBusy(false);
         button.innerHTML = '<i data-lucide="log-in" class="h-4 w-4"></i> Sign in';
         lucide.createIcons();
       }
@@ -13739,6 +13854,7 @@
 
     async function handleLogout() {
       if (window.LuminAccounts?.isTransitioning()) return;
+      clearPasskeySettings();
       try { window.LuminAccounts?.signedOut(currentSession?.user?.id); } catch (_) {}
       authLogoutInProgress = true;
       resetAuthRecoveryState();
@@ -14473,6 +14589,165 @@
         : `${changes.length} appointments were added, rescheduled, cancelled, or deleted.`;
       showAppointmentNotificationToast(title, body);
       showAppointmentBrowserNotification(title, body, `appointment-batch-${Date.now()}`);
+    }
+
+    function setPasskeyMessage(message = '', failed = false) {
+      const status = document.getElementById('settings-passkeys-message');
+      status.textContent = message;
+      status.className = `rounded-xl px-3 py-2 text-sm ${failed ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`;
+      status.classList.toggle('hidden', !message);
+    }
+
+    function clearPasskeySettings() {
+      passkeyListRequest += 1;
+      settingsPasskeyOperation?.abort();
+      const list = document.getElementById('settings-passkeys-list');
+      list.replaceChildren();
+      list.removeAttribute('aria-busy');
+      document.getElementById('settings-passkey-form').reset();
+      document.getElementById('settings-passkey-form').classList.add('hidden');
+      document.getElementById('settings-passkeys-card').classList.add('hidden');
+      setPasskeyMessage();
+    }
+
+    function renderPasskeyList(passkeys, placeholder) {
+      const list = document.getElementById('settings-passkeys-list');
+      list.replaceChildren();
+      if (!passkeys.length) {
+        const row = document.createElement('li');
+        row.className = 'rounded-xl bg-slate-50 px-3 py-3 text-sm text-slate-600';
+        row.textContent = placeholder;
+        list.append(row);
+        return;
+      }
+      for (const passkey of passkeys) {
+        const row = document.createElement('li');
+        row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2';
+        const name = document.createElement('span');
+        name.className = 'min-w-0 break-words text-sm font-medium text-slate-700';
+        name.dir = 'auto';
+        const created = new Date(passkey.created_at);
+        name.textContent = passkey.friendly_name || 'Passkey';
+        if (!Number.isNaN(created.getTime())) {
+          const date = document.createElement('time');
+          date.dateTime = created.toISOString();
+          date.className = 'block text-xs text-slate-500';
+          date.textContent = created.toLocaleDateString(currentUiLanguage);
+          name.append(date);
+        }
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'la-button la-entry';
+        remove.textContent = 'Remove passkey';
+        let confirming = false;
+        remove.addEventListener('blur', () => {
+          confirming = false;
+          remove.textContent = 'Remove passkey';
+        });
+        remove.addEventListener('click', () => {
+          if (confirming) void handleRemovePasskey(passkey.id);
+          else {
+            confirming = true;
+            remove.textContent = 'Confirm removal';
+          }
+        });
+        row.append(name, remove);
+        list.append(row);
+      }
+    }
+
+    async function loadPasskeySettings() {
+      if (!supportsPasskeys() || !currentUserAccess?.active) return;
+      const userId = currentUserAccess.userId;
+      const request = ++passkeyListRequest;
+      const isCurrent = () => request === passkeyListRequest && currentUserAccess?.userId === userId;
+      const card = document.getElementById('settings-passkeys-card');
+      const form = document.getElementById('settings-passkey-form');
+      const list = document.getElementById('settings-passkeys-list');
+      card.classList.remove('hidden');
+      list.setAttribute('aria-busy', 'true');
+      renderPasskeyList([], 'Loading passkeys…');
+      try {
+        const { data, error } = await db.auth.passkey.list();
+        if (error) throw error;
+        if (!isCurrent()) return;
+        form.classList.remove('hidden');
+        renderPasskeyList(data, 'No passkeys added yet.');
+      } catch (error) {
+        if (!isCurrent()) return;
+        list.replaceChildren();
+        const disabled = error?.code === 'passkey_disabled';
+        form.classList.toggle('hidden', disabled);
+        setPasskeyMessage(disabled
+          ? 'Passkeys are unavailable here. You can sign in with your password.'
+          : 'Could not load your passkeys.', true);
+      } finally {
+        if (isCurrent()) list.removeAttribute('aria-busy');
+      }
+    }
+
+    async function runPasskeySettingsOperation(operation) {
+      if (!currentUserAccess?.active || settingsPasskeyOperation || window.LuminAccounts?.isTransitioning()) return;
+      const controller = new AbortController();
+      settingsPasskeyOperation = controller;
+      const controls = [...document.querySelectorAll('#settings-passkeys-card input, #settings-passkeys-card button')];
+      controls.forEach(control => { control.disabled = true; });
+      setPasskeyMessage();
+      try {
+        await operation(controller.signal);
+      } finally {
+        controls.forEach(control => { control.disabled = false; });
+        settingsPasskeyOperation = null;
+      }
+    }
+
+    async function handleAddPasskey(event) {
+      event.preventDefault();
+      if (!supportsPasskeys()) return;
+      await runPasskeySettingsOperation(async signal => {
+        const { userId, loginName, email } = currentUserAccess;
+        const input = document.getElementById('settings-passkey-password');
+        const password = input.value;
+        input.value = '';
+        let probe;
+        let verifiedSession;
+        let failure = 'Could not verify your current password. Check it and try again.';
+        try {
+          probe = createIsolatedAuthClient('lumin-passkey-enrollment-probe');
+          const tokens = await requestPasswordLogin(probe, loginName || email, password);
+          const { data, error } = await probe.auth.setSession(tokens);
+          if (error) throw error;
+          verifiedSession = data.session;
+          if (verifiedSession?.user?.id !== userId) throw new Error('Session identity mismatch');
+          await loadCurrentUserAccess(verifiedSession, probe);
+          if (signal.aborted || currentUserAccess?.userId !== userId) return;
+          failure = 'Could not add a passkey. Try again on this device.';
+          const { error: registrationError } = await probe.auth.registerPasskey({ options: { signal } });
+          if (registrationError) throw registrationError;
+          if (signal.aborted) return;
+          setPasskeyMessage('Passkey added.');
+          await loadPasskeySettings();
+        } catch (error) {
+          if (!signal.aborted) setPasskeyMessage(error?.code === 'passkey_disabled'
+            ? 'Passkeys are unavailable here. You can sign in with your password.' : failure, true);
+        } finally {
+          if (verifiedSession) void probe.auth.signOut({ scope: 'local' }).catch(() => {});
+        }
+      });
+    }
+
+    async function handleRemovePasskey(passkeyId) {
+      await runPasskeySettingsOperation(async signal => {
+        try {
+          const { error } = await db.auth.passkey.delete({ passkeyId });
+          if (error) throw error;
+          if (signal.aborted) return;
+          setPasskeyMessage('Passkey removed.');
+          await loadPasskeySettings();
+        } catch (_) {
+          if (!signal.aborted) setPasskeyMessage('Could not remove the passkey. Try again.', true);
+        }
+      });
     }
 
     async function handleChangePassword(event) {
@@ -30664,6 +30939,7 @@
         }
       } else if (viewName === 'settings') {
         viewSettings.classList.remove('hidden');
+        void loadPasskeySettings();
         void refreshUiThemePreference();
         await loadGoogleCalendarSettings();
         populateStorageServerSettingsInputs();
@@ -42285,13 +42561,11 @@
         settings: () => switchView('settings'),
         loadAccess: loadCurrentUserAccess,
         authStorageKey: `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`,
-        createClient: () => window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'lumin-account-probe' },
-          global: { fetch: (input, init = {}) => fetch(input, { ...init, signal: AbortSignal.timeout(20000) }) }
-        }),
+        createClient: createIsolatedAuthClient,
         hasUnsavedChanges: () => whatsappAiInstructionsDirty || loyaltySettingsDirty || loyaltyPatientControlsDirty || financeSyncDirty || Boolean(window.LuminConsents?.hasUnsavedChanges?.()),
-        hasPendingWrites: () => Boolean(themeSaveRequest || whatsappAiInstructionsSaving || prescriptionComposerSaving || window.LuminInventory?.hasPendingWrites?.() || window.LuminConsents?.isSaving?.()),
+        hasPendingWrites: () => Boolean(loginInProgress || settingsPasskeyOperation || themeSaveRequest || whatsappAiInstructionsSaving || prescriptionComposerSaving || window.LuminInventory?.hasPendingWrites?.() || window.LuminConsents?.isSaving?.()),
         beforeSwitch: async () => {
+          clearPasskeySettings();
           resetAuthRecoveryState();
           stopRealtimeSync();
           stopStorageConnectionMonitor();

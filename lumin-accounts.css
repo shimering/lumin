@@ -60,7 +60,7 @@
 .la-working .la-header h2::after { content:'…'; }
 .la-entry { min-width:calc(44px / var(--lumin-app-scale,1)); min-height:calc(44px / var(--lumin-app-scale,1)); }
 #login-saved-accounts { display:flex; width:100%; margin-top:12px; }
-#login-saved-accounts[hidden] { display:none; }
+#login-saved-accounts[hidden],#login-passkey[hidden] { display:none; }
 #btn-current-user { min-width:calc(44px / var(--lumin-app-scale,1)); min-height:calc(44px / var(--lumin-app-scale,1)); }
 @media (max-width:1023px) { #app-user-actions #btn-current-user { display:inline-flex !important; } #btn-current-user #current-user-details { display:none; } }
 .lumin-account-transition body > :not(#la-switching),.lumin-account-transition body > :not(#la-switching) * { visibility:hidden !important; pointer-events:none !important; }
