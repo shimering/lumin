@@ -5418,58 +5418,45 @@
   </style>
   <link rel="stylesheet" href="lumin-theme.css?v=27" />
   <style id="admin-access-styles">
-    #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav {
-      gap: 0.25rem;
-      padding: 0.25rem 0 0.625rem;
-      border: 0;
-      border-bottom: 1px solid #dbe4ef;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-    }
-    body #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav button {
-      display: inline-flex;
-      flex: none;
-      align-items: center;
-      gap: 0.5rem;
-      min-height: 2.75rem;
-      padding-inline: 0.75rem;
-      border: 0;
-      border-radius: 0.625rem;
-      background: transparent;
-      box-shadow: none;
-      color: #475569;
-      font-weight: 600;
-      white-space: nowrap;
-      outline: none;
-    }
-    body #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav button:hover { background: #f1f5f9; }
-    body #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav button[aria-selected="true"] { background: #e8f0ff; color: #1d4ed8; }
-    body.lumin-raised #app-shell #view-admin:has(#admin-panel-access:not(.hidden)) > .app-page-bar {
-      background: transparent;
-      border-color: transparent;
-      box-shadow: none;
-    }
-    #admin-panel-access {
-      --access-ink: #17253d;
+    .admin-section-nav [role="tab"] { min-height: 2.75rem; flex-shrink: 0; white-space: nowrap; }
+    :is(#admin-panel-access, #admin-panel-templates) {
+      --access-ink: var(--lumin-ink, #17253d);
       --access-muted: #475569;
       --access-divider: #dbe4ef;
       --access-hover: #edf3fa;
       --access-blue: #2563eb;
+      --access-face: var(--lumin-face, #fff);
+      --access-surface: var(--lumin-surface, #f8fafc);
       --access-drawer-width: clamp(27rem, 31vw, 34rem);
       min-width: 0;
-      padding: 0.5rem clamp(0rem, 1.8vw, 2rem) 1.5rem;
+      padding-block-end: 1.5rem;
       color: var(--access-ink);
       text-align: start;
     }
-    .admin-access-title { margin: 0 0 0.625rem; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 700; letter-spacing: -0.025em; }
-    .admin-access-section { padding-block: 1.25rem; }
-    .admin-access-section + .admin-access-section { border-top: 1px solid var(--access-divider); }
+    .admin-access-title { margin: 0 0 1rem; padding-inline: 0.25rem; font-size: clamp(1.25rem, 1.8vw, 1.625rem); font-weight: 700; letter-spacing: -0.025em; }
+    .admin-access-section {
+      padding: clamp(0.875rem, 2vw, 1.5rem);
+      border: 1px solid var(--access-divider);
+      border-radius: 1rem;
+      background: var(--access-face);
+      box-shadow: var(--lumin-raised, none);
+    }
+    .admin-access-section + .admin-access-section { margin-block-start: 1.25rem; }
     .admin-access-section-head, .admin-access-toolbar, .admin-access-section-title,
     .admin-user-name, .admin-access-row-actions { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
     .admin-access-section-head { justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
     .admin-access-section:last-of-type .admin-access-section-head { margin-bottom: 0; }
-    .admin-access-section-title > svg { width: 1.25rem; height: 1.25rem; flex: none; color: var(--access-muted); }
+    .admin-access-section-icon {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      flex: none;
+      border-radius: 0.75rem;
+      background: var(--access-surface);
+      color: #1d4ed8;
+    }
+    .admin-access-section-icon > svg { width: 1.125rem; height: 1.125rem; }
     .admin-access-section-title h4 { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; }
     .admin-access-section-title p, .admin-role-hint { color: var(--access-muted); font-size: 0.875rem; }
     .admin-access-search { display: flex; align-items: center; position: relative; min-width: 0; }
@@ -5480,8 +5467,8 @@
       min-height: 2.75rem;
       border: 1px solid var(--access-divider);
       border-radius: 0.625rem;
-      background: #fff;
-      box-shadow: none;
+      background: var(--access-surface);
+      box-shadow: var(--lumin-small-raised, none);
       padding: 0.625rem 0.75rem;
       color: var(--access-ink);
       font-size: 0.9375rem;
@@ -5497,19 +5484,21 @@
       border-radius: 0.625rem;
       font-size: 0.875rem;
       font-weight: 650;
-      transition: background-color 150ms ease-out, transform 150ms ease-out;
+      transition: background-color 150ms ease-out, box-shadow 150ms ease-out, transform 150ms ease-out;
     }
     .admin-access-button svg, .admin-user-name > svg, .admin-role-row summary svg { width: 1rem; height: 1rem; flex: none; }
     .admin-access-button:active:not(:disabled), .admin-role-row summary:active { transform: scale(0.98); }
     .admin-access-button:disabled { opacity: 0.5; pointer-events: none; }
-    .admin-access-primary { background: var(--access-blue); color: #fff; }
+    .admin-access-primary { background: linear-gradient(145deg, #326ee8, #1d4ed8); color: #fff; box-shadow: var(--lumin-small-raised, none); }
     .admin-access-primary:hover { background: #1d4ed8; }
-    .admin-access-secondary { border: 1px solid var(--access-divider); background: #fff; color: var(--access-ink); }
+    .admin-access-secondary { border: 1px solid var(--access-divider); background: var(--access-face); color: var(--access-ink); box-shadow: var(--lumin-small-raised, none); }
     .admin-access-secondary:hover, .admin-access-icon:hover { background: var(--access-hover); }
     .admin-access-icon { width: 2.75rem; padding: 0; color: var(--access-muted); }
+    body.lumin-raised .admin-access-row-actions > button { background: var(--access-face); box-shadow: var(--lumin-dashboard-raised); }
+    body.lumin-raised .admin-access-row-actions > button:not(.admin-access-danger):hover { background: var(--access-hover); }
     .admin-access-danger:hover { background: #fff1f2; color: #be123c; }
-    #admin-panel-access :is(button, input, select, summary):focus-visible,
-    body #view-admin:has(#admin-panel-access:not(.hidden)) .admin-section-nav button:focus-visible {
+    :is(#admin-panel-access, #admin-panel-templates) :is(button, input, select, summary, textarea):focus-visible,
+    #view-admin .admin-section-nav button:focus-visible {
       outline: 2px solid #2563eb;
       outline-offset: -2px;
     }
@@ -5521,7 +5510,9 @@
       font-size: 0.875rem;
       text-align: start;
     }
-    #app-shell #admin-users-table :is(thead, th) { background: transparent; }
+    #app-shell #admin-users-table thead th { background: var(--access-surface); }
+    #admin-users-table th:first-child { border-start-start-radius: 0.625rem; }
+    #admin-users-table th:last-child { border-start-end-radius: 0.625rem; }
     #admin-users-table :is(th, td) { padding: 0.625rem 0.5rem; border-bottom: 1px solid var(--access-divider); overflow-wrap: anywhere; text-align: start; }
     #admin-users-table th { color: var(--access-muted); font-weight: 650; }
     #admin-users-table th:nth-child(1) { width: 32%; }
@@ -5563,7 +5554,7 @@
       padding: 0.25rem 0.75rem;
       border: 1px solid var(--access-divider);
       border-radius: 0.625rem;
-      background: #fff;
+      background: var(--access-surface);
       box-shadow: none;
     }
     #admin-panel-access :is(.admin-permission-grid, .admin-role-editor, .admin-access-role-drawer) label:not(.admin-drawer-field),
@@ -5607,9 +5598,9 @@
       max-height: none;
       overflow: hidden;
       border: 0;
-      background: #fff;
+      background: var(--access-face);
       color: var(--access-ink);
-      box-shadow: 0 8px 40px #0f172a22;
+      box-shadow: var(--lumin-raised, 0 8px 40px #0f172a22);
     }
     .admin-access-drawer::backdrop { background: rgb(15 23 42 / 12%); backdrop-filter: blur(1px); }
     body:has(.admin-access-drawer[open]) { overflow: hidden; }
@@ -5623,7 +5614,7 @@
     .admin-drawer-password { position: relative; }
     #admin-panel-access .admin-drawer-password input { padding-inline-end: 3rem; }
     .admin-drawer-password button { position: absolute; inset-inline-end: 0; inset-block-start: 0; }
-    .admin-drawer-footer { justify-content: flex-end; border-top: 1px solid var(--access-divider); padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    .admin-drawer-footer { justify-content: flex-end; border-top: 1px solid var(--access-divider); background: var(--access-surface); padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
     .admin-access-empty { display: grid; justify-items: center; gap: 0.5rem; padding: 1.5rem; text-align: center; }
     .admin-access-empty p { color: var(--access-muted); }
     .admin-access-empty-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #e8f0ff; color: #1d4ed8; }
@@ -5637,6 +5628,7 @@
       .admin-access-search { flex: 1; }
       #admin-panel-access .admin-access-search input { width: 100%; }
       #admin-users-table tbody { padding: 0; }
+      #admin-users-table tbody tr[data-refresh-key] { background: var(--access-face); }
       #admin-users-table tbody td::before { color: #475569; font-size: 0.75rem; text-transform: none; letter-spacing: normal; }
       #admin-users-table tr[data-refresh-key] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #admin-users-table tr[data-refresh-key] > td { display: block; }
@@ -5653,6 +5645,92 @@
     @media (prefers-reduced-motion: reduce) {
       .admin-access-button { transition: none; }
       .admin-access-skeleton { animation: none; }
+    }
+  </style>
+  <style id="admin-whatsapp-styles">
+    #admin-panel-templates .admin-access-section-head { margin-block-end: 1rem; }
+    .admin-whatsapp-modes, .admin-whatsapp-editor { display: grid; gap: 0.75rem; }
+    .admin-whatsapp-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-whatsapp-mode {
+      display: flex;
+      align-items: start;
+      gap: 0.75rem;
+      min-height: 2.75rem;
+      padding: 0.875rem;
+      border: 1px solid var(--access-divider);
+      border-radius: 0.75rem;
+      background: var(--access-face);
+      box-shadow: var(--lumin-dashboard-raised, none);
+      cursor: pointer;
+    }
+    .admin-whatsapp-mode:hover, .admin-whatsapp-mode:has(input:checked) { background: var(--access-surface); }
+    .admin-whatsapp-mode:has(input:checked) { box-shadow: inset 0 0 0 1px #2563eb; }
+    .admin-whatsapp-mode:has(input:focus-visible) { outline: 2px solid #2563eb; outline-offset: 2px; }
+    .admin-whatsapp-mode:has(input:disabled) { cursor: wait; opacity: 0.65; }
+    .admin-whatsapp-mode input { flex: none; margin-block-start: 0.25rem; accent-color: var(--access-blue); }
+    .admin-whatsapp-mode strong, .admin-whatsapp-mode small { display: block; }
+    .admin-whatsapp-mode small { margin-block-start: 0.125rem; color: var(--access-muted); font-size: 0.875rem; }
+    .admin-whatsapp-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-block-start: 1rem;
+    }
+    .admin-whatsapp-footer p { margin-inline-end: auto; }
+    .admin-whatsapp-instruction, .admin-whatsapp-template-row { border-block-start: 1px solid var(--access-divider); }
+    .admin-whatsapp-instruction summary {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 2.75rem;
+      padding: 0.625rem 0.5rem;
+      border-radius: 0.5rem;
+      list-style: none;
+      cursor: pointer;
+    }
+    .admin-whatsapp-instruction summary::-webkit-details-marker { display: none; }
+    .admin-whatsapp-instruction summary:hover, .admin-whatsapp-instruction[open] summary { background: var(--access-hover); }
+    .admin-whatsapp-instruction summary > svg { width: 1rem; height: 1rem; flex: none; color: var(--access-muted); }
+    .admin-whatsapp-instruction summary > svg:last-child { margin-inline-start: auto; }
+    .admin-whatsapp-instruction[open] summary > svg:last-child { transform: rotate(180deg); }
+    .admin-whatsapp-instruction h5 { overflow-wrap: anywhere; }
+    .admin-whatsapp-instruction-fields { display: grid; gap: 0.875rem; padding: 0.875rem; }
+    .admin-whatsapp-editor {
+      grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.55fr);
+      align-items: start;
+      padding: 1rem;
+      border: 1px solid var(--access-divider);
+      border-radius: 0.875rem;
+      background: var(--access-surface);
+      margin-block-end: 1rem;
+    }
+    .admin-whatsapp-editor.hidden { display: none; }
+    .admin-whatsapp-preview { min-width: 0; border-radius: 0.75rem; padding: 1rem; background: var(--access-face); }
+    #admin-panel-templates :is(input:not([type="checkbox"], [type="radio"]), textarea) {
+      min-height: 2.75rem;
+      background: var(--access-surface);
+    }
+    .admin-whatsapp-editor :is(label:has(input[type="checkbox"]), button), .admin-whatsapp-template-row button { min-height: 2.75rem; }
+    .admin-whatsapp-variable { border-radius: 9999px; }
+    body.lumin-raised #admin-panel-templates .admin-whatsapp-variable { box-shadow: none; background-image: none; }
+    .admin-whatsapp-template-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      padding-block: 0.875rem;
+    }
+    .admin-whatsapp-template-copy { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+    .admin-whatsapp-template-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .admin-whatsapp-template-actions .admin-access-icon { flex: none; }
+    .admin-whatsapp-template-actions .admin-access-danger { color: #be123c; }
+    @media (max-width: 767px) {
+      .admin-whatsapp-modes, .admin-whatsapp-editor { grid-template-columns: minmax(0, 1fr); }
+      .admin-whatsapp-template-row { align-items: flex-start; flex-direction: column; }
+      .admin-whatsapp-template-copy { flex-basis: auto; width: 100%; }
     }
   </style>
   <link rel="stylesheet" href="lumin-invoice-cards.css?v=3" />
@@ -7468,7 +7546,7 @@
         <section class="admin-access-section" aria-labelledby="admin-login-users-title">
           <div class="admin-access-section-head">
             <div class="admin-access-section-title">
-              <i data-lucide="users-round" aria-hidden="true"></i>
+              <span class="admin-access-section-icon" aria-hidden="true"><i data-lucide="users-round"></i></span>
               <div><h4 id="admin-login-users-title">Login users</h4><p>Staff who can log in to the clinic app.</p></div>
             </div>
             <div class="admin-access-toolbar">
@@ -7491,7 +7569,7 @@
         <section class="admin-access-section" aria-labelledby="admin-user-types-title">
           <div class="admin-access-section-head">
             <div class="admin-access-section-title">
-              <i data-lucide="layers" aria-hidden="true"></i>
+              <span class="admin-access-section-icon" aria-hidden="true"><i data-lucide="layers"></i></span>
               <div><h4 id="admin-user-types-title">User types</h4><p>Roles that group permissions and page access.</p></div>
             </div>
             <button class="admin-access-button admin-access-secondary" type="button" aria-haspopup="dialog" onclick="openAdminAccessDrawer('role')"><i data-lucide="plus" aria-hidden="true"></i><span>Create user type</span></button>
@@ -7504,7 +7582,7 @@
         <section class="admin-access-section" aria-labelledby="admin-clock-title">
           <div class="admin-access-section-head">
             <div class="admin-access-section-title">
-              <i data-lucide="clock-3" aria-hidden="true"></i>
+              <span class="admin-access-section-icon" aria-hidden="true"><i data-lucide="clock-3"></i></span>
               <div><h4 id="admin-clock-title">App time format</h4><p id="admin-time-format-preview">Example: 08:00–17:30</p></div>
             </div>
             <label class="admin-access-switch">
@@ -7676,139 +7754,67 @@
         </section>
       </div>
 
-      <div id="admin-panel-templates" role="tabpanel" aria-labelledby="admin-tab-whatsapp" class="hidden space-y-6">
-        <!-- ================= WHATSAPP DISPATCH & CLOUD API CARD ================= -->
-        <div class="rounded-2xl border border-emerald-200 bg-gradient-to-br from-white via-white to-emerald-50/50 p-5 sm:p-6 shadow-xs space-y-5">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-emerald-100/80 pb-5">
-            <div class="flex items-start gap-3.5">
-              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm shadow-emerald-600/20">
-                <i data-lucide="message-circle" class="h-5 w-5"></i>
-              </span>
-              <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <h3 class="text-base sm:text-lg font-black text-slate-900">WhatsApp Dispatch Mode</h3>
-                  <span id="admin-whatsapp-dispatch-status-badge" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black text-emerald-800">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Internal (Cloud API Active)
-                  </span>
-                </div>
-                <p class="mt-1 text-xs leading-relaxed text-slate-500 max-w-2xl">
-                  Choose how WhatsApp buttons on appointment cards and patient actions operate across the clinic. You can send messages directly via Meta Cloud API or open the external WhatsApp application.
-                </p>
-              </div>
-            </div>
-            <div class="flex shrink-0 items-center gap-2">
-              <button type="button" onclick="openWhatsAppSettingsModal()" class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-xs font-black text-emerald-800 shadow-xs transition hover:bg-emerald-50 hover:border-emerald-300">
-                <i data-lucide="bot" class="h-4 w-4 text-emerald-600"></i>
-                <span>API &amp; AI Setup</span>
-              </button>
-            </div>
-          </div>
+      <div id="admin-panel-templates" role="tabpanel" aria-labelledby="admin-tab-whatsapp" class="hidden" data-admin-access-content>
+        <h3 class="admin-access-title">WhatsApp settings</h3>
 
-          <!-- Dispatch Mode Selection Cards -->
-          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <!-- Option 1: Internal (Cloud API & In-App Chat) -->
-            <label id="admin-whatsapp-mode-internal" onclick="setAdminWhatsAppDispatchMode('cloud_api')" class="group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 border-emerald-500 bg-emerald-50/70 p-4 transition hover:shadow-xs">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-xs">
-                    <i data-lucide="zap" class="h-4 w-4"></i>
-                  </span>
-                  <div>
-                    <span class="inline-flex items-center gap-1.5 text-sm font-black text-slate-900">
-                      Internal (Cloud API &amp; In-App Chat)
-                      <span class="rounded bg-emerald-200/80 px-1.5 py-0.2 text-[10px] font-black text-emerald-900 uppercase">Recommended</span>
-                    </span>
-                    <span class="block text-[11px] font-medium text-slate-500 mt-0.5">Automated direct delivery</span>
-                  </div>
-                </div>
-                <input type="radio" name="admin_whatsapp_dispatch_mode" id="whatsapp-dispatch-radio-cloud" value="cloud_api" checked class="h-4 w-4 text-emerald-600 border-slate-300 focus:ring-emerald-500 cursor-pointer" />
-              </div>
-              <p class="mt-3 text-xs leading-relaxed text-slate-600">
-                Templates are delivered instantly from the clinic's official number via Meta Cloud API with immediate toast delivery status. Blank messages open directly in the integrated in-app WhatsApp chat.
-              </p>
+        <section class="admin-access-section" aria-labelledby="admin-whatsapp-dispatch-title">
+          <div class="admin-access-section-head">
+            <div class="admin-access-section-title">
+              <span class="admin-access-section-icon" aria-hidden="true"><i data-lucide="message-circle"></i></span>
+              <div><h4 id="admin-whatsapp-dispatch-title">Sending mode</h4><p>Choose how staff send WhatsApp messages from Lumin.</p></div>
+            </div>
+            <button type="button" onclick="openWhatsAppSettingsModal()" class="admin-access-button admin-access-secondary"><i data-lucide="settings-2" aria-hidden="true"></i><span>API &amp; AI setup</span></button>
+          </div>
+          <fieldset class="admin-whatsapp-modes">
+            <legend class="sr-only">Sending mode</legend>
+            <label class="admin-whatsapp-mode">
+              <input type="radio" name="admin_whatsapp_dispatch_mode" id="whatsapp-dispatch-radio-cloud" value="cloud_api" checked onchange="setAdminWhatsAppDispatchMode(this.value)" aria-labelledby="admin-whatsapp-internal-title" aria-describedby="admin-whatsapp-internal-help" />
+              <span><strong id="admin-whatsapp-internal-title">Send from Lumin</strong><small id="admin-whatsapp-internal-help">Send templates through Meta Cloud API. Blank messages open in Lumin chat.</small></span>
             </label>
-
-            <!-- Option 2: External (WhatsApp Web / App) -->
-            <label id="admin-whatsapp-mode-external" onclick="setAdminWhatsAppDispatchMode('external')" class="group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 border-slate-200 bg-white p-4 transition hover:shadow-xs hover:border-slate-300">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-                    <i data-lucide="external-link" class="h-4 w-4"></i>
-                  </span>
-                  <div>
-                    <span class="text-sm font-black text-slate-900">External (WhatsApp Web / App)</span>
-                    <span class="block text-[11px] font-medium text-slate-500 mt-0.5">Launches external WhatsApp</span>
-                  </div>
-                </div>
-                <input type="radio" name="admin_whatsapp_dispatch_mode" id="whatsapp-dispatch-radio-external" value="external" class="h-4 w-4 text-emerald-600 border-slate-300 focus:ring-emerald-500 cursor-pointer" />
-              </div>
-              <p class="mt-3 text-xs leading-relaxed text-slate-600">
-                Opens the installed WhatsApp app for manual sending, with WhatsApp Web available if needed.
-              </p>
+            <label class="admin-whatsapp-mode">
+              <input type="radio" name="admin_whatsapp_dispatch_mode" id="whatsapp-dispatch-radio-external" value="external" onchange="setAdminWhatsAppDispatchMode(this.value)" aria-labelledby="admin-whatsapp-external-title" aria-describedby="admin-whatsapp-external-help" />
+              <span><strong id="admin-whatsapp-external-title">Open WhatsApp</strong><small id="admin-whatsapp-external-help">Send manually in the WhatsApp app or WhatsApp Web.</small></span>
             </label>
-          </div>
-        </div>
+          </fieldset>
+          <p id="admin-whatsapp-dispatch-message" class="hidden" role="status"></p>
+        </section>
 
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs" aria-labelledby="admin-whatsapp-ai-instructions-title">
-          <div class="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
-            <div class="flex min-w-0 items-start gap-3.5">
-              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-800">
-                <i data-lucide="brain-circuit" class="h-5 w-5"></i>
-              </span>
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <h3 id="admin-whatsapp-ai-instructions-title" class="text-base font-black text-slate-900 sm:text-lg">AI agent instructions</h3>
-                  <span id="admin-whatsapp-ai-instruction-count" class="rounded-full bg-violet-100 px-2.5 py-1 text-[10px] font-black text-violet-800">0 sections</span>
-                </div>
-                <p class="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500 sm:text-sm">Organize the booking agent's clinic guidance into named sections. Section titles help the AI understand the purpose of each instruction body.</p>
-              </div>
+        <section class="admin-access-section" aria-labelledby="admin-whatsapp-ai-instructions-title">
+          <div class="admin-access-section-head">
+            <div class="admin-access-section-title">
+              <span class="admin-access-section-icon" aria-hidden="true"><i data-lucide="brain-circuit"></i></span>
+              <div><h4 id="admin-whatsapp-ai-instructions-title">AI agent instructions</h4><p>Private guidance the booking agent follows in the order shown.</p></div>
             </div>
-            <button type="button" onclick="addWhatsAppAiInstructionBlock()" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-100 px-4 py-2.5 text-xs font-black text-violet-800 transition-all duration-150 ease-out hover:bg-violet-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 disabled:pointer-events-none disabled:opacity-50">
-              <i data-lucide="plus" class="h-4 w-4"></i>
-              <span>Add instruction</span>
-            </button>
+            <button type="button" onclick="addWhatsAppAiInstructionBlock()" class="admin-access-button admin-access-secondary"><i data-lucide="plus" aria-hidden="true"></i><span>Add instruction</span></button>
           </div>
-          <div class="bg-slate-50 p-4 sm:p-6">
-            <div class="mb-4 flex items-start gap-3 rounded-xl bg-blue-50 p-4 text-blue-700">
-              <i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0"></i>
-              <p class="text-xs leading-relaxed">The saved sections are combined in order and sent privately to the WhatsApp AI agent. Patients do not see these titles or instructions.</p>
-            </div>
-            <div id="admin-whatsapp-ai-instruction-list" class="space-y-4" aria-live="polite">
-              <div class="animate-pulse space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-                <div class="h-4 w-36 rounded-lg bg-slate-200"></div>
-                <div class="h-11 rounded-xl bg-slate-100"></div>
-                <div class="h-16 rounded-xl bg-slate-100"></div>
-              </div>
-            </div>
+          <span id="admin-whatsapp-ai-instruction-count" class="sr-only"></span>
+          <div id="admin-whatsapp-ai-instruction-list">
+            <div class="admin-access-skeleton" aria-busy="true"><span class="sr-only">Loading instructions…</span></div>
           </div>
-          <div class="flex flex-col gap-3 border-t border-slate-100 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p id="admin-whatsapp-ai-instruction-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold" role="status"></p>
-            <button id="admin-whatsapp-ai-instruction-save" type="button" onclick="saveWhatsAppAiInstructionBlocks()" style="margin-inline-start: auto" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-black text-white transition-all duration-150 ease-out hover:bg-slate-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 disabled:pointer-events-none disabled:opacity-50">
-              <i data-lucide="save" class="h-4 w-4"></i>
-              <span>Save AI instructions</span>
+          <div class="admin-whatsapp-footer">
+            <p id="admin-whatsapp-ai-instruction-message" class="hidden" role="status"></p>
+            <button id="admin-whatsapp-ai-instruction-save" type="button" onclick="saveWhatsAppAiInstructionBlocks()" class="admin-access-button admin-access-primary">
+              <i data-lucide="save" aria-hidden="true"></i><span>Save AI instructions</span>
             </button>
           </div>
         </section>
 
-        <div class="rounded-2xl border border-emerald-200 bg-gradient-to-br from-white to-emerald-50/60 p-5 shadow-xs">
-          <div class="flex items-start gap-3">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><i data-lucide="message-circle-more" class="h-5 w-5"></i></span>
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">General templates</span>
-              <h3 class="mt-1 text-lg font-black text-slate-900">WhatsApp message templates</h3>
-              <p class="mt-1 text-sm text-slate-500">Create reusable messages for appointment communication. Users can choose an active template from the dashboard.</p>
+        <section class="admin-access-section" aria-labelledby="admin-whatsapp-templates-title">
+          <div class="admin-access-section-head">
+            <div class="admin-access-section-title">
+              <span class="admin-access-section-icon" aria-hidden="true"><i data-lucide="message-square-text"></i></span>
+              <div><h4 id="admin-whatsapp-templates-title">Message templates</h4><p>Manage reusable messages and their order on the dashboard.</p></div>
             </div>
+            <button id="admin-template-add-button" type="button" onclick="openWhatsAppTemplateEditor()" class="admin-access-button admin-access-secondary" aria-controls="admin-whatsapp-template-editor" aria-expanded="false"><i data-lucide="plus" aria-hidden="true"></i><span>New template</span></button>
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]">
-          <form id="admin-whatsapp-template-form" onsubmit="saveWhatsAppTemplate(event)" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div id="admin-whatsapp-template-editor" class="admin-whatsapp-editor hidden">
+          <form id="admin-whatsapp-template-form" onsubmit="saveWhatsAppTemplate(event)" class="space-y-4 min-w-0">
             <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h4 id="admin-template-form-title" class="text-sm font-black text-slate-800">Add WhatsApp template</h4>
                 <p class="mt-1 text-xs text-slate-400">Variables are replaced automatically for each appointment.</p>
               </div>
-              <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-700">WhatsApp</span>
+
             </div>
 
             <label class="block">
@@ -7826,21 +7832,22 @@
 
             <fieldset>
               <legend class="mb-2 text-xs font-bold text-slate-600">Insert appointment variable</legend>
+              <p class="mb-3 text-xs text-slate-600">Choose a variable to insert it at the cursor. Both languages work in the same message.</p>
               <p class="mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">English variables</p>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{patient_name}}')" class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 font-mono text-[11px] font-black text-blue-700 transition hover:bg-blue-100">Patient name</button>
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{doctor_name}}')" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 font-mono text-[11px] font-black text-emerald-700 transition hover:bg-emerald-100">Doctor name</button>
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{appointment_date}}')" class="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 font-mono text-[11px] font-black text-violet-700 transition hover:bg-violet-100">Appointment date</button>
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{appointment_day}}')" class="rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 font-mono text-[11px] font-black text-cyan-700 transition hover:bg-cyan-100">Appointment day</button>
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{appointment_time}}')" class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 font-mono text-[11px] font-black text-amber-700 transition hover:bg-amber-100">Appointment time</button>
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{patient_name}}')" class="admin-whatsapp-variable bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">Patient name</button>
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{doctor_name}}')" class="admin-whatsapp-variable bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100">Doctor name</button>
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{appointment_date}}')" class="admin-whatsapp-variable bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-100">Appointment date</button>
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{appointment_day}}')" class="admin-whatsapp-variable bg-cyan-50 px-3 py-2 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-100">Appointment day</button>
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{appointment_time}}')" class="admin-whatsapp-variable bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">Appointment time</button>
               </div>
               <p class="mb-2 mt-4 text-[10px] font-black uppercase tracking-wider text-slate-400">Arabic variables</p>
-              <div dir="rtl" class="flex flex-wrap justify-end gap-2">
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{اسم_المريض}}')" class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 font-mono text-[11px] font-black text-blue-700 transition hover:bg-blue-100">اسم المريض</button>
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{اسم_الطبيب}}')" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 font-mono text-[11px] font-black text-emerald-700 transition hover:bg-emerald-100">اسم الطبيب</button>
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{تاريخ_الموعد}}')" class="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 font-mono text-[11px] font-black text-violet-700 transition hover:bg-violet-100">تاريخ الموعد</button>
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{يوم_الموعد}}')" class="rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 font-mono text-[11px] font-black text-cyan-700 transition hover:bg-cyan-100">يوم الموعد</button>
-                <button type="button" onclick="insertWhatsAppTemplateVariable('{{وقت_الموعد}}')" class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 font-mono text-[11px] font-black text-amber-700 transition hover:bg-amber-100">وقت الموعد</button>
+              <div dir="rtl" class="flex flex-wrap justify-start gap-2">
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{اسم_المريض}}')" class="admin-whatsapp-variable bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">اسم المريض</button>
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{اسم_الطبيب}}')" class="admin-whatsapp-variable bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100">اسم الطبيب</button>
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{تاريخ_الموعد}}')" class="admin-whatsapp-variable bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-100">تاريخ الموعد</button>
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{يوم_الموعد}}')" class="admin-whatsapp-variable bg-cyan-50 px-3 py-2 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-100">يوم الموعد</button>
+                <button type="button" onclick="insertWhatsAppTemplateVariable('{{وقت_الموعد}}')" class="admin-whatsapp-variable bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">وقت الموعد</button>
               </div>
             </fieldset>
 
@@ -7857,38 +7864,22 @@
 
             <p id="admin-template-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold" role="status"></p>
             <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
-              <button id="admin-template-cancel-button" type="button" onclick="resetWhatsAppTemplateForm()" class="hidden rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-black text-slate-600 transition hover:bg-slate-50">Cancel editing</button>
-              <button id="admin-template-save-button" type="submit" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-60"><i data-lucide="save" class="h-4 w-4"></i> Save template</button>
+              <button id="admin-template-cancel-button" type="button" onclick="if (!document.getElementById('admin-template-save-button').disabled) closeWhatsAppTemplateEditor()" class="admin-access-button admin-access-secondary">Cancel</button>
+              <button id="admin-template-save-button" type="submit" class="admin-access-button admin-access-primary"><i data-lucide="save" class="h-4 w-4"></i> Save template</button>
             </div>
           </form>
 
-          <aside class="space-y-4">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <h4 class="text-sm font-black text-slate-800">How variables work</h4>
-              <p class="mt-1 text-xs leading-5 text-slate-400">Click a variable button to insert it at the cursor. English and Arabic aliases both work; keep the double curly brackets unchanged.</p>
-              <dl class="mt-4 space-y-3 text-xs">
-                <div class="rounded-xl bg-blue-50 p-3"><dt class="flex flex-wrap gap-x-2 font-mono font-black text-blue-700"><span>{{patient_name}}</span><span dir="rtl">{{اسم_المريض}}</span></dt><dd class="mt-1 text-blue-700/70">Becomes the patient’s full name.</dd></div>
-                <div class="rounded-xl bg-emerald-50 p-3"><dt class="flex flex-wrap gap-x-2 font-mono font-black text-emerald-700"><span>{{doctor_name}}</span><span dir="rtl">{{اسم_الطبيب}}</span></dt><dd class="mt-1 text-emerald-700/70">Becomes the assigned doctor’s name.</dd></div>
-                <div class="rounded-xl bg-violet-50 p-3"><dt class="flex flex-wrap gap-x-2 font-mono font-black text-violet-700"><span>{{appointment_date}}</span><span dir="rtl">{{تاريخ_الموعد}}</span></dt><dd class="mt-1 text-violet-700/70">Becomes the appointment date without the weekday.</dd></div>
-                <div class="rounded-xl bg-cyan-50 p-3"><dt class="flex flex-wrap gap-x-2 font-mono font-black text-cyan-700"><span>{{appointment_day}}</span><span dir="rtl">{{يوم_الموعد}}</span></dt><dd class="mt-1 text-cyan-700/70">Becomes the weekday, such as Tuesday or الثلاثاء.</dd></div>
-                <div class="rounded-xl bg-amber-50 p-3"><dt class="flex flex-wrap gap-x-2 font-mono font-black text-amber-700"><span>{{appointment_time}}</span><span dir="rtl">{{وقت_الموعد}}</span></dt><dd class="mt-1 text-amber-700/70">Becomes the appointment start time.</dd></div>
-              </dl>
-            </div>
-
-            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-xs">
-              <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Live example</span>
-              <p id="admin-template-preview" dir="auto" class="mt-3 whitespace-pre-wrap rounded-xl border border-emerald-100 bg-white p-4 text-sm leading-6 text-slate-700">Your message preview appears here.</p>
-            </div>
+          <aside class="admin-whatsapp-preview">
+            <h4 class="text-sm font-semibold text-slate-800">Live example</h4>
+              <p id="admin-template-preview" dir="auto" class="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">Your message preview appears here.</p>
           </aside>
-        </div>
-
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
-            <div><h4 class="text-sm font-black text-slate-800">Saved WhatsApp templates</h4><p class="mt-1 text-xs text-slate-400">Use the arrow buttons to set the dashboard order. Inactive templates remain saved but are hidden from dashboard users.</p></div>
-            <span id="admin-template-count" class="rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-500">0 templates</span>
           </div>
-          <div id="admin-whatsapp-templates-list" class="divide-y divide-slate-100"></div>
-        </div>
+          <p id="admin-template-status" class="hidden" role="status"></p>
+          <span id="admin-template-count" class="sr-only"></span>
+          <div id="admin-whatsapp-templates-list">
+            <div class="admin-access-skeleton" aria-busy="true"><span class="sr-only">Loading templates…</span></div>
+          </div>
+        </section>
       </div>
 
       <div id="admin-panel-payments" role="tabpanel" aria-labelledby="admin-tab-payments" class="hidden space-y-6">
@@ -11031,6 +11022,56 @@
     const uiAttributeStates = new WeakMap();
     const TRANSLATABLE_ATTRIBUTES = ['placeholder', 'title', 'aria-label'];
     const ARABIC_UI_TEXT = Object.freeze({
+      "WhatsApp settings": "إعدادات واتساب",
+      "Sending mode": "طريقة الإرسال",
+      "Choose how staff send WhatsApp messages from Lumin.": "اختر طريقة إرسال رسائل واتساب من لومين.",
+      "API & AI setup": "إعداد الربط والذكاء الاصطناعي",
+      "Send from Lumin": "الإرسال من لومين",
+      "Send templates through Meta Cloud API. Blank messages open in Lumin chat.": "أرسل القوالب عبر واجهة ميتا السحابية. تفتح الرسائل الفارغة في محادثة لومين.",
+      "Open WhatsApp": "فتح واتساب",
+      "Send manually in the WhatsApp app or WhatsApp Web.": "أرسل الرسائل يدويًا في تطبيق واتساب أو واتساب ويب.",
+      "Sending mode saved.": "تم حفظ طريقة الإرسال.",
+      "Could not save sending mode.": "تعذّر حفظ طريقة الإرسال.",
+      "AI agent instructions": "تعليمات مساعد الذكاء الاصطناعي",
+      "Private guidance the booking agent follows in the order shown.": "تعليمات خاصة يتبعها مساعد الحجز بالترتيب المعروض.",
+      "Add instruction": "إضافة تعليمة",
+      "Save AI instructions": "حفظ تعليمات المساعد",
+      "Untitled instruction": "تعليمة بلا عنوان",
+      "Instruction body": "نص التعليمة",
+      "Remove instruction": "إزالة التعليمة",
+      "Loading instructions…": "جارٍ تحميل التعليمات…",
+      "No AI instructions yet": "لا توجد تعليمات للمساعد بعد",
+      "Add first instruction": "إضافة أول تعليمة",
+      "Message templates": "قوالب الرسائل",
+      "Manage reusable messages and their order on the dashboard.": "أدر الرسائل القابلة لإعادة الاستخدام ورتّب ظهورها في لوحة التحكم.",
+      "New template": "قالب جديد",
+      "Edit template": "تعديل القالب",
+      "Delete template": "حذف القالب",
+      "Loading templates…": "جارٍ تحميل القوالب…",
+      "No WhatsApp templates yet.": "لا توجد قوالب واتساب بعد.",
+      "Add WhatsApp template": "إضافة قالب واتساب",
+      "Edit WhatsApp template": "تعديل قالب واتساب",
+      "Save template": "حفظ القالب",
+      "Live example": "معاينة مباشرة",
+      "Message": "الرسالة",
+      "Insert appointment variable": "إدراج متغير للموعد",
+      "Choose a variable to insert it at the cursor. Both languages work in the same message.": "اختر متغيرًا لإدراجه عند المؤشر. يمكنك استخدام اللغتين في الرسالة نفسها.",
+      "English variables": "المتغيرات الإنجليزية",
+      "Arabic variables": "المتغيرات العربية",
+      "Available to dashboard users": "متاح لمستخدمي لوحة التحكم",
+      "Marks the clinic’s preferred template": "يحدد القالب المفضل للعيادة",
+      "Variables are replaced automatically for each appointment.": "تُستبدل المتغيرات تلقائيًا ببيانات كل موعد.",
+      "Your message preview appears here.": "تظهر معاينة الرسالة هنا.",
+      "Change template order": "تغيير ترتيب القوالب",
+      "Move up": "نقل لأعلى",
+      "Move down": "نقل لأسفل",
+      "Dashboard template order updated.": "تم تحديث ترتيب القوالب في لوحة التحكم.",
+      "WhatsApp template updated.": "تم تحديث قالب واتساب.",
+      "WhatsApp template created.": "تم إنشاء قالب واتساب.",
+      "Write the WhatsApp message here...": "اكتب رسالة واتساب هنا...",
+      "Write the private guidance this AI agent should follow...": "اكتب التعليمات الخاصة التي يجب أن يتبعها المساعد...",
+      "e.g. General, Booking rules, Emergency escalation": "مثال: تعليمات عامة، قواعد الحجز، الحالات العاجلة",
+      "e.g. Appointment reminder": "مثال: تذكير بالموعد",
       "Staff who can log in to the clinic app.": "الموظفون الذين يمكنهم تسجيل الدخول إلى تطبيق العيادة.",
       "Search login users": "البحث في حسابات تسجيل الدخول",
       "Add user": "إضافة مستخدم",
@@ -12180,6 +12221,9 @@
       const accessPanel = document.getElementById('admin-panel-access');
       accessPanel?.setAttribute('dir', isArabic ? 'rtl' : 'ltr');
       accessPanel?.setAttribute('lang', currentUiLanguage);
+      const whatsAppPanel = document.getElementById('admin-panel-templates');
+      whatsAppPanel?.setAttribute('dir', isArabic ? 'rtl' : 'ltr');
+      whatsAppPanel?.setAttribute('lang', currentUiLanguage);
       if (adminAccessLoaded) renderAdminUsers();
       const viewPricesEl = document.getElementById('view-prices');
       if (viewPricesEl) viewPricesEl.setAttribute('dir', pricesPageLanguage === 'ar' ? 'rtl' : 'ltr');
@@ -12912,59 +12956,36 @@
     }
 
     function renderAdminWhatsAppDispatchMode() {
-      const isCloud = (clinicWhatsAppDispatchMode || 'cloud_api') === 'cloud_api';
-      const internalCard = document.getElementById('admin-whatsapp-mode-internal');
-      const externalCard = document.getElementById('admin-whatsapp-mode-external');
-      const statusBadge = document.getElementById('admin-whatsapp-dispatch-status-badge');
+      const isCloud = clinicWhatsAppDispatchMode !== 'external';
       const radioInternal = document.getElementById('whatsapp-dispatch-radio-cloud');
       const radioExternal = document.getElementById('whatsapp-dispatch-radio-external');
       const modalSelect = document.getElementById('setting-whatsapp-dispatch-mode');
-
-      if (internalCard && externalCard) {
-        if (isCloud) {
-          internalCard.className = 'group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 border-emerald-500 bg-emerald-50/70 p-4 transition shadow-xs';
-          externalCard.className = 'group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 border-slate-200 bg-white p-4 transition hover:border-slate-300';
-        } else {
-          internalCard.className = 'group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 border-slate-200 bg-white p-4 transition hover:border-slate-300';
-          externalCard.className = 'group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 border-emerald-500 bg-emerald-50/70 p-4 transition shadow-xs';
-        }
-      }
-
       if (radioInternal) radioInternal.checked = isCloud;
       if (radioExternal) radioExternal.checked = !isCloud;
       if (modalSelect) modalSelect.value = isCloud ? 'cloud_api' : 'external';
-
-      if (statusBadge) {
-        statusBadge.className = isCloud
-          ? 'inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black text-emerald-800'
-          : 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-black text-slate-700';
-        statusBadge.innerHTML = isCloud
-          ? '<span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Internal (Cloud API Active)'
-          : '<span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span> External (Web / App Active)';
-      }
     }
 
     async function setAdminWhatsAppDispatchMode(mode) {
       if (!hasPageAccess('admin')) return;
+      const controls = [...document.querySelectorAll('#admin-panel-templates .admin-whatsapp-mode input')];
+      if (controls.some(control => control.disabled)) return;
       const targetMode = mode === 'external' ? 'external' : 'cloud_api';
-      clinicWhatsAppDispatchMode = targetMode;
-      renderAdminWhatsAppDispatchMode();
-
+      controls.forEach(control => { control.disabled = true; });
+      setAdminMessage('admin-whatsapp-dispatch-message', '');
       try {
         const { error } = await db
           .from('clinic_settings')
           .update({ whatsapp_dispatch_mode: targetMode, updated_at: new Date().toISOString() })
           .eq('id', 1);
         if (error) throw error;
-        showAppointmentNotificationToast(
-          'WhatsApp Settings',
-          targetMode === 'cloud_api'
-            ? 'Internal WhatsApp mode activated (Cloud API & In-App Chat)'
-            : 'External WhatsApp mode activated (WhatsApp Web / App)'
-        );
-      } catch (err) {
-        console.error('Failed to save whatsapp_dispatch_mode:', err);
-        alert('Failed to save WhatsApp dispatch mode: ' + (err.message || err));
+        clinicWhatsAppDispatchMode = targetMode;
+        setAdminMessage('admin-whatsapp-dispatch-message', 'Sending mode saved.');
+      } catch (error) {
+        console.error('Failed to save whatsapp_dispatch_mode:', error);
+        setAdminMessage('admin-whatsapp-dispatch-message', 'Could not save sending mode.', 'error');
+      } finally {
+        renderAdminWhatsAppDispatchMode();
+        controls.forEach(control => { control.disabled = false; });
       }
     }
 
@@ -13029,21 +13050,15 @@
         return;
       }
 
-      list.innerHTML = whatsappAiInstructionBlocks.map((block, index) => `
-        <article data-whatsapp-ai-instruction-id="${escapeHtml(block.id)}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-          <div class="mb-4 flex items-center justify-between gap-3">
-            <div class="flex min-w-0 items-center gap-2.5">
-              <span class="flex h-8 min-w-8 items-center justify-center rounded-full bg-violet-100 px-2 text-[11px] font-black text-violet-800">${index + 1}</span>
-              <div class="min-w-0">
-                <h4 class="truncate text-sm font-black text-slate-800">${escapeHtml(block.title || `Instruction ${index + 1}`)}</h4>
-                <p class="mt-0.5 text-[11px] font-medium text-slate-400">Agent guidance section</p>
-              </div>
-            </div>
-            <button type="button" onclick="removeWhatsAppAiInstructionBlock(this.closest('[data-whatsapp-ai-instruction-id]').dataset.whatsappAiInstructionId)" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30" title="Remove instruction" aria-label="Remove instruction ${index + 1}">
-              <i data-lucide="trash-2" class="h-4 w-4"></i>
-            </button>
-          </div>
-          <div class="grid gap-4">
+      const expandedIds = new Set([...list.querySelectorAll('details[open]')].map(row => row.dataset.whatsappAiInstructionId));
+      list.innerHTML = whatsappAiInstructionBlocks.map(block => `
+        <details class="admin-whatsapp-instruction" data-whatsapp-ai-instruction-id="${escapeHtml(block.id)}" ${expandedIds.has(block.id) ? 'open' : ''}>
+          <summary>
+            <i data-lucide="file-text" aria-hidden="true"></i>
+            <h5 class="text-sm font-semibold" dir="auto" ${block.title ? 'data-admin-access-value' : ''}>${escapeHtml(block.title || 'Untitled instruction')}</h5>
+            <i data-lucide="chevron-down" aria-hidden="true"></i>
+          </summary>
+          <div class="admin-whatsapp-instruction-fields">
             <label class="block">
               <span class="mb-1.5 block text-xs font-bold text-slate-600">Title</span>
               <input value="${escapeHtml(block.title)}" maxlength="120" dir="auto" oninput="updateWhatsAppAiInstructionBlock(this.closest('[data-whatsapp-ai-instruction-id]').dataset.whatsappAiInstructionId, 'title', this.value, this)" placeholder="e.g. General, Booking rules, Emergency escalation" class="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
@@ -13052,8 +13067,13 @@
               <span class="mb-1.5 flex items-center justify-between gap-3 text-xs font-bold text-slate-600"><span>Instruction body</span><span data-instruction-character-count class="text-[10px] font-bold text-slate-400">${block.body.length} / 12000</span></span>
               <textarea rows="5" maxlength="12000" dir="auto" oninput="updateWhatsAppAiInstructionBlock(this.closest('[data-whatsapp-ai-instruction-id]').dataset.whatsappAiInstructionId, 'body', this.value, this)" placeholder="Write the private guidance this AI agent should follow..." class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm leading-6 text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20">${escapeHtml(block.body)}</textarea>
             </label>
+            <div class="flex justify-end">
+              <button type="button" onclick="removeWhatsAppAiInstructionBlock(this.closest('[data-whatsapp-ai-instruction-id]').dataset.whatsappAiInstructionId)" class="admin-access-button admin-access-danger">
+                <i data-lucide="trash-2" aria-hidden="true"></i><span>Remove instruction</span>
+              </button>
+            </div>
           </div>
-        </article>`).join('');
+        </details>`).join('');
       if (window.lucide) lucide.createIcons();
     }
 
@@ -13067,8 +13087,11 @@
         if (counter) counter.textContent = `${block.body.length} / 12000`;
       }
       if (field === 'title') {
-        const heading = input?.closest('[data-whatsapp-ai-instruction-id]')?.querySelector('h4');
-        if (heading) heading.textContent = block.title.trim() || 'Untitled instruction';
+        const heading = input?.closest('[data-whatsapp-ai-instruction-id]')?.querySelector('h5');
+        if (heading) {
+          heading.toggleAttribute('data-admin-access-value', Boolean(block.title.trim()));
+          heading.textContent = block.title.trim() || 'Untitled instruction';
+        }
       }
       whatsappAiInstructionsDirty = true;
       setWhatsAppAiInstructionMessage('');
@@ -13092,8 +13115,9 @@
       whatsappAiInstructionsDirty = true;
       renderAdminWhatsAppAiInstructionBlocks();
       const card = document.querySelector('#admin-whatsapp-ai-instruction-list [data-whatsapp-ai-instruction-id]:last-child');
-      card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      card?.querySelector('input')?.focus();
+      if (!card) return;
+      card.open = true;
+      card.querySelector('input')?.focus();
     }
 
     function removeWhatsAppAiInstructionBlock(instructionId) {
@@ -13153,7 +13177,11 @@
       const incompleteIndex = cleanedBlocks.findIndex(block => !block.title || !block.body);
       if (incompleteIndex >= 0) {
         setWhatsAppAiInstructionMessage(`Complete both the title and instruction body in section ${incompleteIndex + 1}.`, 'error');
-        document.querySelectorAll('#admin-whatsapp-ai-instruction-list [data-whatsapp-ai-instruction-id]')[incompleteIndex]?.querySelector('input, textarea')?.focus();
+        const row = document.querySelectorAll('#admin-whatsapp-ai-instruction-list [data-whatsapp-ai-instruction-id]')[incompleteIndex];
+        if (row) {
+          row.open = true;
+          row.querySelector(cleanedBlocks[incompleteIndex].title ? 'textarea' : 'input')?.focus();
+        }
         return;
       }
       const oversizedIndex = cleanedBlocks.findIndex(block => block.title.length > 120 || block.body.length > 12000);
@@ -18111,6 +18139,7 @@
       const counter = document.getElementById('admin-template-character-count');
       if (!textarea || !preview || !counter) return;
       const body = textarea.value;
+      preview.toggleAttribute('data-admin-access-value', Boolean(body));
       counter.textContent = `${body.length} / 2000`;
       const sampleDate = new Date();
       sampleDate.setDate(sampleDate.getDate() + 1);
@@ -18147,7 +18176,6 @@
       editingWhatsAppTemplateId = null;
       document.getElementById('admin-whatsapp-template-form').reset();
       document.getElementById('admin-template-form-title').textContent = 'Add WhatsApp template';
-      document.getElementById('admin-template-cancel-button').classList.add('hidden');
       setAdminMessage('admin-template-message', '');
       syncWhatsAppTemplateToggles();
       renderWhatsAppTemplatePreview();
@@ -18155,6 +18183,7 @@
 
     function editWhatsAppTemplate(templateId) {
       if (!hasPageAccess('admin')) return;
+      if (document.getElementById('admin-template-save-button').disabled) return;
       const template = whatsappMessageTemplates.find(item => item.id === templateId);
       if (!template) return;
       editingWhatsAppTemplateId = templateId;
@@ -18163,12 +18192,28 @@
       document.getElementById('admin-template-active').checked = template.active;
       document.getElementById('admin-template-default').checked = template.isDefault;
       document.getElementById('admin-template-form-title').textContent = 'Edit WhatsApp template';
-      document.getElementById('admin-template-cancel-button').classList.remove('hidden');
       setAdminMessage('admin-template-message', '');
       syncWhatsAppTemplateToggles();
       renderWhatsAppTemplatePreview();
-      document.getElementById('admin-whatsapp-template-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      openWhatsAppTemplateEditor();
+    }
+
+    function openWhatsAppTemplateEditor() {
+      if (!hasPageAccess('admin')) return;
+      document.getElementById('admin-whatsapp-template-editor').classList.remove('hidden');
+      const trigger = document.getElementById('admin-template-add-button');
+      trigger.disabled = true;
+      trigger.setAttribute('aria-expanded', 'true');
       document.getElementById('admin-template-name').focus();
+    }
+
+    function closeWhatsAppTemplateEditor() {
+      resetWhatsAppTemplateForm();
+      document.getElementById('admin-whatsapp-template-editor').classList.add('hidden');
+      const trigger = document.getElementById('admin-template-add-button');
+      trigger.disabled = false;
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.focus();
     }
 
     function renderAdminWhatsAppTemplates() {
@@ -18177,29 +18222,27 @@
       if (!list || !count) return;
       count.textContent = `${whatsappMessageTemplates.length} template${whatsappMessageTemplates.length === 1 ? '' : 's'}`;
       list.innerHTML = whatsappMessageTemplates.map((template, index) => `
-        <article class="p-5">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="min-w-0">
+        <article class="admin-whatsapp-template-row">
+            <div class="admin-whatsapp-template-copy">
               <div class="flex flex-wrap items-center gap-2">
-                <h5 class="text-sm font-black text-slate-800">${escapeHtml(template.name)}</h5>
-                ${template.isDefault ? '<span class="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-black text-blue-700">Default</span>' : ''}
-                <span class="rounded-md px-2 py-0.5 text-[10px] font-black ${template.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${template.active ? 'Active' : 'Inactive'}</span>
+                <h5 class="text-sm font-semibold" dir="auto" data-admin-access-value>${escapeHtml(template.name)}</h5>
+                ${template.isDefault ? '<span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-black text-blue-700">Default</span>' : ''}
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-black ${template.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${template.active ? 'Active' : 'Inactive'}</span>
               </div>
-              <p dir="auto" class="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-600">${escapeHtml(template.body)}</p>
+              <p dir="auto" data-admin-access-value class="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-600">${escapeHtml(template.body)}</p>
             </div>
-            <div class="flex shrink-0 items-center gap-2">
-              <div class="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5" aria-label="Change template order">
-                <button type="button" onclick="moveWhatsAppTemplate('${template.id}', -1)" ${index === 0 || whatsappTemplateOrderSaving ? 'disabled' : ''} class="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-30" title="Move up" aria-label="Move ${escapeHtml(template.name)} up"><i data-lucide="arrow-up" class="h-3.5 w-3.5"></i></button>
+            <div class="admin-whatsapp-template-actions">
+              <div class="flex items-center" role="group" aria-label="Change template order">
+                <button type="button" onclick="moveWhatsAppTemplate('${template.id}', -1)" ${index === 0 || whatsappTemplateOrderSaving ? 'disabled' : ''} class="admin-access-button admin-access-icon" title="Move up" aria-label="Move up"><i data-lucide="arrow-up" class="h-3.5 w-3.5"></i></button>
                 <span class="min-w-7 text-center text-[10px] font-black tabular-nums text-slate-400">${index + 1}</span>
-                <button type="button" onclick="moveWhatsAppTemplate('${template.id}', 1)" ${index === whatsappMessageTemplates.length - 1 || whatsappTemplateOrderSaving ? 'disabled' : ''} class="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-30" title="Move down" aria-label="Move ${escapeHtml(template.name)} down"><i data-lucide="arrow-down" class="h-3.5 w-3.5"></i></button>
+                <button type="button" onclick="moveWhatsAppTemplate('${template.id}', 1)" ${index === whatsappMessageTemplates.length - 1 || whatsappTemplateOrderSaving ? 'disabled' : ''} class="admin-access-button admin-access-icon" title="Move down" aria-label="Move down"><i data-lucide="arrow-down" class="h-3.5 w-3.5"></i></button>
               </div>
-              <button type="button" onclick="editWhatsAppTemplate('${template.id}')" class="rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-black text-slate-600 transition hover:bg-slate-50">Edit</button>
-              <button type="button" onclick="deleteWhatsAppTemplate('${template.id}')" class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-black text-red-600 transition hover:bg-red-100">Delete</button>
+              <button type="button" onclick="editWhatsAppTemplate('${template.id}')" class="admin-access-button admin-access-icon" title="Edit template" aria-label="Edit template"><i data-lucide="pencil" aria-hidden="true"></i></button>
+              <button type="button" onclick="deleteWhatsAppTemplate('${template.id}')" class="admin-access-button admin-access-icon admin-access-danger" title="Delete template" aria-label="Delete template"><i data-lucide="trash-2" aria-hidden="true"></i></button>
             </div>
-          </div>
         </article>
-      `).join('') || '<div class="p-10 text-center text-sm font-bold text-slate-400">No WhatsApp templates yet.</div>';
-      lucide.createIcons();
+      `).join('') || '<p class="admin-access-empty">No WhatsApp templates yet.</p>';
+      if (window.lucide) lucide.createIcons();
     }
 
     async function moveWhatsAppTemplate(templateId, direction) {
@@ -18223,7 +18266,7 @@
         });
         if (error) throw error;
         await fetchWhatsAppTemplates();
-        setAdminMessage('admin-template-message', 'Dashboard template order updated.');
+        setAdminMessage('admin-template-status', 'Dashboard template order updated.');
       } catch (error) {
         whatsappMessageTemplates = previousTemplates;
         alert('Failed to change the template order: ' + (error.message || 'Unknown error'));
@@ -18238,6 +18281,7 @@
       if (!hasPageAccess('admin')) return;
       const templateId = editingWhatsAppTemplateId;
       const button = document.getElementById('admin-template-save-button');
+      if (button.disabled) return;
       const body = document.getElementById('admin-template-body').value.trim();
       const unsupportedVariables = unsupportedWhatsAppTemplateVariables(body);
       setAdminMessage('admin-template-message', '');
@@ -18268,8 +18312,8 @@
           : await db.from('message_templates').insert(payload).select('id').single();
         if (result.error) throw result.error;
         await fetchWhatsAppTemplates();
-        resetWhatsAppTemplateForm();
-        setAdminMessage('admin-template-message', `WhatsApp template ${templateId ? 'updated' : 'created'}.`);
+        closeWhatsAppTemplateEditor();
+        setAdminMessage('admin-template-status', `WhatsApp template ${templateId ? 'updated' : 'created'}.`);
       } catch (error) {
         setAdminMessage('admin-template-message', error.message || 'Could not save the WhatsApp template.', 'error');
       } finally {
@@ -18288,7 +18332,7 @@
         alert('Failed to delete the WhatsApp template: ' + (error?.message || 'The template was not deleted.'));
         return;
       }
-      if (editingWhatsAppTemplateId === templateId) resetWhatsAppTemplateForm();
+      if (editingWhatsAppTemplateId === templateId) closeWhatsAppTemplateEditor();
       await fetchWhatsAppTemplates();
     }
 
@@ -24523,6 +24567,18 @@
         // Status is 'P' (Planned), 'E' (Existed), or removed: strictly remove from implant progress list!
         await deleteImplantProgressByFindingId(findingId);
       }
+    }
+
+    function syncImplantProgressForFindingIds(patient, findingIds) {
+      if (!patient || !Array.isArray(findingIds) || !findingIds.length) return;
+      const savedPatient = getKnownPatient(patient.id) || patient;
+      findingIds.forEach(fid => {
+        Object.entries(savedPatient.chartState || {}).forEach(([toothId, toothData]) => {
+          if (toothId === CHART_META_KEY || !toothData || typeof toothData !== 'object') return;
+          const match = ensureWholeOperations(toothData).find(f => f.id === fid);
+          if (match) void syncImplantProgressFromChartOperation(savedPatient, toothId, match, null);
+        });
+      });
     }
 
     async function deleteImplantProgressByFindingId(findingId) {
@@ -32701,6 +32757,7 @@
         financeInvoicesLoaded = false;
         dashboardInvoiceCache.clear();
         await refreshChartFindingInvoiceState(patient.id);
+        if (field === 'status') syncImplantProgressForFindingIds(patient, findingIds);
         const step = normaliseChartFindingSteps(refreshedGroup?.steps).find(item => item.id === stepId);
         showAppointmentNotificationToast(
           field === 'doctor'
@@ -33241,14 +33298,7 @@
         return;
       }
       await refreshChartFindingInvoiceState(patient.id);
-      const savedPatient = getKnownPatient(patient.id) || patient;
-      findingIds.forEach(fid => {
-        Object.entries(savedPatient.chartState || {}).forEach(([toothId, toothData]) => {
-          if (toothId === CHART_META_KEY || !toothData || typeof toothData !== 'object') return;
-          const match = ensureWholeOperations(toothData).find(f => f.id === fid);
-          if (match) void syncImplantProgressFromChartOperation(savedPatient, toothId, match, null);
-        });
-      });
+      syncImplantProgressForFindingIds(patient, findingIds);
     }
 
     function deleteChartFindingById(patient, findingId) {
