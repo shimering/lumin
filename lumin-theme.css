@@ -940,6 +940,94 @@ body.lumin-raised .hr-doctor-payroll-control { background: var(--lumin-face); bo
 .hr-salary-payment-message { font-size: 13px; line-height: 1.6; color: #be123c; overflow-wrap: anywhere; }
 .hr-salary-payment-message:empty { display: none; }
 .hr-salary-payment-loading { height: 44px; border-radius: 12px; background: #e2e8f0; animation: hr-salary-pulse 1.4s ease-in-out infinite; }
+.settings-dashboard-glass {
+  min-height: 44px;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.settings-dashboard-glass:not(:has(input:disabled)):hover { background: #fff; border-color: #cbd5e1; }
+.settings-dashboard-glass:not(:has(input:disabled)):active > span:last-child { transform: scale(.98); }
+.settings-dashboard-glass:has(input:disabled) { cursor: default; }
+
+@media (forced-colors: none) {
+  #view-dashboard[data-dashboard-glass] {
+    --dashboard-glass-face: rgb(244 250 255 / .30);
+    --dashboard-glass-divider: rgb(94 126 159 / .24);
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(ellipse 115% 78% at 13% 111%,
+        transparent 78%, #55b8b6a0 78.3% 78.5%, transparent 78.8% 81%,
+        #60bfbd8c 81.3% 81.5%, transparent 81.8% 84%,
+        #76c7c478 84.3% 84.5%, transparent 84.8%),
+      radial-gradient(ellipse 113% 69% at 77% -20%,
+        transparent 78%, #709cea9e 78.3% 78.5%, transparent 78.8% 81%,
+        #7b9feb8a 81.3% 81.5%, transparent 81.8% 84%,
+        #8aaef17a 84.3% 84.5%, transparent 84.8%),
+      radial-gradient(ellipse 115% 78% at 13% 111%, transparent 74%, #65c7c449 81%, transparent 91%),
+      radial-gradient(ellipse 113% 69% at 77% -20%, transparent 74%, #7ca4ef49 81%, transparent 91%),
+      radial-gradient(ellipse at 5% 102%, #bfeae4 0, transparent 64%),
+      radial-gradient(ellipse at 90% 0%, #d0dffc 0, transparent 70%),
+      #e6f0fd;
+  }
+
+  body #view-dashboard[data-dashboard-glass] :is(#dashboard-intro, .dashboard-scroll-card, #dashboard-mobile-date-host, #dashboard-mobile-tabs) {
+    background: var(--dashboard-glass-face);
+    -webkit-backdrop-filter: blur(27px);
+    backdrop-filter: blur(27px);
+    border: 1px solid rgb(255 255 255 / .78);
+    border-radius: 1.25rem;
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / .85), 0 5px 18px rgb(47 84 127 / .08);
+  }
+
+  body #view-dashboard[data-dashboard-glass] .dashboard-scroll-card > div:first-child {
+    border-block-end-color: var(--dashboard-glass-divider);
+    background: transparent;
+  }
+
+  body #view-dashboard[data-dashboard-glass] :is(#dashboard-appointments-list, #dashboard-invoices-list) > article {
+    border: 0;
+    border-block-end: 1px solid var(--dashboard-glass-divider);
+    border-radius: 0;
+    margin-block-end: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body #view-dashboard[data-dashboard-glass] :is(#dashboard-appointments-list, #dashboard-invoices-list) > article:hover {
+    border-color: var(--dashboard-glass-divider);
+    background: rgb(255 255 255 / .28);
+  }
+
+  body #view-dashboard[data-dashboard-glass] :is(#dashboard-doctor-filter, .dashboard-time-tile, .dashboard-invoice-metrics > div:nth-child(n)) {
+    background: rgb(255 255 255 / .40);
+    border: 1px solid rgb(255 255 255 / .75);
+    box-shadow: none;
+  }
+
+  #view-dashboard[data-dashboard-glass] #dashboard-doctor-filter {
+    min-height: calc(44px / var(--lumin-app-scale, 1));
+    max-width: 55%;
+  }
+
+  body #view-dashboard[data-dashboard-glass] :is(#dashboard-intro-icon, #dashboard-invoice-count, [data-dashboard-patient-age]) {
+    border: 0;
+    box-shadow: none;
+  }
+  body #view-dashboard[data-dashboard-glass] #dashboard-intro-icon { background: #e7f0ff; color: #1d4ed8; }
+  body #view-dashboard[data-dashboard-glass] #dashboard-invoice-count { background: #ede9fe; color: #5b21b6; }
+  body #view-dashboard[data-dashboard-glass] #dashboard-date-toolbar .dashboard-day-button {
+    background: rgb(255 255 255 / .55);
+    border: 1px solid rgb(255 255 255 / .75);
+    box-shadow: none;
+  }
+  body #view-dashboard[data-dashboard-glass] #dashboard-date-toolbar .dashboard-day-button:hover { background: rgb(255 255 255 / .85); }
+
+  #view-dashboard[data-dashboard-glass] :is(.text-slate-400, .text-slate-500) { color: #475569; }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #view-dashboard[data-dashboard-glass] { --dashboard-glass-face: rgb(244 250 255 / .88); }
+  }
+}
+
 .hr-salary-payment-footer { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid #f1f5f9; background: #f8fafc; flex-shrink: 0; }
 .hr-salary-payment-footer .hr-salary-payment-confirm { background: linear-gradient(135deg, #2563eb, #0891b2); color: #fff; box-shadow: 0 4px 12px rgb(37 99 235 / .16); }
 .hr-salary-payment-footer .hr-salary-payment-confirm:hover { background: linear-gradient(135deg, #1d4ed8, #0e7490); }

@@ -1,4 +1,5 @@
 let currentUiTheme='flat',currentUiTint='blue',currentUiBackground='default',currentUiScale=100,currentUiLanguage='en';
+let currentDashboardGlass=false;
 const UI_SCALE_MIN=80,UI_SCALE_MAX=125,UI_SCALE_STEP=5,UI_SCALE_DEFAULT=100;
 let themeSaveRequest=null,uiThemeRevision=0,dashboardResizeFrame=null,currentUserAccess={};
 let currentSession={user:{id:'user-1',user_metadata:{lumin_ui_theme:'raised',lumin_ui_tint:'blue',lumin_ui_scale:100}}};

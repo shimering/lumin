@@ -57,6 +57,7 @@ test('mobile screens fill the available height at every app scale', { skip: !chr
   await page.addScriptTag({ content: `
     let appointmentCalendarResizeFrame = null, patientQueryResizeFrame = null, dashboardResizeFrame = null;
     let currentUiTheme = 'flat', currentUiTint = 'blue', currentUiScale = 100, currentUiBackground = 'default';
+    let currentDashboardGlass = false;
     let mobileHeaderOverlayOpen = false;
     let activePatientsTab = 'browse';
     const patientWorkspaceSwipe = null;
@@ -106,6 +107,7 @@ test('mobile screens fill the available height at every app scale', { skip: !chr
     function resetPatientPrescriptionsState() {}
     function refreshUiThemePreference() {}
     async function loadGoogleCalendarSettings() {}
+    async function loadPasskeySettings() {}
     function populateStorageServerSettingsInputs() {}
     function escapeHtml(value) { return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;'); }
     function formatPatientNumber(patient) { return '#' + patient.patientNumber; }
@@ -160,7 +162,7 @@ test('mobile screens fill the available height at every app scale', { skip: !chr
       });
       const active = { dashboard: 'dashboard-active', patients: 'patient-query-active', appointments: 'appointments-calendar-active', whatsapp: 'whatsapp-view-active' }[view];
       if (active) { root.classList.add(active); document.body.classList.add(active); }
-      applyUiTheme(theme, 'violet', scale);
+      applyUiTheme(theme, 'violet', scale, undefined, theme === 'glass');
       if (view === 'dashboard') { renderDashboard(); scheduleDashboardViewportUpdate(); }
       if (view === 'patients') { runPatientQuery(); schedulePatientQueryViewportUpdate(); }
       if (view === 'appointments') scheduleAppointmentCalendarViewportUpdate();
@@ -207,7 +209,7 @@ test('mobile screens fill the available height at every app scale', { skip: !chr
   await t.test('phone dashboard shows one tab panel at a time at every scale in both languages and themes', async () => {
     for (const size of [{ width: 320, height: 568 }, { width: 384, height: 781 }]) {
       await page.setViewportSize(size);
-      for (const dir of ['ltr', 'rtl']) for (const theme of ['flat', 'raised']) for (const scale of appScales) {
+      for (const dir of ['ltr', 'rtl']) for (const theme of ['flat', 'raised', 'glass']) for (const scale of appScales) {
         await showView('dashboard', scale, theme, dir);
         await page.evaluate(() => setDashboardMobileTab('schedule'));
         assert.equal(await page.locator('#dashboard-schedule-card').isVisible(), true);
@@ -225,6 +227,10 @@ test('mobile screens fill the available height at every app scale', { skip: !chr
         }
         const nav = await bounds('dashboard');
         assert.ok(nav.nav.bottom <= nav.viewport + 1 && nav.navButtons.every(button => button.hit), 'floating dock remains tappable');
+        if (theme === 'glass') {
+          assert.equal(await page.locator('#dashboard-invoices-card').evaluate(node => getComputedStyle(node).backdropFilter), 'blur(27px)');
+          assert.ok(nav.page.left >= -1 && nav.page.right <= nav.viewportWidth + 1, 'glass dashboard fits the phone width');
+        }
       }
     }
     await page.evaluate(() => setDashboardMobileTab('schedule'));

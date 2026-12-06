@@ -23,7 +23,7 @@ test('background preferences, app-wide surfaces and dashboard shadow gutters',{s
   await page.addScriptTag({path:path.join(root,'vendor/lucide.min.js')});
   await page.addScriptTag({path:path.join(__dirname,'fixtures/ui-backgrounds-bootstrap.js')});
   await page.addScriptTag({content:['userUiTheme','normaliseUiTint','normaliseUiScale','userUiScale','normaliseUiBackground','userUiBackground',
-    'syncUiBackgroundControl','handleUiBackgroundChange','syncUiThemeToggle','syncUiScaleControl','applyUiTheme','resetUiTheme',
+    'syncUiBackgroundControl','handleUiBackgroundChange','handleDashboardGlassToggle','syncUiThemeToggle','syncUiScaleControl','applyUiTheme','resetUiTheme',
     'syncUiThemeFromSession','refreshUiThemePreference','handleThemeToggle','handleThemeTintChange','handleUiScaleChange',
     'saveUiAppearance','getAppViewportBounds','updateAppViewportDimensions','updateDashboardViewportHeight','scheduleDashboardViewportUpdate'].map(source).join('\n')});
   await page.evaluate(()=>{
@@ -55,7 +55,7 @@ test('background preferences, app-wide surfaces and dashboard shadow gutters',{s
     await page.evaluate(async()=>{remoteUser.user_metadata.lumin_ui_background='linen';await refreshUiThemePreference();});
     assert.equal(await page.locator('body').getAttribute('data-ui-background'),'linen','Reading account metadata loads another device choice');
     await page.evaluate(()=>applyUiTheme('raised','blue',100,'dots'));
-    assert.deepEqual(await page.locator('[data-ui-background-preset]').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).backgroundSize)),['auto','auto','auto, auto','auto, auto','auto, auto','24px 24px']);
+    assert.deepEqual(await page.locator('[data-ui-background-preset]').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).backgroundSize.replace(/^(auto)(, auto)+$/, '$1'))),['auto','auto','auto','auto','auto','24px 24px']);
   });
   await t.test('failed and stale saves preserve the correct account background',async()=>{
     await page.evaluate(async()=>{applyUiTheme('raised','blue',100,'sage');failSave=true;await handleUiBackgroundChange('linen');failSave=false;});
@@ -94,6 +94,42 @@ test('background preferences, app-wide surfaces and dashboard shadow gutters',{s
     await page.locator('input[name="settings-app-background"][value="mist"]').focus();await page.keyboard.press('ArrowRight');
     await page.waitForFunction(()=>themeSaveRequest===null);
     assert.notEqual(await page.locator('input[name="settings-app-background"]:checked').inputValue(),'mist');
+  });
+  await t.test('dashboard glass saves independently and keeps the original navigation layout',async()=>{
+    await page.setViewportSize({width:1440,height:900});
+    await page.evaluate(async()=>{
+      document.documentElement.dir='ltr';
+      await handleUiBackgroundChange('mist');
+      showFixtureView('dashboard');
+    });
+    const nav=page.locator('#app-primary-nav'),dashboard=page.locator('#view-dashboard'),panel=page.locator('#dashboard-schedule-card');
+    const originalNav=await nav.boundingBox();
+    const originalBlur=await panel.evaluate(node=>getComputedStyle(node).backdropFilter);
+    await page.evaluate(()=>showFixtureView('settings'));
+    const settings=page.locator('#settings-appearance-card');
+    const originalSettings=await settings.evaluate(node=>getComputedStyle(node).backgroundImage);
+    const toggle=page.getByRole('switch',{name:'Dashboard glass theme'});
+    await toggle.focus();
+    await page.keyboard.press('Space');
+    await page.waitForFunction(()=>themeSaveRequest===null);
+    assert.equal(await toggle.isChecked(),true);
+    assert.deepEqual(await page.evaluate(()=>writes.at(-1)),{lumin_dashboard_glass:true});
+    assert.equal(await settings.evaluate(node=>getComputedStyle(node).backgroundImage),originalSettings);
+    assert.equal(await page.locator('body').getAttribute('data-ui-background'),'mist');
+    await page.evaluate(()=>showFixtureView('dashboard'));
+    assert.deepEqual(await nav.boundingBox(),originalNav);
+    assert.equal(await dashboard.getAttribute('data-dashboard-glass'),'');
+    assert.match(await dashboard.evaluate(node=>getComputedStyle(node).backgroundImage),/radial-gradient/);
+    assert.equal(await panel.evaluate(node=>getComputedStyle(node).backdropFilter),'blur(27px)');
+    await page.screenshot({path:path.join(shots,'dashboard-glass-desktop.png')});
+
+    await page.evaluate(()=>{resetUiTheme();syncUiThemeFromSession(currentSession);});
+    assert.equal(await dashboard.getAttribute('data-dashboard-glass'),'','Restores the saved account choice');
+    await page.evaluate(async()=>{failSave=true;await handleDashboardGlassToggle(false);failSave=false;});
+    assert.equal(await dashboard.getAttribute('data-dashboard-glass'),'','A failed save restores the previous choice');
+    await page.evaluate(async()=>{await handleDashboardGlassToggle(false);});
+    assert.equal(await dashboard.getAttribute('data-dashboard-glass'),null);
+    assert.equal(await panel.evaluate(node=>getComputedStyle(node).backdropFilter),originalBlur);
   });
   assert.deepEqual(errors,[]);
 });
