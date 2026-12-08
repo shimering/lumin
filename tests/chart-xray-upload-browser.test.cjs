@@ -23,7 +23,8 @@ const helpers = [
   'isPrimaryToothId', 'palmerPositionForSlot', 'palmerQuadrantForSlot', 'palmerQuadrantLabel', 'palmerNotationSVG',
   'patientMediaToothLabel', 'patientMediaDisplayName', 'patientMediaFileUrl', 'readPatientMediaDetails', 'persistPatientMediaDetails',
   'showPatientMediaUploadError', 'openPatientMediaUploadModal', 'closePatientMediaUploadModal', 'setupMediaDropzoneEvents',
-  'handleMediaFileSelected', 'selectPatientMediaUploadFile', 'resetMediaDropzonePreview', 'handlePatientMediaUploadSubmit',
+  'handleMediaFileSelected', 'addPatientMediaUploadFiles', 'removePatientMediaUploadFile', 'renderPatientMediaUploadQueue',
+  'handlePatientMediaUploadSubmit', 'uploadPatientMediaFile',
   'createPatientMediaClipboardFile', 'pastePatientMediaFromClipboard',
   'isUiTranslationExcluded', 'arabicUiPhrase', 'translateUiTextNode', 'translateUiAttribute', 'translateUiTree',
 ].map(source).join('\n');
@@ -51,8 +52,10 @@ test('chart X-ray filters prefill uploads, allow multiple teeth, and save withou
   await page.addScriptTag({ url: `http://127.0.0.1:${server.address().port}/vendor/lucide.min.js` });
   await page.addScriptTag({ content: `
     let currentUiLanguage='en', activePatientId='patient-1', activeWorkspacePatientId='patient-1', activePatientMediaPatientId='patient-1';
-    let selectedPatientMediaUploadFile=null, patientMediaPreviewUrl='', patientMediaUploadContext=null, pendingPatientMediaUpload=null;
+    const patientMediaUploadQueue=[];
+    let patientMediaPreviewUrl='', patientMediaUploadContext=null;
     let currentPatientMediaFiles=[], patientMediaDetailsError=false, canReadPatients=true, failDetails=false;
+    let failUploadName='', failDetailsName='';
     const patientMediaClipboardExtensions={'image/png':'png'};
     const PRIMARY_TOOTH_BY_SLOT={4:'A',5:'B',6:'C',7:'D',8:'E',9:'F',10:'G',11:'H',12:'I',13:'J',20:'K',21:'L',22:'M',23:'N',24:'O',25:'P',26:'Q',27:'R',28:'S',29:'T'};
     const SLOT_BY_PRIMARY_TOOTH=Object.fromEntries(Object.entries(PRIMARY_TOOTH_BY_SLOT).map(([slot,id])=>[id,Number(slot)]));
@@ -78,6 +81,10 @@ test('chart X-ray filters prefill uploads, allow multiple teeth, and save withou
         const category=form.get('category'), patientId=form.get('patientId'), filename='film-'+(window.uploads.length+1)+'.png';
         const relativePath=patientId+'/'+category+'/'+filename;
         window.uploads.push({category,patientId,relativePath,file:file ? {name:file.name,size:file.size,type:file.type} : null});
+        if (file.name === failUploadName) {
+          this.status=503; this.responseText=JSON.stringify({error:'Storage unavailable'}); queueMicrotask(()=>this.onload());
+          return;
+        }
         window.mediaFiles.push({filename,relativePath,category,uploadedAt:new Date().toISOString()});
         this.responseText=JSON.stringify({relativePath}); queueMicrotask(()=>this.onload());
       }
@@ -88,6 +95,7 @@ test('chart X-ray filters prefill uploads, allow multiple teeth, and save withou
         if(failDetails)return {ok:false,json:async()=>({error:'Save failed'})};
         const patientId=decodeURIComponent(String(url).split('/api/patient/')[1].split('/')[0]);
         const payload=JSON.parse(options.body), record={patient_id:patientId,relative_path:payload.relativePath,...payload.details};
+        if (record.display_name === failDetailsName) return {ok:false,json:async()=>({error:'Save failed'})};
         window.savedDetails.push(record);
         return {ok:true,json:async()=>({metadataSource:'local',details:record})};
       }
@@ -166,7 +174,7 @@ test('chart X-ray filters prefill uploads, allow multiple teeth, and save withou
   await page.locator('#upload-media-note').fill('Review both teeth.');
   await page.evaluate(()=>{failDetails=true;});
   await page.locator('#btn-submit-media-upload').click();
-  await page.waitForFunction(()=>pendingPatientMediaUpload && !document.getElementById('btn-submit-media-upload').disabled);
+  await page.waitForFunction(()=>patientMediaUploadQueue[0]?.result && !document.getElementById('btn-submit-media-upload').disabled);
   assert.match(await page.locator('#upload-media-error').textContent(),/without uploading a duplicate/);
   assert.equal(await page.locator('#upload-progress-container').isVisible(),false);
   await page.evaluate(()=>{failDetails=false; activeWorkspacePatientId='patient-2';});
@@ -201,7 +209,7 @@ test('chart X-ray filters prefill uploads, allow multiple teeth, and save withou
     document.dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}));
   });
   assert.equal(await page.locator('#upload-media-file-input').inputValue(),'','Pasted uploads retain their file independently of the file input');
-  assert.match(await page.locator('#upload-preview-name').textContent(),/^clipboard-.*\.png$/);
+  assert.match(await page.locator('#upload-media-queue li p').first().textContent(),/^clipboard-.*\.png$/);
   await page.locator('#btn-submit-media-upload').click();
   await page.waitForSelector('#patient-media-upload-modal',{state:'hidden'});
   const pasted=await page.evaluate(()=>window.uploads.at(-1));
@@ -209,5 +217,40 @@ test('chart X-ray filters prefill uploads, allow multiple teeth, and save withou
   assert.equal(pasted.file.size,68);
   assert.equal(pasted.file.type,'image/png');
   assert.equal(pasted.patientId,'patient-2');
+
+  await page.setViewportSize({width:320,height:568});
+  await page.locator('[data-chart-add-xray]').click();
+  const batch = ['saved.png','details-retry.png','remove.png',''].map(name => ({
+    name: name || 'empty.png', mimeType: 'image/png', buffer: Buffer.from(name),
+  }));
+  const fileList = page.locator('#upload-media-queue');
+  await page.locator('#upload-media-file-input').setInputFiles(batch);
+  assert.match(await page.locator('#upload-media-error').textContent(), /empty\.png/);
+  assert.equal(await fileList.locator('li').count(), 3);
+  await fileList.getByRole('button',{name:'Remove remove.png'}).click();
+  await page.evaluate(() => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File(['image'],'upload-retry.png',{type:'image/png'}));
+    dataTransfer.items.add(new File(['image'],'dropped.png',{type:'image/png'}));
+    document.getElementById('media-dropzone').dispatchEvent(new DragEvent('drop',{dataTransfer,bubbles:true,cancelable:true}));
+    failUploadName='upload-retry.png'; failDetailsName='details-retry.png';
+  });
+  assert.equal(await fileList.locator('li').count(), 4);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.locator('#upload-media-note').fill('Batch note.');
+  await page.locator('#btn-submit-media-upload').click();
+  await page.getByRole('alert').filter({hasText:'Saved 2 of 4'}).waitFor();
+  assert.equal(await fileList.locator('li').count(), 2);
+  assert.match(await fileList.textContent(), /without uploading a duplicate/);
+  assert.match(await fileList.textContent(), /Storage unavailable/);
+  await page.evaluate(()=>{failUploadName='';failDetailsName='';});
+  await page.locator('#btn-submit-media-upload').click();
+  await page.waitForSelector('#patient-media-upload-modal',{state:'hidden'});
+  const batchResult = await page.evaluate(()=>({
+    uploads:window.uploads.slice(2).map(entry=>entry.file.name),
+    details:window.savedDetails.filter(entry=>entry.note==='Batch note.').map(entry=>entry.display_name),
+  }));
+  assert.deepEqual(batchResult.uploads,['saved.png','details-retry.png','upload-retry.png','dropped.png','upload-retry.png']);
+  assert.deepEqual(batchResult.details,['saved.png','dropped.png','details-retry.png','upload-retry.png']);
   assert.deepEqual(errors,[]);
 });

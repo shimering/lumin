@@ -17,7 +17,7 @@ const names = [
   'patientMediaToothLabel', 'readPatientMediaDetails',
   'persistPatientMediaDetails', 'patientMediaDisplayName', 'patientMediaDownloadName', 'patientMediaFileUrl',
   'renderPatientMedia', 'renderPatientMediaGrid', 'openPatientMediaDetailsModal', 'closePatientMediaDetailsModal',
-  'savePatientMediaDetails', 'handlePatientMediaUploadSubmit', 'showPatientMediaUploadError',
+  'savePatientMediaDetails', 'handlePatientMediaUploadSubmit', 'uploadPatientMediaFile', 'showPatientMediaUploadError',
   'requestPatientMediaMove', 'handleMovePatientMediaSubmit',
 ];
 const primary = { 4:'A',5:'B',6:'C',7:'D',8:'E',9:'F',10:'G',11:'H',12:'I',13:'J',20:'K',21:'L',22:'M',23:'N',24:'O',25:'P',26:'Q',27:'R',28:'S',29:'T' };
@@ -39,8 +39,8 @@ function createHarness() {
   const context = {
     currentUiLanguage: 'en', currentPatientMediaFiles: [], activePatientMediaPatientId: 'patient-1',
     activeWorkspacePatientId: 'patient-1', patientMediaRenderToken: 0, patientMediaDetailsError: false,
-    activePatientMediaFilter: 'ALL', editingPatientMediaDetails: null, pendingPatientMediaUpload: null,
-    selectedPatientMediaUploadFile: photo, patientMediaUploadContext: null, currentLightboxRelativePath: '',
+    activePatientMediaFilter: 'ALL', editingPatientMediaDetails: null,
+    patientMediaUploadQueue: [{ file: photo, result: null, error: '' }], patientMediaUploadContext: null, currentLightboxRelativePath: '',
     PRIMARY_TOOTH_BY_SLOT: primary, SLOT_BY_PRIMARY_TOOTH: Object.fromEntries(Object.entries(primary).map(([slot, id]) => [id, Number(slot)])),
     FormData, window: { lucide: {} }, lucide: { createIcons() {} },
     document: { getElementById: node, querySelector() { return null; }, addEventListener() {} },
@@ -49,7 +49,7 @@ function createHarness() {
     cacheChartPatientMediaResponse() {}, ensureStorageMediaGrant: async () => {}, storageMediaUrl: url => url + '?media=fixture',
     hasPageAccess: () => true, getStorageServerConfig: () => ({ url:'https://storage.example', key:'test-key' }),
     getKnownPatient: id => ({ id, name: 'Patient' }), updatePatientWorkspaceNavigation() {}, translateUiTree() {},
-    closePatientMediaUploadModal() {}, closePatientMediaMoveModal() {},
+    closePatientMediaUploadModal() {}, closePatientMediaMoveModal() {}, renderPatientMediaUploadQueue() {},
     fetch: async (url, options) => {
       if (url.includes('/media-details')) {
         calls.saves++;
@@ -151,7 +151,7 @@ test('a missing-file server response is localized and leaves the image available
     assert.equal(harness.node('upload-media-error').textContent, language === 'ar'
       ? 'اختر ملفاً أو الصق صورة قبل الرفع.' : 'Choose a file or paste an image before uploading.');
     assert.equal(harness.calls.saves, 0);
-    assert.equal(harness.context.pendingPatientMediaUpload, null);
+    assert.equal(harness.context.patientMediaUploadQueue[0].result, null);
     assert.equal(harness.node('btn-submit-media-upload').disabled, false);
     harness.failUploads(false);
     await harness.context.handlePatientMediaUploadSubmit(submit);
@@ -170,7 +170,7 @@ test('retrying after details fail saves the already-uploaded photo without a dup
   await harness.context.handlePatientMediaUploadSubmit(submit);
   assert.equal(harness.calls.uploads, 1);
   assert.equal(harness.calls.saves, 2);
-  assert.equal(harness.context.pendingPatientMediaUpload, null);
+  assert.equal(harness.context.patientMediaUploadQueue.length, 0);
 });
 
 test('rename and assignment changes persist on an existing file without changing its storage URL', async () => {

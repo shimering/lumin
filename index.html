@@ -9416,76 +9416,74 @@
         </div>
         <button type="button" onclick="closePatientMediaUploadModal()" aria-label="Close" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 active:scale-[0.98]"><i data-lucide="x" class="h-5 w-5"></i></button>
       </div>
-      <form id="patient-media-upload-form" onsubmit="handlePatientMediaUploadSubmit(event)" class="p-6 space-y-4">
-        <div>
-          <label id="media-upload-category-label" for="upload-media-category" class="block text-xs font-bold text-slate-700 mb-1.5">Category *</label>
-          <select id="upload-media-category" required class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="Panoramic">Panoramic X-Ray</option>
-            <option value="Periapical">Periapical / Bitewings</option>
-            <option value="Intraoral">Intraoral Clinical Photo</option>
-            <option value="Facial">Extraoral / Facial Photo</option>
-            <option value="Lab">Lab Document / Report</option>
-            <option value="General">General Record</option>
-          </select>
-        </div>
+      <form id="patient-media-upload-form" onsubmit="handlePatientMediaUploadSubmit(event)" class="p-6">
+        <fieldset id="patient-media-upload-fields" class="min-w-0 space-y-4">
+          <div>
+            <label id="media-upload-category-label" for="upload-media-category" class="block text-xs font-bold text-slate-700 mb-1.5">Category *</label>
+            <select id="upload-media-category" required class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Panoramic">Panoramic X-Ray</option>
+              <option value="Periapical">Periapical / Bitewings</option>
+              <option value="Intraoral">Intraoral Clinical Photo</option>
+              <option value="Facial">Extraoral / Facial Photo</option>
+              <option value="Lab">Lab Document / Report</option>
+              <option value="General">General Record</option>
+            </select>
+          </div>
 
-        <div>
-          <label for="upload-media-name" class="media-detail-label">Photo name (optional)</label>
-          <input id="upload-media-name" type="text" maxlength="160" placeholder="e.g. UR6 pre-op X-ray" class="media-detail-field" />
-        </div>
-        <div>
-          <label for="upload-media-teeth-button" class="media-detail-label">Tooth assignment</label>
-          <input type="hidden" id="upload-media-tooth-ids" value="[]" />
-          <button type="button" id="upload-media-teeth-button" class="media-teeth-trigger" aria-haspopup="dialog" onclick="openPatientMediaToothPicker('upload')"><i data-lucide="scan-line"></i><span id="upload-media-teeth-summary" data-media-user-content>Whole mouth / Unassigned</span><i data-lucide="chevron-down"></i></button>
-        </div>
+          <div>
+            <label for="upload-media-name" class="media-detail-label">Photo name (optional)</label>
+            <input id="upload-media-name" type="text" maxlength="160" placeholder="e.g. UR6 pre-op X-ray" class="media-detail-field" />
+          </div>
+          <div>
+            <label for="upload-media-teeth-button" class="media-detail-label">Tooth assignment</label>
+            <input type="hidden" id="upload-media-tooth-ids" value="[]" />
+            <button type="button" id="upload-media-teeth-button" class="media-teeth-trigger" aria-haspopup="dialog" onclick="openPatientMediaToothPicker('upload')"><i data-lucide="scan-line"></i><span id="upload-media-teeth-summary" data-media-user-content>Whole mouth / Unassigned</span><i data-lucide="chevron-down"></i></button>
+          </div>
 
-        <!-- Dropzone -->
-        <div>
-          <label for="upload-media-file-input" class="block text-xs font-bold text-slate-700 mb-1.5">Select File (Image, PDF, DICOM, or other files) *</label>
-          <input id="upload-media-file-input" type="file" class="sr-only" onchange="handleMediaFileSelected(this)" />
-          <div id="media-dropzone" role="button" tabindex="0" onclick="document.getElementById('upload-media-file-input').click()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); document.getElementById('upload-media-file-input').click(); }" class="relative flex min-h-11 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 text-center transition hover:border-slate-300 hover:bg-blue-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] cursor-pointer">
-            <div id="dropzone-empty" class="space-y-2">
-              <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><i data-lucide="cloud-upload" class="h-6 w-6"></i></span>
-              <p class="text-xs font-bold text-slate-700">Tap to choose or drag a file here</p>
-              <p class="text-[11px] text-slate-400">Images, PDFs, documents, and other files up to 50MB</p>
+          <!-- Dropzone -->
+          <div>
+            <p id="upload-media-files-label" class="mb-1.5 block text-xs font-bold text-slate-700">Select files *</p>
+            <input id="upload-media-file-input" type="file" multiple class="hidden" aria-labelledby="upload-media-files-label" onchange="handleMediaFileSelected(this)" />
+            <button id="media-dropzone" type="button" onclick="document.getElementById('upload-media-file-input').click()" class="flex min-h-11 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-4 text-center transition hover:border-slate-300 hover:bg-blue-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] disabled:opacity-50">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><i data-lucide="cloud-upload" class="h-5 w-5"></i></span>
+              <span class="text-xs font-bold text-slate-700">Choose files or drag them here</span>
+              <span class="text-xs text-slate-500">Images, PDFs, DICOM, and other files up to 50 MB each</span>
+            </button>
+            <img id="upload-preview-img" alt="" class="mx-auto mt-3 hidden max-h-40 rounded-xl object-contain" />
+            <p id="upload-media-queue-summary" role="status" data-media-user-content class="mt-3 hidden text-xs font-semibold text-slate-600"></p>
+            <ul id="upload-media-queue" aria-labelledby="upload-media-queue-summary" class="mt-2 hidden space-y-2"></ul>
+            <button id="btn-paste-media-image" type="button" onclick="pastePatientMediaFromClipboard()" class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition-all duration-150 ease-out hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50">
+              <i data-lucide="clipboard-paste" class="h-4 w-4"></i>
+              <span>Paste image from clipboard</span>
+            </button>
+            <p class="mt-1.5 text-xs text-slate-500">You can also press Ctrl+V or ⌘V while this window is open.</p>
+          </div>
+
+          <div>
+            <label for="upload-media-note" class="media-detail-label">Clinical note (optional)</label>
+            <textarea id="upload-media-note" rows="3" maxlength="4000" placeholder="Add a note to show under this photo" class="media-detail-field"></textarea>
+          </div>
+
+          <div id="upload-progress-container" class="hidden space-y-1.5">
+            <div class="flex justify-between text-[11px] font-bold text-slate-500">
+              <span id="upload-progress-status" role="status" data-media-user-content></span>
+              <span id="upload-progress-pct">0%</span>
             </div>
-            <div id="dropzone-preview" class="hidden space-y-2 w-full">
-              <img id="upload-preview-img" src="" alt="Preview" class="mx-auto max-h-40 rounded-xl object-contain shadow-xs" />
-              <p id="upload-preview-name" class="text-xs font-bold text-slate-700 truncate"></p>
-              <p id="upload-preview-size" class="text-[11px] text-slate-400"></p>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div id="upload-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
-          <button id="btn-paste-media-image" type="button" onclick="pastePatientMediaFromClipboard()" class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition-all duration-150 ease-out hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50">
-            <i data-lucide="clipboard-paste" class="h-4 w-4"></i>
-            <span>Paste image from clipboard</span>
-          </button>
-          <p class="mt-1.5 text-xs text-slate-500">You can also press Ctrl+V or ⌘V while this window is open.</p>
-        </div>
 
-        <div>
-          <label for="upload-media-note" class="media-detail-label">Clinical note (optional)</label>
-          <textarea id="upload-media-note" rows="3" maxlength="4000" placeholder="Add a note to show under this photo" class="media-detail-field"></textarea>
-        </div>
+          <p id="upload-media-error" role="alert" data-media-user-content class="hidden rounded-xl bg-rose-50 p-3 text-xs font-bold text-rose-700"></p>
 
-        <div id="upload-progress-container" class="hidden space-y-1.5">
-          <div class="flex justify-between text-[11px] font-bold text-slate-500">
-            <span id="upload-progress-status">Uploading to local server...</span>
-            <span id="upload-progress-pct">0%</span>
+          <div id="media-upload-actions" class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="closePatientMediaUploadModal()" class="min-h-11 rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 active:scale-[0.98]">Cancel</button>
+            <button id="btn-submit-media-upload" type="submit" class="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50">
+              <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+              <span>Upload to Local Storage</span>
+            </button>
           </div>
-          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-            <div id="upload-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <p id="upload-media-error" class="hidden rounded-xl bg-red-50 p-3 text-xs font-bold text-red-600"></p>
-
-        <div id="media-upload-actions" class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closePatientMediaUploadModal()" class="min-h-11 rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 active:scale-[0.98]">Cancel</button>
-          <button id="btn-submit-media-upload" type="submit" class="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50">
-            <i data-lucide="upload" class="h-3.5 w-3.5"></i>
-            <span>Upload to Local Storage</span>
-          </button>
-        </div>
+        </fieldset>
       </form>
     </div>
   </div>
@@ -11609,8 +11607,8 @@
       'Lab Document / Report': 'مستند / تقرير معمل',
       'General Record': 'سجل عام',
       'Photo name (optional)': 'اسم الصورة (اختياري)',
-      'Select File (Image, PDF, DICOM, or other files) *': 'اختر ملفًا (صورة أو PDF أو DICOM أو ملفات أخرى) *',
-      'Images, PDFs, documents, and other files up to 50MB': 'صور وملفات PDF ومستندات وملفات أخرى حتى 50 ميجابايت',
+      'Select files *': 'اختر الملفات *',
+      'Images, PDFs, DICOM, and other files up to 50 MB each': 'صور وملفات PDF وDICOM وملفات أخرى حتى 50 ميجابايت لكل ملف',
       'Photo name': 'اسم الصورة',
       'e.g. UR6 pre-op X-ray': 'مثال: أشعة UR6 قبل العلاج',
       'Tooth assignment': 'ربط الصورة بسن',
@@ -11624,7 +11622,7 @@
       'Rename, assign a tooth, or update the note.': 'غيّر اسم الصورة أو اربطها بسن أو عدّل الملاحظة.',
       'Edit details': 'تعديل التفاصيل',
       'Save details': 'حفظ التفاصيل',
-      'Tap to choose or drag a file here': 'اضغط لاختيار ملف أو اسحبه إلى هنا',
+      'Choose files or drag them here': 'اختر الملفات أو اسحبها إلى هنا',
       'Paste image from clipboard': 'لصق صورة من الحافظة',
       'You can also press Ctrl+V or ⌘V while this window is open.': 'يمكنك أيضاً الضغط على Ctrl+V أو ⌘V أثناء فتح هذه النافذة.',
       'New Patient': 'مريض جديد',
@@ -27923,7 +27921,6 @@
     let patientMediaRenderToken = 0;
     let patientMediaDetailsError = false;
     let editingPatientMediaDetails = null;
-    let pendingPatientMediaUpload = null;
     let lightboxScale = 1;
     let lightboxRotation = 0;
     let lightboxInverted = false;
@@ -29555,7 +29552,7 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    let selectedPatientMediaUploadFile = null;
+    const patientMediaUploadQueue = [];
     let patientMediaPreviewUrl = '';
     let patientMediaUploadContext = null;
     const patientMediaClipboardExtensions = {
@@ -29591,13 +29588,12 @@
       document.getElementById('media-upload-title').textContent = xrayUpload ? 'Add X-ray' : 'Upload Patient Media / X-Ray';
       document.getElementById('media-upload-category-label').textContent = xrayUpload ? 'X-ray type *' : 'Category *';
       document.querySelector('#btn-submit-media-upload span').textContent = xrayUpload ? 'Add X-ray' : 'Upload to Local Storage';
-      pendingPatientMediaUpload = null;
       setPatientMediaTeeth('upload', options.toothIds || []);
       if (options.category) document.getElementById('upload-media-category').value = options.category;
       if (error) error.classList.add('hidden');
       if (progress) progress.classList.add('hidden');
-      selectedPatientMediaUploadFile = null;
-      resetMediaDropzonePreview();
+      patientMediaUploadQueue.length = 0;
+      renderPatientMediaUploadQueue();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.body.classList.add('patient-media-upload-open');
@@ -29621,8 +29617,8 @@
       document.body.classList.remove('patient-media-upload-open');
       if (context?.parent) context.parent.inert = context.parentWasInert;
       if (context?.previousFocus?.isConnected && context.patientId === (context.fromChart ? activePatientId : activeWorkspacePatientId)) context.previousFocus.focus({ preventScroll: true });
-      selectedPatientMediaUploadFile = null;
-      resetMediaDropzonePreview();
+      patientMediaUploadQueue.length = 0;
+      renderPatientMediaUploadQueue();
     }
 
     function setupMediaDropzoneEvents() {
@@ -29647,27 +29643,25 @@
       });
 
       dropzone.addEventListener('drop', (e) => {
-        const file = e.dataTransfer?.files?.[0];
-        if (file) selectPatientMediaUploadFile(file, true);
+        addPatientMediaUploadFiles(e.dataTransfer?.files);
       }, false);
 
       document.addEventListener('paste', (event) => {
         const modal = document.getElementById('patient-media-upload-modal');
         if (!modal || modal.classList.contains('hidden')) return;
-        const imageItem = Array.from(event.clipboardData?.items || [])
-          .find(item => item.kind === 'file' && patientMediaClipboardExtensions[item.type]);
-        if (!imageItem) return;
-        const file = imageItem.getAsFile();
-        if (!file) return;
+        const files = Array.from(event.clipboardData?.items || [])
+          .filter(item => item.kind === 'file' && patientMediaClipboardExtensions[item.type])
+          .map(item => item.getAsFile())
+          .filter(Boolean);
+        if (!files.length) return;
         event.preventDefault();
-        selectPatientMediaUploadFile(createPatientMediaClipboardFile(file, imageItem.type), true);
+        addPatientMediaUploadFiles(files.map(file => createPatientMediaClipboardFile(file, file.type)));
       });
     }
 
     function handleMediaFileSelected(input) {
-      const file = input.files?.[0];
-      if (!file) return;
-      selectPatientMediaUploadFile(file);
+      addPatientMediaUploadFiles(input.files);
+      input.value = '';
     }
 
     function createPatientMediaClipboardFile(blob, mimeType) {
@@ -29677,6 +29671,8 @@
     }
 
     async function pastePatientMediaFromClipboard() {
+      const context = patientMediaUploadContext;
+      if (!context || document.getElementById('btn-submit-media-upload').disabled) return;
       if (!navigator.clipboard?.read) {
         showPatientMediaUploadError(currentUiLanguage === 'ar'
           ? 'اللصق من الحافظة غير متاح هنا. افتح التطبيق عبر HTTPS أو اختر صورة من جهازك.'
@@ -29690,18 +29686,20 @@
       try {
         // Read directly from the click gesture; Safari may ask the user to confirm Paste.
         const items = await navigator.clipboard.read();
+        const files = [];
         for (const item of items) {
           const mimeType = item.types.find(type => patientMediaClipboardExtensions[type]);
           if (!mimeType) continue;
           const blob = await item.getType(mimeType);
-          selectPatientMediaUploadFile(createPatientMediaClipboardFile(blob, mimeType), true);
-          return;
+          files.push(createPatientMediaClipboardFile(blob, mimeType));
         }
-        showPatientMediaUploadError(currentUiLanguage === 'ar'
+        if (context !== patientMediaUploadContext) return;
+        if (files.length) addPatientMediaUploadFiles(files);
+        else showPatientMediaUploadError(currentUiLanguage === 'ar'
           ? 'لا توجد صورة مدعومة في الحافظة. انسخ صورة أو اختر ملفاً من جهازك.'
           : 'No supported image was found in the clipboard. Copy an image or choose a file from your device.');
       } catch (error) {
-        showPatientMediaUploadError(currentUiLanguage === 'ar'
+        if (context === patientMediaUploadContext) showPatientMediaUploadError(currentUiLanguage === 'ar'
           ? 'تعذّر الوصول إلى الحافظة. اسمح باللصق إذا طلب المتصفح ذلك، أو اختر صورة من جهازك.'
           : 'Could not read the clipboard. Allow Paste if your browser asks, or choose an image from your device.');
       } finally {
@@ -29709,175 +29707,189 @@
       }
     }
 
-    function selectPatientMediaUploadFile(file, clearFileInput = false) {
-      if (!file) return false;
-      if (selectedPatientMediaUploadFile !== file) pendingPatientMediaUpload = null;
-      if (file.size > 50 * 1024 * 1024 || file.size === 0) {
-        selectedPatientMediaUploadFile = null;
-        resetMediaDropzonePreview();
-        const input = document.getElementById('upload-media-file-input');
-        if (input) input.value = '';
-        showPatientMediaUploadError(currentUiLanguage === 'ar'
-          ? 'يجب أن يكون حجم الملف أكبر من صفر ولا يتجاوز 50 ميجابايت.'
-          : 'The file must be larger than zero and no more than 50 MB.');
-        return false;
-      }
-      selectedPatientMediaUploadFile = file;
-      if (clearFileInput) {
-        const input = document.getElementById('upload-media-file-input');
-        if (input) input.value = '';
-      }
+    function addPatientMediaUploadFiles(files) {
+      if (!files?.length || document.getElementById('btn-submit-media-upload').disabled) return;
       document.getElementById('upload-media-error')?.classList.add('hidden');
-      const emptyState = document.getElementById('dropzone-empty');
-      const previewState = document.getElementById('dropzone-preview');
-      const previewImg = document.getElementById('upload-preview-img');
-      const nameLabel = document.getElementById('upload-preview-name');
-      const sizeLabel = document.getElementById('upload-preview-size');
-
-      if (emptyState) emptyState.classList.add('hidden');
-      if (previewState) previewState.classList.remove('hidden');
-      if (nameLabel) nameLabel.textContent = file.name;
-      if (sizeLabel) sizeLabel.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
-
-      if (patientMediaPreviewUrl) URL.revokeObjectURL(patientMediaPreviewUrl);
-      patientMediaPreviewUrl = '';
-      if (file.type.startsWith('image/') && previewImg) {
-        patientMediaPreviewUrl = URL.createObjectURL(file);
-        previewImg.src = patientMediaPreviewUrl;
-        previewImg.classList.remove('hidden');
-      } else if (previewImg) {
-        previewImg.src = '';
-        previewImg.classList.add('hidden');
+      const invalidFiles = [];
+      for (const file of files) {
+        if (file.size === 0 || file.size > 50 * 1024 * 1024) {
+          invalidFiles.push(file.name);
+          continue;
+        }
+        patientMediaUploadQueue.push({ file, result: null, error: '' });
       }
-      return true;
+      if (invalidFiles.length) {
+        const message = currentUiLanguage === 'ar'
+          ? 'اختر ملفات غير فارغة بحجم لا يتجاوز 50 ميجابايت لكل ملف.'
+          : 'Choose non-empty files up to 50 MB each.';
+        showPatientMediaUploadError(`${message} (${invalidFiles.join(', ')})`);
+      }
+      renderPatientMediaUploadQueue();
     }
 
-    function resetMediaDropzonePreview() {
-      document.getElementById('dropzone-empty')?.classList.remove('hidden');
-      document.getElementById('dropzone-preview')?.classList.add('hidden');
+    function removePatientMediaUploadFile(index) {
+      const entry = patientMediaUploadQueue[index];
+      if (!entry || entry.result || document.getElementById('btn-submit-media-upload').disabled) return;
+      patientMediaUploadQueue.splice(index, 1);
+      document.getElementById('upload-media-error')?.classList.add('hidden');
+      renderPatientMediaUploadQueue();
+      const buttons = document.querySelectorAll('#upload-media-queue button');
+      (buttons[Math.min(index, buttons.length - 1)] || document.getElementById('media-dropzone')).focus();
+    }
+
+    function renderPatientMediaUploadQueue() {
+      const list = document.getElementById('upload-media-queue');
+      const summary = document.getElementById('upload-media-queue-summary');
       const previewImg = document.getElementById('upload-preview-img');
-      if (previewImg) previewImg.src = '';
+      const count = patientMediaUploadQueue.length;
+      const ar = currentUiLanguage === 'ar';
       if (patientMediaPreviewUrl) URL.revokeObjectURL(patientMediaPreviewUrl);
-      patientMediaPreviewUrl = '';
+      const previewFile = count === 1 ? patientMediaUploadQueue[0].file : null;
+      patientMediaPreviewUrl = previewFile?.type.startsWith('image/') ? URL.createObjectURL(previewFile) : '';
+      if (patientMediaPreviewUrl) previewImg.src = patientMediaPreviewUrl;
+      else previewImg.removeAttribute('src');
+      previewImg.classList.toggle('hidden', !patientMediaPreviewUrl);
+      summary.classList.toggle('hidden', !count);
+      summary.textContent = count > 1
+        ? (ar ? `الملفات المحددة: ${count}. تُطبّق التفاصيل المدخلة على كل الملفات.` : `${count} files selected. The entered details apply to all files.`)
+        : (ar ? 'ملف واحد محدد' : '1 file selected');
+      list.classList.toggle('hidden', !count);
+      list.innerHTML = patientMediaUploadQueue.map(({file, result, error}, index) => `
+        <li class="flex min-w-0 items-center gap-2 rounded-xl bg-slate-50 px-3 py-2">
+          <i data-lucide="${file.type.startsWith('image/') ? 'image' : 'file-text'}" class="h-4 w-4 shrink-0 text-slate-500"></i>
+          <div class="min-w-0 flex-1">
+            <p data-media-user-content dir="auto" class="truncate text-sm font-semibold text-slate-700">${escapeHtml(file.name)}</p>
+            <p data-media-user-content class="text-xs text-slate-500">${(file.size / (1024 * 1024)).toFixed(2)} ${ar ? 'ميجابايت' : 'MB'}</p>
+            ${error ? `<p data-media-user-content class="break-words text-xs text-rose-700">${escapeHtml(error)}</p>` : ''}
+          </div>
+          ${result ? '' : `<button type="button" onclick="removePatientMediaUploadFile(${index})" aria-label="${escapeHtml((ar ? 'إزالة ' : 'Remove ') + file.name)}" data-media-user-content class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] disabled:opacity-50"><i data-lucide="x" class="h-4 w-4"></i></button>`}
+        </li>`).join('');
+      if (count && window.lucide) lucide.createIcons();
     }
 
     async function handlePatientMediaUploadSubmit(event) {
       event.preventDefault();
-      if (document.getElementById('btn-submit-media-upload')?.disabled) return;
+      const submitBtn = document.getElementById('btn-submit-media-upload');
+      if (submitBtn.disabled) return;
       const uploadContext = patientMediaUploadContext;
-      const fileInput = document.getElementById('upload-media-file-input');
-      const categorySelect = document.getElementById('upload-media-category');
-      const noteInput = document.getElementById('upload-media-note');
-      const errorEl = document.getElementById('upload-media-error');
+      const fields = document.getElementById('patient-media-upload-fields');
       const progressContainer = document.getElementById('upload-progress-container');
       const progressBar = document.getElementById('upload-progress-bar');
       const progressPct = document.getElementById('upload-progress-pct');
-      const submitBtn = document.getElementById('btn-submit-media-upload');
+      const progressStatus = document.getElementById('upload-progress-status');
+      const ar = currentUiLanguage === 'ar';
+      const total = patientMediaUploadQueue.length;
 
-      const file = selectedPatientMediaUploadFile || fileInput?.files?.[0];
-      if (!file) {
-        showPatientMediaUploadError(currentUiLanguage === 'ar' ? 'اختر ملفاً أو الصق صورة قبل الرفع.' : 'Choose a file or paste an image before uploading.');
+      if (!total) {
+        showPatientMediaUploadError(ar ? 'اختر ملفات أو الصق صورًا قبل الرفع.' : 'Choose files or paste images before uploading.');
         return;
       }
 
       let details;
       try { details = readPatientMediaDetails('upload'); }
       catch (error) { showPatientMediaUploadError(error.message); return; }
-      if (!details.display_name) details.display_name = file.name.slice(0, 160);
-
+      const category = document.getElementById('upload-media-category').value || 'General';
       const storageConfig = getStorageServerConfig();
       if (!storageConfig.url) {
-        if (errorEl) { errorEl.textContent = 'Storage server URL is not configured. Please open Settings.'; errorEl.classList.remove('hidden'); }
+        showPatientMediaUploadError(ar ? 'أضف عنوان خادم التخزين من الإعدادات.' : 'Set the storage server URL in Settings.');
         return;
       }
 
       const patientId = uploadContext?.patientId || activeWorkspacePatientId || patientWorkspaceId();
-      let patient = getKnownPatient(patientId);
-      if (!patient && patientId) {
-        patient = await ensureKnownPatient(patientId);
+      let latestPath = '';
+      function setProgress(processed) {
+        const percent = Math.round((processed / total) * 100);
+        progressBar.style.width = `${percent}%`;
+        progressPct.textContent = `${percent}%`;
       }
-      if (!patient) return;
 
-      if (errorEl) errorEl.classList.add('hidden');
-      if (progressContainer) progressContainer.classList.remove('hidden');
-      if (progressBar) progressBar.style.width = '0%';
-      if (progressPct) progressPct.textContent = '0%';
-      if (submitBtn) submitBtn.disabled = true;
+      document.getElementById('upload-media-error').classList.add('hidden');
+      progressStatus.textContent = ar ? 'جارٍ تحضير الملفات…' : 'Preparing files…';
+      setProgress(0);
+      progressContainer.classList.remove('hidden');
+      submitBtn.disabled = true;
+      fields.disabled = true;
+      try {
+        const patient = getKnownPatient(patientId) || (patientId && await ensureKnownPatient(patientId));
+        if (!patient) throw new Error(ar ? 'تعذر تحميل بيانات المريض.' : 'Could not load the patient.');
+        if (window.LuminR2?.isR2(storageConfig.url)) Object.assign(storageConfig, await window.LuminR2.ensure());
+        const retryQueue = [];
+        for (const [index, entry] of patientMediaUploadQueue.entries()) {
+          const { file } = entry;
+          progressStatus.textContent = ar ? `معالجة الملف ${index + 1} من ${total}…` : `Processing file ${index + 1} of ${total}…`;
+          try {
+            entry.result ||= await uploadPatientMediaFile(storageConfig, patient, category, details.note, file,
+              fraction => setProgress(index + fraction));
+            await persistPatientMediaDetails(patient.id, entry.result.relativePath, {
+              ...details,
+              display_name: details.display_name || file.name.slice(0, 160),
+            }, storageConfig);
+            latestPath = entry.result.relativePath;
+          } catch (error) {
+            entry.error = entry.result
+              ? (ar ? 'تم رفع الملف، لكن تعذر حفظ تفاصيله. اضغط الرفع مرة أخرى لحفظ التفاصيل دون رفع نسخة جديدة.' : 'The file was uploaded, but its details could not be saved. Tap Upload again to retry saving details without uploading a duplicate.')
+              : error.message;
+            retryQueue.push(entry);
+          }
+          setProgress(index + 1);
+        }
+        patientMediaUploadQueue.splice(0, total, ...retryQueue);
+        if (retryQueue.length) {
+          renderPatientMediaUploadQueue();
+          showPatientMediaUploadError(total === 1 ? retryQueue[0].error : (ar
+            ? `تم حفظ ${total - retryQueue.length} من ${total}. اضغط الرفع لإعادة محاولة الملفات المتبقية.`
+            : `Saved ${total - retryQueue.length} of ${total}. Select Upload to retry the remaining files.`));
+        }
+      } catch (error) {
+        showPatientMediaUploadError(error.message);
+      } finally {
+        progressContainer.classList.add('hidden');
+        fields.disabled = false;
+        submitBtn.disabled = false;
+      }
+      if (!patientMediaUploadQueue.length) closePatientMediaUploadModal();
+      if (!latestPath) return;
+      if (uploadContext?.fromChart) {
+        if (activePatientId === patientId && chartPatientMedia.patientId === patientId) {
+          chartPatientMedia.selectedPath = latestPath;
+          await loadChartPatientMedia(patientId);
+        }
+      } else {
+        await renderPatientMedia();
+      }
+    }
 
+    function uploadPatientMediaFile(config, patient, category, note, file, onProgress) {
+      const ar = currentUiLanguage === 'ar';
       const formData = new FormData();
       formData.append('file', file);
       formData.append('patientId', patient.id);
       formData.append('patientName', patient.name || 'Patient');
-      formData.append('category', categorySelect?.value || 'General');
-      if (noteInput?.value) formData.append('note', noteInput.value.trim());
+      formData.append('category', category);
+      if (note) formData.append('note', note);
 
-      try {
-        if (window.LuminR2?.isR2(storageConfig.url)) Object.assign(storageConfig, await window.LuminR2.ensure());
-        const uploadResult = pendingPatientMediaUpload?.file === file && pendingPatientMediaUpload.patientId === patient.id
-          ? pendingPatientMediaUpload.result
-          : await new Promise((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open('POST', `${storageConfig.url}/api/upload`);
-          xhr.setRequestHeader('x-lumin-key', storageConfig.key);
-
-          xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable) {
-              const pct = Math.round((e.loaded / e.total) * 100);
-              if (progressBar) progressBar.style.width = `${pct}%`;
-              if (progressPct) progressPct.textContent = `${pct}%`;
-            }
-          };
-
-          xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              try {
-                const res = JSON.parse(xhr.responseText);
-                resolve(res);
-              } catch (e) {
-                resolve({ success: true });
-              }
-            } else {
-              try {
-                const errData = JSON.parse(xhr.responseText);
-                const message = errData.code === 'missing_file'
-                  ? (currentUiLanguage === 'ar' ? 'اختر ملفاً أو الصق صورة قبل الرفع.' : 'Choose a file or paste an image before uploading.')
-                  : (errData.error || `Upload failed with HTTP ${xhr.status}`);
-                reject(new Error(message));
-              } catch (e) {
-                reject(new Error(`Upload failed with HTTP ${xhr.status}`));
-              }
-            }
-          };
-
-          xhr.onerror = () => reject(new Error('Network connection to storage server failed.'));
-          xhr.send(formData);
-        });
-
-        pendingPatientMediaUpload = { file, patientId: patient.id, result: uploadResult };
-        await persistPatientMediaDetails(patient.id, uploadResult.relativePath, details);
-        pendingPatientMediaUpload = null;
-        if (submitBtn) submitBtn.disabled = false;
-        closePatientMediaUploadModal();
-        if (uploadContext?.fromChart) {
-          if (activePatientId === patient.id && chartPatientMedia.patientId === patient.id) {
-            chartPatientMedia.selectedPath = uploadResult.relativePath || '';
-            await loadChartPatientMedia(patient.id);
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `${config.url}/api/upload`);
+        xhr.setRequestHeader('x-lumin-key', config.key);
+        xhr.upload.onprogress = event => {
+          if (event.lengthComputable && event.total) onProgress(event.loaded / event.total);
+        };
+        xhr.onload = () => {
+          let response;
+          try { response = JSON.parse(xhr.responseText); } catch (_) {}
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(response || {});
+            return;
           }
-        } else {
-          await renderPatientMedia();
-        }
-      } catch (err) {
-        console.error('Upload failed:', err);
-        if (progressContainer) progressContainer.classList.add('hidden');
-        if (errorEl) {
-          errorEl.textContent = pendingPatientMediaUpload
-            ? (currentUiLanguage === 'ar' ? 'تم رفع الصورة، لكن تعذر حفظ تفاصيلها. اضغط الرفع مرة أخرى لإعادة حفظ التفاصيل دون رفع نسخة جديدة.' : 'The photo was uploaded, but its details could not be saved. Tap Upload again to retry saving details without uploading a duplicate.')
-            : (err.message || 'Failed to upload image.');
-          errorEl.classList.remove('hidden');
-        }
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-      }
+          const message = response?.code === 'missing_file'
+            ? (ar ? 'اختر ملفاً أو الصق صورة قبل الرفع.' : 'Choose a file or paste an image before uploading.')
+            : (response?.error || (ar ? `تعذر رفع الملف (HTTP ${xhr.status}).` : `Upload failed with HTTP ${xhr.status}.`));
+          reject(new Error(message));
+        };
+        xhr.onerror = () => reject(new Error(ar ? 'تعذر الاتصال بخادم التخزين.' : 'Network connection to storage server failed.'));
+        xhr.send(formData);
+      });
     }
 
     async function deletePatientMediaFile(relativePath) {
