@@ -38,6 +38,7 @@ async function fixture(t, viewport, dir = 'ltr', reduced = false, scale = 1) {
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.addScriptTag({ path: path.join(root, 'vendor/lucide.min.js') });
   await page.addScriptTag({ path: path.join(root, 'lumin-dashboard-motion.js') });
+  await page.addScriptTag({ path: path.join(root, 'lumin-dates.js') });
   await page.addScriptTag({ content: `
     let currentUiLanguage = '${dir === 'rtl' ? 'ar' : 'en'}', currentSession = {user:{id:'staff'}};
     let activePaymentInvoiceId=null, activePaymentInvoiceItemId=null, activePaymentInvoice=null, invoicePaymentSaving=false;
@@ -48,7 +49,7 @@ async function fixture(t, viewport, dir = 'ltr', reduced = false, scale = 1) {
     const appointmentDayFormatter={format:()=> '4 October 2026'};
     let dashboardSelectedDate=new Date('2026-10-04T12:00:00Z');
     const entries=[{patientId:'patient',patient:'Test patient'}];
-    window.fixtureInvoices=[101,102,103].map(id=>({id,patientId:'patient',patientName:'Test patient '+id,
+    window.fixtureInvoices=[101,102,103].map(id=>({id,invoiceDate:'2026-09-'+(id-90),patientId:'patient',patientName:'Test patient '+id,
       paidAmount:250,releasedAmount:0,loyaltyDiscount:0,manualDiscount:0,status:'partial',
       items:[{id:1,operationName:'Composite restoration',unitPrice:1000,quantity:1}],payments:[]}));
     window.paymentWrites=0;window.refreshes=0;window.animationRecords=[];
@@ -76,7 +77,7 @@ async function fixture(t, viewport, dir = 'ltr', reduced = false, scale = 1) {
     function setAdminMessage(id,message){const el=document.getElementById(id);el.textContent=message;el.classList.toggle('hidden',!message)}
     function fetchInvoiceRecords(){return Promise.resolve(fixtureInvoices.map(row=>structuredClone(row)))}
     function renderDashboard(){refreshes++;return renderDashboardInvoices(entries)}
-    ${['formatInvoiceMoney','invoiceNumber','invoiceTotal','invoiceRemaining','invoicePaymentPercent','invoiceDisplayStatus',
+    ${['formatInvoiceDate','formatInvoiceMoney','invoiceNumber','invoiceTotal','invoiceRemaining','invoicePaymentPercent','invoiceDisplayStatus',
       'contentRefreshContext','beginContentRefresh','finishContentRefresh','failContentRefresh','setStableHtml',
       'invoicePaymentIndicatorMarkup','dashboardInvoiceCardMarkup','dashboardInvoiceCacheKey','loadDashboardInvoiceRecords',
       'renderDashboardInvoices','openInvoicePaymentModal','closePaymentModal','saveInvoicePayment'].map(source).join('\n')}
@@ -92,6 +93,8 @@ async function fixture(t, viewport, dir = 'ltr', reduced = false, scale = 1) {
     void renderDashboardInvoices(entries);
   ` });
   await page.locator('#dashboard-invoices-list article').first().waitFor();
+  assert.deepEqual(await page.locator('#dashboard-invoices-list article time').allTextContents(),
+    ['11/09/2026', '12/09/2026', '13/09/2026'], 'each card shows its own invoice date independently of the schedule');
   return { page, errors };
 }
 

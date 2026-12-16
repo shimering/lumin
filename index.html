@@ -36087,7 +36087,9 @@
       const status = invoiceDisplayStatus(invoice);
       const procedureNames = [...new Set(invoice.items.map(item => item.operationName))];
       return '<article data-refresh-key="' + escapeHtml(String(invoice.id)) + '" class="p-4 transition hover:bg-slate-50/70 sm:p-5">'
-        + '<div class="flex items-start justify-between gap-3"><div class="min-w-0"><button type="button" onclick="openPatientInvoices(\'' + invoice.patientId + '\')" class="truncate text-left text-sm font-black text-blue-700 transition hover:text-blue-900">' + escapeHtml(patientName) + '</button><p class="mt-1 text-[10px] font-bold text-slate-400">' + escapeHtml(invoiceNumber(invoice.id)) + ' · ' + invoice.items.length + ' item' + (invoice.items.length === 1 ? '' : 's') + '</p></div>'
+        + '<div class="flex items-start justify-between gap-3"><div class="min-w-0"><button type="button" onclick="openPatientInvoices(\'' + invoice.patientId + '\')" class="truncate text-left text-sm font-black text-blue-700 transition hover:text-blue-900">' + escapeHtml(patientName) + '</button><p class="mt-1 text-[10px] font-bold text-slate-400">' + escapeHtml(invoiceNumber(invoice.id))
+        + (invoice.invoiceDate ? ' · <time dir="ltr" datetime="' + escapeHtml(invoice.invoiceDate) + '">' + escapeHtml(formatInvoiceDate(invoice.invoiceDate)) + '</time>' : '')
+        + ' · ' + invoice.items.length + ' item' + (invoice.items.length === 1 ? '' : 's') + '</p></div>'
         + '<div class="flex flex-wrap items-center justify-end gap-2">' + invoicePaymentIndicatorMarkup(invoice, true) + '<span class="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-black text-blue-700">' + percent + '% paid</span>' + (invoice.releasedAmount > 0 ? '<span class="rounded-full px-2.5 py-1 text-[10px] font-black ' + status.className + '">' + escapeHtml(status.label) + '</span>' : '') + '</div></div>'
         + invoiceLoyaltyBadge(invoice)
         + '<p class="mt-3 truncate text-xs font-bold text-slate-500">' + escapeHtml(procedureNames.join(' · ') || 'No procedures') + '</p>'
