@@ -698,27 +698,51 @@ test('clinical rail preserves selection, applies correct scopes and fits desktop
       });
     }
   });
-  await t.test('mobile floating whole-mouth pill expands, filters to whole-mouth procedures, and minimizes with bounce on apply', async () => {
+  await t.test('mobile floating circular button and 5 most-used operations bar work across devices', async () => {
     const pill = page.locator('#chart-whole-mouth-pill');
     const panel = page.locator('#action-palette-card');
+    const mostUsed = page.locator('#chart-actions-most-used');
+    const search = page.locator('#chart-actions-search');
     await page.evaluate(()=>{
+      window.localStorage?.removeItem('lumin_clinical_actions_usage_v1');
+      for (const k of Object.keys(clinicalActionsUsageSession)) delete clinicalActionsUsageSession[k];
       dentalSpecialties=[
         {id:'restoration',name:'Restoration',iconName:'dental-restorative',active:true},
         {id:'endo',name:'Endo',iconName:'dental-endodontics',active:true}
       ];
       dentalOperations=[
         {id:'composite',name:'Composite filling',specialtyId:'restoration',active:true,actionScope:'surface',code:'composite',price:500,steps:[]},
+        {id:'crown',name:'Crown',specialtyId:'restoration',active:true,actionScope:'tooth',code:'crown',price:1500,steps:[]},
         {id:'root-canal',name:'Root canal',specialtyId:'endo',active:true,actionScope:'tooth',code:'root-canal',price:1200,steps:[]},
+        {id:'scaling',name:'Scaling',specialtyId:'restoration',active:true,actionScope:'mouth',code:'scaling',price:600,steps:[]},
+        {id:'whitening',name:'Whitening',specialtyId:'restoration',active:true,actionScope:'mouth',code:'whitening',price:2000,steps:[]},
         {id:'mouth',name:'Whole-mouth examination',specialtyId:'endo',active:true,actionScope:'mouth',code:'mouth',price:200,steps:[]}
       ];
+      patients[0].chartState = {
+        _meta: { mouthOperations: [{code:'mouth'},{code:'mouth'},{code:'mouth'},{code:'scaling'},{code:'scaling'}] },
+        '1': { wholeOperations: [{code:'root-canal'},{code:'root-canal'},{code:'root-canal'},{code:'root-canal'}], surfaces: { center: [{code:'composite'}] } }
+      };
       renderClinicalActionSelectors();
     });
-    // Hidden on desktop
-    await page.setViewportSize({width:1440,height:900});
-    await page.evaluate(()=>{activeSelection=emptyChartSelection();updateSelectionUI();});
-    assert.equal(await pill.isVisible(),false,'Whole-mouth floating pill stays hidden on desktop');
 
-    // Visible on phone in EN & AR with >=44px touch target and proper RTL positioning
+    // Desktop: circular button hidden; 5 most-used operations visible under search bar and hides while typing
+    await page.setViewportSize({width:1440,height:900});
+    await page.evaluate(()=>{resetClinicalActionsFilters();activeSelection=emptyChartSelection();updateSelectionUI();setClinicalActionsPanelOpen(true);syncClinicalActionsPanel();});
+    assert.equal(await pill.isVisible(),false,'Floating circular button stays hidden on desktop');
+    assert.equal(await mostUsed.isVisible(),true,'Most-used bar is visible on desktop when search is empty');
+    const desktopChips = await page.locator('[data-clinical-most-used-operation]').evaluateAll(nodes=>nodes.map(n=>n.dataset.clinicalMostUsedOperation));
+    assert.equal(desktopChips.length, 5, 'Caps quick bar at 5 most-used operations');
+    assert.equal(desktopChips[0], 'root-canal', 'Most frequently used operation appears first');
+    assert.equal(desktopChips[1], 'mouth', 'Second most frequently used operation appears second');
+    await page.locator('[data-clinical-most-used-operation="root-canal"]').click();
+    assert.equal(await page.locator('#chart-operation-select').inputValue(), 'root-canal', 'Clicking a most-used chip selects that operation');
+    await search.fill('c');
+    assert.equal(await mostUsed.isVisible(),false,'Most-used bar disappears immediately when writing in the search bar');
+    await search.fill('');
+    assert.equal(await mostUsed.isVisible(),true,'Most-used bar reappears when the search bar is cleared');
+    await page.evaluate(()=>{setClinicalActionsPanelOpen(false);});
+
+    // Phone: circular translucent icon-only button visible in EN & AR, expands -> filters -> applies -> minimizes with bounce
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'no-preference'});
     try {
@@ -727,40 +751,41 @@ test('clinical rail preserves selection, applies correct scopes and fits desktop
           currentUiLanguage=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';
           activeSelection=emptyChartSelection();updateSelectionUI();
         }, language);
-        assert.equal(await pill.isVisible(),true,`Whole-mouth pill is visible on phone (${language})`);
+        assert.equal(await pill.isVisible(),true,`Circular action button is visible on phone (${language})`);
         const pillBox = await pill.boundingBox();
-        assert.ok(pillBox && pillBox.height >= 44, `Whole-mouth pill meets 44px touch target (${language})`);
-        assert.equal(await page.locator('#chart-whole-mouth-pill-label').textContent(), language==='ar' ? 'كامل الفم' : 'Whole mouth');
+        assert.ok(pillBox && pillBox.height >= 44 && Math.abs(pillBox.width - pillBox.height) <= 1, `Button is circular and >=44px (${language})`);
         if (language === 'ar') {
-          assert.ok(pillBox.x < 195, 'In RTL, inset-inline-end places the pill on the left side');
+          assert.ok(pillBox.x < 195, 'In RTL, inset-inline-end places the button on the left side');
         } else {
-          assert.ok(pillBox.x + pillBox.width > 195, 'In LTR, inset-inline-end places the pill on the right side');
+          assert.ok(pillBox.x + pillBox.width > 195, 'In LTR, inset-inline-end places the button on the right side');
         }
       }
 
-      // Switch back to EN and test expand -> filter -> apply -> minimize + bounce
       await page.evaluate(()=>{
         currentUiLanguage='en';document.documentElement.dir='ltr';
         activeSelection=emptyChartSelection();updateSelectionUI();
       });
       await pill.click();
       await page.waitForFunction(()=>clinicalActionsPanel.open && document.getElementById('chart-whole-mouth-pill').hidden, null, {timeout:2000});
-      assert.equal(await panel.isVisible(),true,'Tapping the pill opens Clinical Actions without selecting a tooth');
+      assert.equal(await panel.isVisible(),true,'Tapping the circular button opens Clinical Actions without selecting a tooth');
       assert.equal(await page.locator('#chart-actions-title').textContent(),'Whole mouth');
       const visibleOps = await page.locator('#chart-actions-operations [data-clinical-operation]').evaluateAll(nodes=>nodes.map(n=>n.dataset.clinicalOperation));
-      assert.deepEqual(visibleOps,['mouth'],'Whole-mouth mode filters the list to mouth-scoped procedures only');
+      assert.deepEqual(visibleOps,['scaling','whitening','mouth'],'Whole-mouth mode filters the list to mouth-scoped procedures only');
+      assert.equal(await mostUsed.isVisible(),true,'Most-used bar is visible on mobile before typing');
+      await search.fill('m');
+      assert.equal(await mostUsed.isVisible(),false,'Most-used bar hides on mobile when typing in search');
+      await search.fill('');
+      assert.equal(await mostUsed.isVisible(),true,'Most-used bar returns on mobile when search is cleared');
 
       const beforeMouthCount = await page.evaluate(()=>chartMouthFindings(getActivePatient()).length);
-      await page.locator('[data-clinical-operation="mouth"]').click();
-      assert.equal(await page.locator('#chart-apply-operation-button').isDisabled(),false,'Whole-mouth procedure can be applied without tooth selection');
+      await page.locator('[data-clinical-most-used-operation="mouth"]').click();
+      assert.equal(await page.locator('#chart-apply-operation-button').isDisabled(),false,'Whole-mouth procedure selected from most-used chip can be applied without tooth selection');
       await page.locator('#chart-apply-operation-button').click();
 
-      // Wait for minimize animation to complete and pill to reappear with applied flash
       await page.waitForFunction(()=>!clinicalActionsPanel.open && !document.getElementById('chart-whole-mouth-pill').hidden, null, {timeout:2000});
       assert.equal(await page.evaluate(()=>chartMouthFindings(getActivePatient()).length), beforeMouthCount + 1, 'Applying whole-mouth procedure saves a mouth finding');
-      assert.equal(await pill.evaluate(el=>el.classList.contains('is-applied-flash')), true, 'Pill flashes applied confirmation after minimize bounce');
+      assert.equal(await pill.evaluate(el=>el.classList.contains('is-applied-flash')), true, 'Circular button flashes applied confirmation after minimize bounce');
 
-      // Selecting a tooth afterwards resets scopeFilter so all procedures return
       await page.locator('#tooth-card-1').click();
       assert.equal(await panel.isVisible(),true);
       assert.equal(await page.locator('#chart-actions-title').textContent(),'Clinical actions');

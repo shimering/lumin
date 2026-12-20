@@ -1,5 +1,7 @@
 // A selection-aware action rail. Catalog and chart writes use the existing chart workflow.
 const clinicalActionsPanel = { open: false, selectionKey: '', patientId: null, query: '', specialty: '', scopeFilter: '', openedFromWholeMouthPill: false };
+const CLINICAL_ACTIONS_USAGE_STORAGE_KEY = 'lumin_clinical_actions_usage_v1';
+const clinicalActionsUsageSession = Object.create(null);
 let clinicalActionsSheetGesture = null;
 let clinicalActionsSheetEnter = null;
 let clinicalActionsSheetExit = null;
@@ -248,6 +250,7 @@ function openMobileWholeMouthActions() {
 }
 
 function completeClinicalActionsApply(preferredTooth = null, operation = null) {
+  recordClinicalActionUsage(operation);
   if (clinicalActionsIsMobile() && (operation?.actionScope === 'mouth' || clinicalActionsPanel.openedFromWholeMouthPill)) {
     minimizeClinicalActionsToPill({ applied: true, preferredTooth });
     return;
@@ -256,6 +259,107 @@ function completeClinicalActionsApply(preferredTooth = null, operation = null) {
   clinicalActionsPanel.openedFromWholeMouthPill = false;
   setClinicalActionsPanelOpen(false);
   focusClinicalActionsTrigger(preferredTooth);
+}
+
+function readStoredClinicalActionUsage() {
+  try {
+    const raw = window.localStorage?.getItem(CLINICAL_ACTIONS_USAGE_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function recordClinicalActionUsage(operation) {
+  const key = operation?.code || operation?.id;
+  if (!key) return;
+  clinicalActionsUsageSession[key] = (clinicalActionsUsageSession[key] || 0) + 1;
+  try {
+    const stored = readStoredClinicalActionUsage();
+    stored[key] = (Number(stored[key]) || 0) + 1;
+    window.localStorage?.setItem(CLINICAL_ACTIONS_USAGE_STORAGE_KEY, JSON.stringify(stored));
+  } catch (_) {}
+}
+
+function computeClinicalActionUsageCounts() {
+  const counts = Object.create(null);
+  const bump = code => {
+    if (!code || code === 'none') return;
+    counts[code] = (counts[code] || 0) + 1;
+  };
+  const stored = readStoredClinicalActionUsage();
+  for (const [code, value] of Object.entries(stored)) {
+    const num = Number(value);
+    if (Number.isFinite(num) && num > 0) counts[code] = (counts[code] || 0) + num;
+  }
+  for (const [code, value] of Object.entries(clinicalActionsUsageSession)) {
+    if (value > 0) counts[code] = (counts[code] || 0) + value;
+  }
+  if (typeof patients !== 'undefined' && Array.isArray(patients)) {
+    for (const patient of patients) {
+      const chart = patient?.chartState;
+      if (!chart || typeof chart !== 'object') continue;
+      const mouthOps = chart._meta?.mouthOperations;
+      if (Array.isArray(mouthOps)) {
+        for (const item of mouthOps) bump(typeof item === 'string' ? item : item?.code);
+      }
+      for (const [toothKey, toothData] of Object.entries(chart)) {
+        if (toothKey === '_meta' || !toothData || typeof toothData !== 'object') continue;
+        if (Array.isArray(toothData.wholeOperations)) {
+          for (const item of toothData.wholeOperations) bump(typeof item === 'string' ? item : item?.code);
+        }
+        if (toothData.surfaces && typeof toothData.surfaces === 'object') {
+          for (const surfaceVal of Object.values(toothData.surfaces)) {
+            if (Array.isArray(surfaceVal)) {
+              for (const item of surfaceVal) bump(typeof item === 'string' ? item : item?.code);
+            } else if (surfaceVal && typeof surfaceVal === 'object') {
+              bump(surfaceVal.code);
+            } else if (typeof surfaceVal === 'string') {
+              bump(surfaceVal);
+            }
+          }
+        }
+      }
+    }
+  }
+  return counts;
+}
+
+function renderClinicalActionsMostUsed(activeOperations, selectedId) {
+  const container = document.getElementById('chart-actions-most-used');
+  if (!container) return;
+  const searchInput = document.getElementById('chart-actions-search');
+  const hasSearchText = Boolean(clinicalActionsPanel.query.length > 0 || (searchInput && searchInput.value.length > 0));
+  if (hasSearchText || !activeOperations.length) {
+    container.hidden = true;
+    return;
+  }
+  const counts = computeClinicalActionUsageCounts();
+  const topFive = activeOperations
+    .map((operation, index) => ({
+      operation,
+      index,
+      count: (counts[operation.code] || 0) + (operation.id !== operation.code ? (counts[operation.id] || 0) : 0)
+    }))
+    .sort((a, b) => (b.count - a.count) || (a.index - b.index))
+    .slice(0, 5)
+    .map(item => item.operation);
+  const heading = clinicalActionsText('Most used', 'الأكثر استخداماً');
+  const signature = JSON.stringify([
+    topFive.map(op => [op.id, op.name]),
+    selectedId,
+    heading
+  ]);
+  container.hidden = false;
+  container.setAttribute('aria-label', clinicalActionsText('Most used procedures', 'الإجراءات الأكثر استخداماً'));
+  if (container.dataset.signature === signature) return;
+  container.dataset.signature = signature;
+  container.innerHTML = `<span class="chart-actions-most-used-label">${escapeHtml(heading)}</span><div class="chart-actions-most-used-chips">${topFive.map(operation => {
+    const selected = selectedId === operation.id;
+    return `<button type="button" class="chart-actions-most-used-chip" data-clinical-most-used-operation="${escapeHtml(operation.id)}" aria-pressed="${selected}" title="${escapeHtml(operation.name)}">${escapeHtml(operation.name)}</button>`;
+  }).join('')}</div>`;
 }
 
 function updateWholeMouthPillState(mobile, mediaOpen, appointmentsOpen) {
@@ -508,10 +612,12 @@ function renderClinicalActionsOperationList() {
   const specialties = activeDentalSpecialties();
   const activeIds = new Set(specialties.map(specialty => specialty.id));
   const query = clinicalActionsPanel.query.trim().toLocaleLowerCase();
-  const operations = dentalOperations.filter(operation => operation.active && activeIds.has(operation.specialtyId)
+  const baseOperations = dentalOperations.filter(operation => operation.active && activeIds.has(operation.specialtyId)
     && (!clinicalActionsPanel.scopeFilter || operation.actionScope === clinicalActionsPanel.scopeFilter)
-    && (!clinicalActionsPanel.specialty || operation.specialtyId === clinicalActionsPanel.specialty)
-    && (!query || `${operation.name} ${operation.code} ${specialties.find(specialty => specialty.id === operation.specialtyId)?.name || ''}`.toLocaleLowerCase().includes(query)));
+    && (!clinicalActionsPanel.specialty || operation.specialtyId === clinicalActionsPanel.specialty));
+  renderClinicalActionsMostUsed(baseOperations, selectedId);
+  const operations = baseOperations.filter(operation => !query
+    || `${operation.name} ${operation.code} ${specialties.find(specialty => specialty.id === operation.specialtyId)?.name || ''}`.toLocaleLowerCase().includes(query));
   const signature = JSON.stringify([operations.map(operation => [operation.id, operation.name, operation.price, operation.actionScope, operation.specialtyId]),
     specialties.map(specialty => [specialty.id, specialty.name]), selectedId, query, clinicalActionsPanel.scopeFilter,
     typeof dentalCustomizationLoaded !== 'undefined' && dentalCustomizationLoaded, clinicalActionsText('en', 'ar')]);
@@ -639,8 +745,8 @@ document.addEventListener('DOMContentLoaded', () => {
   panel.addEventListener('click', event => {
     const tooth = event.target.closest('[data-clinical-remove-tooth]');
     if (tooth) { removeClinicalActionsTooth(tooth.dataset.clinicalRemoveTooth); return; }
-    const operation = event.target.closest('[data-clinical-operation]');
-    if (operation) chooseClinicalActionsOperation(operation.dataset.clinicalOperation);
+    const operation = event.target.closest('[data-clinical-operation], [data-clinical-most-used-operation]');
+    if (operation) chooseClinicalActionsOperation(operation.dataset.clinicalOperation || operation.dataset.clinicalMostUsedOperation);
   });
   setupClinicalActionsSheetSwipe();
   setupClinicalActionsSearchViewport();

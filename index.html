@@ -107,7 +107,7 @@
   <script src="lumin-chart-dates.js?v=1"></script>
   <script src="lumin-ortho-visits.js?v=3"></script>
   <script src="lumin-specialty-picker.js?v=3"></script>
-  <script src="lumin-clinical-actions.js?v=10"></script>
+  <script src="lumin-clinical-actions.js?v=11"></script>
   <link rel="stylesheet" href="lumin-chart-dates.css?v=2" />
   <script src="lumin-media-teeth.js?v=2"></script>
   <script src="lumin-nav-motion.js?v=1"></script>
@@ -5748,7 +5748,7 @@
   <link rel="stylesheet" href="lumin-xray-rotation.css?v=1" />
   <link rel="stylesheet" href="lumin-tooth-notes.css?v=4" />
   <link rel="stylesheet" href="lumin-chart-appointments.css?v=2" />
-  <link rel="stylesheet" href="lumin-clinical-actions.css?v=9" />
+  <link rel="stylesheet" href="lumin-clinical-actions.css?v=10" />
   <link rel="stylesheet" href="lumin-media-teeth.css?v=1" />
   <link rel="stylesheet" href="lumin-quotations.css?v=7" />
   <link rel="stylesheet" href="lumin-consents.css?v=7" />
@@ -7173,6 +7173,7 @@
             <select id="chart-actions-specialty-filter" onchange="filterClinicalActionsSpecialty(this.value)" tabindex="-1" aria-hidden="true" hidden><option value="">All specialties</option></select>
             <div id="chart-actions-specialty-menu" class="chart-specialty-menu" role="listbox" aria-label="Filter procedures by specialty" hidden></div>
           </div>
+          <div id="chart-actions-most-used" class="chart-actions-most-used" role="region" aria-label="Most used procedures" hidden></div>
           <div id="chart-actions-operations" aria-label="Dental procedures"></div>
           </div>
           <footer class="chart-actions-footer">
@@ -7191,12 +7192,16 @@
           </footer>
         </div>
       </aside>
-      <button id="chart-whole-mouth-pill" type="button" class="chart-whole-mouth-pill" onclick="openMobileWholeMouthActions()" aria-controls="action-palette-card" aria-expanded="false" hidden>
+      <button id="chart-whole-mouth-pill" type="button" class="chart-whole-mouth-pill" onclick="openMobileWholeMouthActions()" aria-controls="action-palette-card" aria-expanded="false" aria-label="Clinical actions" hidden>
         <span class="chart-whole-mouth-pill-icon" aria-hidden="true">
-          <svg viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12C9 4 31 4 35 12"/><path d="M7 16C11 24 29 24 33 16"/></svg>
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9.4 6.5C7 6.5 5.2 8.4 5.2 10.9C5.2 14.1 6.6 16.4 7.3 20.1C7.7 22.1 8.6 23.6 9.8 23.6C10.9 23.6 11.4 22.2 11.9 20.6C12.4 19 12.9 18.1 14 18.1C15.1 18.1 15.6 19 16.1 20.6C16.6 22.2 17.1 23.6 18.2 23.6C19.4 23.6 20.3 22.1 20.7 20.1C21.3 17.2 22.3 15.2 22.7 12.8" fill="#dbeafe" fill-opacity="0.72" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.4 6.5C11.1 6.5 12.3 7.4 14 7.4C15.1 7.4 16 7 16.9 6.7" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+            <path d="M21 4.2L21.9 6.6L24.3 7.5L21.9 8.4L21 10.8L20.1 8.4L17.7 7.5L20.1 6.6L21 4.2Z" fill="#0ea5e9" stroke="#0284c7" stroke-width="0.9" stroke-linejoin="round"/>
+          </svg>
         </span>
         <span class="chart-whole-mouth-pill-check" aria-hidden="true"><i data-lucide="check"></i></span>
-        <span id="chart-whole-mouth-pill-label" class="chart-whole-mouth-pill-label">Whole mouth</span>
+        <span id="chart-whole-mouth-pill-label" class="sr-only">Whole mouth</span>
       </button>
       <aside id="chart-media-panel" class="chart-media-panel" aria-labelledby="chart-media-panel-title">
         <div class="chart-media-sheet-handle" aria-hidden="true"><span></span></div>
