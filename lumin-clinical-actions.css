@@ -58,11 +58,13 @@
 .chart-actions-most-used-label { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #94a3b8; }
 .chart-actions-most-used-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chart-actions-most-used-chip {
-  display: inline-flex; align-items: center; max-width: 100%; min-height: 32px; padding: 5px 11px;
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 4px 11px 4px 7px;
   border: 0; border-radius: 9999px; background: #f1f5f9; color: #334155;
   font-size: 12px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   cursor: pointer; transition: background 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
 }
+.chart-actions-most-used-chip .dental-specialty-icon { width: 20px; height: 20px; flex: none; }
+.chart-actions-most-used-chip > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chart-actions-most-used-chip:hover { background: #e2e8f0; color: #0f172a; }
 .chart-actions-most-used-chip:active { transform: scale(.97); }
 .chart-actions-most-used-chip:focus-visible { outline: 2px solid #93c5fd; outline-offset: -2px; }
@@ -157,7 +159,7 @@ html.chart-actions-mobile .chart-actions-filters { grid-template-columns: minmax
 html.chart-actions-mobile .chart-actions-most-used { padding: 0 16px 8px; }
 html.chart-actions-mobile .chart-actions-most-used-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; padding-bottom: 2px; }
 html.chart-actions-mobile .chart-actions-most-used-chips::-webkit-scrollbar { display: none; }
-html.chart-actions-mobile .chart-actions-most-used-chip { flex: none; min-height: 36px; padding: 6px 12px; }
+html.chart-actions-mobile .chart-actions-most-used-chip { flex: none; min-height: 36px; padding: 5px 12px 5px 8px; }
 html.chart-actions-mobile .chart-actions-search input { font-size: 16px; }
 html.chart-actions-mobile .chart-actions-footer { padding: 6px 12px max(8px, env(safe-area-inset-bottom)); gap: 5px; }
 html.chart-actions-mobile .chart-actions-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 6px; max-height: 54px; }
@@ -211,11 +213,19 @@ html.chart-actions-mobile .chart-whole-mouth-pill.is-applied-flash .chart-whole-
 @media (max-height: 650px) {
   html.chart-actions-mobile .chart-actions-footer-row label > span { display: none; }
 }
-/* Use the space above the keyboard while editing inside the sheet. */
+/* Maximize behind the mobile keyboard with no cut, keeping interactive content strictly above the keyboard. */
 html.chart-actions-mobile body.lumin-mobile-keyboard-open #chart-clinical-workspace.has-clinical-actions-panel .chart-actions-panel:focus-within {
-  height: var(--lumin-app-viewport-height, 100dvh);
-  max-height: var(--lumin-app-viewport-height, 100dvh);
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  box-sizing: border-box;
   padding-top: env(safe-area-inset-top);
+  padding-bottom: var(--lumin-app-viewport-bottom-offset, 0px);
+}
+html.chart-actions-mobile body.lumin-mobile-keyboard-open #chart-clinical-workspace.has-clinical-actions-panel .chart-actions-panel:focus-within .chart-actions-sheet-handle {
+  display: none;
 }
 html.chart-actions-mobile body.lumin-mobile-keyboard-open .chart-actions-footer,
 html.chart-actions-mobile #action-palette-card:has(#chart-actions-search:focus) .chart-actions-footer {

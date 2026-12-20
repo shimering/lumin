@@ -347,8 +347,10 @@ function renderClinicalActionsMostUsed(activeOperations, selectedId) {
     .slice(0, 5)
     .map(item => item.operation);
   const heading = clinicalActionsText('Most used', 'الأكثر استخداماً');
+  const specialties = typeof activeDentalSpecialties === 'function' ? activeDentalSpecialties() : [];
+  const specialtyById = new Map(specialties.map(s => [s.id, s]));
   const signature = JSON.stringify([
-    topFive.map(op => [op.id, op.name]),
+    topFive.map(op => [op.id, op.name, specialtyById.get(op.specialtyId)?.iconName || '']),
     selectedId,
     heading
   ]);
@@ -358,7 +360,11 @@ function renderClinicalActionsMostUsed(activeOperations, selectedId) {
   container.dataset.signature = signature;
   container.innerHTML = `<span class="chart-actions-most-used-label">${escapeHtml(heading)}</span><div class="chart-actions-most-used-chips">${topFive.map(operation => {
     const selected = selectedId === operation.id;
-    return `<button type="button" class="chart-actions-most-used-chip" data-clinical-most-used-operation="${escapeHtml(operation.id)}" aria-pressed="${selected}" title="${escapeHtml(operation.name)}">${escapeHtml(operation.name)}</button>`;
+    const specialty = specialtyById.get(operation.specialtyId);
+    const iconHtml = typeof clinicalSpecialtyIconMarkup === 'function'
+      ? clinicalSpecialtyIconMarkup(specialty, false)
+      : (typeof specialtyIconMarkup === 'function' ? specialtyIconMarkup(specialty?.iconName, null, 'compact', false) : '');
+    return `<button type="button" class="chart-actions-most-used-chip" data-clinical-most-used-operation="${escapeHtml(operation.id)}" aria-pressed="${selected}" title="${escapeHtml(operation.name)}">${iconHtml}<span>${escapeHtml(operation.name)}</span></button>`;
   }).join('')}</div>`;
 }
 

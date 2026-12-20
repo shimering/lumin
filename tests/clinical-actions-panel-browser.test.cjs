@@ -620,10 +620,12 @@ test('clinical rail preserves selection, applies correct scopes and fits desktop
               window.visualViewport.dispatchEvent(new Event('scroll'));
             },offsetTop);
             const box=await panel.boundingBox();
-            assert.ok(Math.abs(box.height-viewport.keyboardHeight)<2,JSON.stringify({viewport,language,scale,shrinkLayout,box}));
-            assert.ok(Math.abs(box.y-offsetTop)<2,'The sheet starts at the top of the visible keyboard viewport: '+JSON.stringify({viewport,scale,shrinkLayout,offsetTop,box}));
+            assert.ok(box.height>=viewport.keyboardHeight-2,JSON.stringify({viewport,language,scale,shrinkLayout,box}));
+            assert.ok(box.y<=offsetTop+2,'The maximized sheet extends from the top behind the keyboard: '+JSON.stringify({viewport,scale,shrinkLayout,offsetTop,box}));
+            const contentBox=await page.locator('.chart-actions-content').boundingBox();
+            assert.ok(contentBox.y+contentBox.height<=offsetTop+viewport.keyboardHeight+2,'Interactive content stays strictly above the keyboard');
             const searchBounds=await search.boundingBox();
-            assert.ok(searchBounds.y>=box.y&&searchBounds.y+searchBounds.height<=box.y+box.height+1,'Search stays above the keyboard');
+            assert.ok(searchBounds.y>=box.y&&searchBounds.y+searchBounds.height<=offsetTop+viewport.keyboardHeight+2,'Search stays above the keyboard');
             assert.equal(await page.locator('.chart-actions-footer').isVisible(),false,'Footer hides while mobile keyboard is active');
             assert.ok(await page.locator('.chart-actions-content').evaluate(node=>node.clientHeight)>0,'Procedures retain an internal scrolling area');
             assert.equal(await search.evaluate(node=>node===document.activeElement),true,'Resizing preserves search focus');
