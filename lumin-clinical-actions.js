@@ -20,6 +20,14 @@ function updateClinicalActionsSearchViewport() {
     offsetTop: viewport?.offsetTop || 0, offsetLeft: viewport?.offsetLeft || 0
   };
   const keyboard = Math.max(window.innerHeight, clinicalActionsSearchViewport.baselineHeight) - bounds.height > 120;
+  if (clinicalActionsIsMobile()) {
+    if (typeof updateAppViewportDimensions === 'function') updateAppViewportDimensions();
+    if (!clinicalActionsPanel.open || (!focused && !keyboard && !document.body.classList.contains('lumin-mobile-keyboard-open'))) {
+      root.classList.remove('chart-actions-mobile-searching');
+    }
+  } else {
+    root.classList.remove('chart-actions-mobile-searching');
+  }
   const active = Boolean(panel && focused && clinicalActionsPanel.open && !clinicalActionsIsMobile() && keyboard
     && !document.getElementById('view-chart')?.classList.contains('hidden'));
   clinicalActionsSearchViewport.active = active;
@@ -62,6 +70,14 @@ function setupClinicalActionsSearchViewport() {
     viewport?.addEventListener('resize', scheduleClinicalActionsSearchViewport, { passive: true });
     viewport?.addEventListener('scroll', scheduleClinicalActionsSearchViewport, { passive: true });
   };
+  search.addEventListener('pointerdown', event => {
+    if (!clinicalActionsIsMobile() || !clinicalActionsPanel.open || event.pointerType !== 'touch') return;
+    // Move the sheet to the top of the visible viewport before iOS begins its keyboard scroll.
+    if (typeof updateAppViewportDimensions === 'function') updateAppViewportDimensions();
+    document.documentElement.classList.add('chart-actions-mobile-searching');
+    const content = document.querySelector('#action-palette-card .chart-actions-content');
+    if (content) content.scrollTop = 0;
+  }, { passive: true });
   search.addEventListener('focus', () => {
     clinicalActionsSearchViewport.baselineHeight = Math.max(window.innerHeight, window.visualViewport?.height || 0);
     bindViewport();
@@ -70,7 +86,7 @@ function setupClinicalActionsSearchViewport() {
   search.addEventListener('blur', () => {
     clinicalActionsSearchViewport.timers.forEach(clearTimeout);
     scheduleClinicalActionsSearchViewport();
-    clinicalActionsSearchViewport.timers = [120, 400].map(delay => setTimeout(scheduleClinicalActionsSearchViewport, delay));
+    clinicalActionsSearchViewport.timers = [120, 350, 600].map(delay => setTimeout(scheduleClinicalActionsSearchViewport, delay));
   });
   bindViewport();
 }
@@ -446,6 +462,7 @@ function updateClinicalActionsRailLayout() {
   workspace.classList.toggle('is-chart-rail-collapsed', !clinicalActionsPanel.open && !mediaOpen && !appointmentsOpen);
   panel.classList.toggle('is-collapsed', !clinicalActionsPanel.open);
   if (!clinicalActionsPanel.open && typeof closeClinicalSpecialtyPicker === 'function') closeClinicalSpecialtyPicker();
+  if (!clinicalActionsPanel.open) document.documentElement.classList.remove('chart-actions-mobile-searching');
   if (!mobile || !clinicalActionsPanel.open) cancelClinicalActionsSheetExit();
   panel.inert = Boolean(clinicalActionsSheetExit) || (mobile && !clinicalActionsPanel.open);
   if (mobile && clinicalActionsPanel.open) panel.setAttribute('role', 'dialog');
