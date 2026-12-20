@@ -601,7 +601,7 @@ test('clinical rail preserves selection, applies correct scopes and fits desktop
           },{viewport,language,scale});
           const panel=page.locator('#action-palette-card'),search=page.locator('#chart-actions-search');
           const half=(await panel.boundingBox()).height;
-          assert.ok(Math.abs(half-viewport.height/2)<2,'Selection starts with a half-screen sheet');
+          assert.ok(Math.abs(half-viewport.height*.6)<2,'Selection starts with a 60% sheet');
           await search.focus();
           assert.ok(Math.abs((await panel.boundingBox()).height-half)<2,'Focus alone never expands the sheet');
           await search.fill('root');
@@ -622,10 +622,9 @@ test('clinical rail preserves selection, applies correct scopes and fits desktop
             const box=await panel.boundingBox();
             assert.ok(Math.abs(box.height-viewport.keyboardHeight)<2,JSON.stringify({viewport,language,scale,shrinkLayout,box}));
             assert.ok(Math.abs(box.y-offsetTop)<2,'The sheet starts at the top of the visible keyboard viewport: '+JSON.stringify({viewport,scale,shrinkLayout,offsetTop,box}));
-            for(const control of [search,page.locator('#chart-apply-operation-button')]) {
-              const bounds=await control.boundingBox();
-              assert.ok(bounds.y>=box.y&&bounds.y+bounds.height<=box.y+box.height+1,'Search and Apply stay above the keyboard');
-            }
+            const searchBounds=await search.boundingBox();
+            assert.ok(searchBounds.y>=box.y&&searchBounds.y+searchBounds.height<=box.y+box.height+1,'Search stays above the keyboard');
+            assert.equal(await page.locator('.chart-actions-footer').isVisible(),false,'Footer hides while mobile keyboard is active');
             assert.ok(await page.locator('.chart-actions-content').evaluate(node=>node.clientHeight)>0,'Procedures retain an internal scrolling area');
             assert.equal(await search.evaluate(node=>node===document.activeElement),true,'Resizing preserves search focus');
             assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

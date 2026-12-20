@@ -616,28 +616,40 @@ function renderClinicalActionsOperationList() {
     && (!clinicalActionsPanel.scopeFilter || operation.actionScope === clinicalActionsPanel.scopeFilter)
     && (!clinicalActionsPanel.specialty || operation.specialtyId === clinicalActionsPanel.specialty));
   renderClinicalActionsMostUsed(baseOperations, selectedId);
-  const operations = baseOperations.filter(operation => !query
-    || `${operation.name} ${operation.code} ${specialties.find(specialty => specialty.id === operation.specialtyId)?.name || ''}`.toLocaleLowerCase().includes(query));
+  const matchesQuery = operation => !query
+    || `${operation.name} ${operation.code} ${specialties.find(specialty => specialty.id === operation.specialtyId)?.name || ''}`.toLocaleLowerCase().includes(query);
+  const operations = baseOperations.filter(matchesQuery);
+  const toothScopeOperations = clinicalActionsPanel.scopeFilter === 'mouth' && query
+    ? dentalOperations.filter(operation => operation.active && activeIds.has(operation.specialtyId)
+        && operation.actionScope !== 'mouth'
+        && (!clinicalActionsPanel.specialty || operation.specialtyId === clinicalActionsPanel.specialty)
+        && matchesQuery(operation))
+    : [];
   const signature = JSON.stringify([operations.map(operation => [operation.id, operation.name, operation.price, operation.actionScope, operation.specialtyId]),
+    toothScopeOperations.map(operation => [operation.id, operation.name, operation.price, operation.actionScope, operation.specialtyId]),
     specialties.map(specialty => [specialty.id, specialty.name]), selectedId, query, clinicalActionsPanel.scopeFilter,
     typeof dentalCustomizationLoaded !== 'undefined' && dentalCustomizationLoaded, clinicalActionsText('en', 'ar')]);
   if (list.dataset.signature === signature) return;
   list.dataset.signature = signature;
-  if (!operations.length) {
+  const renderOperationButton = operation => {
+    const specialty = specialties.find(item => item.id === operation.specialtyId);
+    const selected = selectedId === operation.id;
+    return `<button type="button" class="chart-actions-operation" data-clinical-operation="${escapeHtml(operation.id)}" aria-pressed="${selected}">
+      <span class="chart-actions-operation-symbol"><i data-lucide="${selected ? 'check' : 'plus'}" aria-hidden="true"></i></span>
+      <span class="chart-actions-operation-copy"><strong>${escapeHtml(operation.name)}</strong><small>${escapeHtml(specialty?.name || '')} · ${clinicalActionsScopeText(operation.actionScope)}</small></span>
+      <span class="chart-actions-price">${escapeHtml(formatInvoiceMoney(operation.price))}</span>
+    </button>`;
+  };
+  if (!operations.length && !toothScopeOperations.length) {
     const loading = typeof dentalCustomizationLoaded !== 'undefined' && !dentalCustomizationLoaded;
     list.innerHTML = loading
       ? `<div class="chart-actions-loading" role="status">${clinicalActionsText('Loading procedures…', 'جارٍ تحميل الإجراءات…')}<span></span><span></span><span></span></div>`
       : `<div class="chart-actions-empty"><span><i data-lucide="search-x" aria-hidden="true"></i></span><strong>${clinicalActionsText('No matching procedures', 'لا توجد إجراءات مطابقة')}</strong><p>${clinicalActionsText('Try another search or specialty.', 'جرّب بحثاً أو تخصصاً آخر.')}</p><button type="button" class="chart-actions-button" onclick="resetClinicalActionsFilters()">${clinicalActionsText('Show all procedures', 'عرض كل الإجراءات')}</button></div>`;
   } else {
-    list.innerHTML = operations.map(operation => {
-      const specialty = specialties.find(item => item.id === operation.specialtyId);
-      const selected = selectedId === operation.id;
-      return `<button type="button" class="chart-actions-operation" data-clinical-operation="${escapeHtml(operation.id)}" aria-pressed="${selected}">
-        <span class="chart-actions-operation-symbol"><i data-lucide="${selected ? 'check' : 'plus'}" aria-hidden="true"></i></span>
-        <span class="chart-actions-operation-copy"><strong>${escapeHtml(operation.name)}</strong><small>${escapeHtml(specialty?.name || '')} · ${clinicalActionsScopeText(operation.actionScope)}</small></span>
-        <span class="chart-actions-price">${escapeHtml(formatInvoiceMoney(operation.price))}</span>
-      </button>`;
-    }).join('');
+    const scopeHint = toothScopeOperations.length
+      ? `<div class="chart-actions-scope-hint" role="note"><i data-lucide="mouse-pointer-click" aria-hidden="true"></i><span>${clinicalActionsText('Select a tooth or surface on the chart for these procedures', 'حدد سناً أو سطحاً من المخطط لهذه الإجراءات')}</span></div>`
+      : '';
+    list.innerHTML = operations.map(renderOperationButton).join('') + scopeHint + toothScopeOperations.map(renderOperationButton).join('');
   }
   if (window.lucide) lucide.createIcons();
 }
@@ -672,6 +684,8 @@ function chooseClinicalActionsOperation(operationId) {
   renderChartOperationOptions();
   operationSelect.value = operation.id;
   updateClinicalOperationPreview();
+  const search = document.getElementById('chart-actions-search');
+  if (search && document.activeElement === search) search.blur();
   document.querySelector(`[data-clinical-operation="${CSS.escape(operation.id)}"]`)?.focus({ preventScroll: true });
 }
 
