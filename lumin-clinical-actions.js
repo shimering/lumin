@@ -70,16 +70,19 @@ function setupClinicalActionsSearchViewport() {
     viewport?.addEventListener('resize', scheduleClinicalActionsSearchViewport, { passive: true });
     viewport?.addEventListener('scroll', scheduleClinicalActionsSearchViewport, { passive: true });
   };
+  let searchTouchTap = false;
   search.addEventListener('pointerdown', event => {
-    if (!clinicalActionsIsMobile() || !clinicalActionsPanel.open || event.pointerType !== 'touch') return;
-    // Move the sheet to the top of the visible viewport before iOS begins its keyboard scroll.
-    if (typeof updateAppViewportDimensions === 'function') updateAppViewportDimensions();
-    document.documentElement.classList.add('chart-actions-mobile-searching');
-    const content = document.querySelector('#action-palette-card .chart-actions-content');
-    if (content) content.scrollTop = 0;
+    searchTouchTap = event.pointerType === 'touch';
   }, { passive: true });
   search.addEventListener('focus', () => {
     clinicalActionsSearchViewport.baselineHeight = Math.max(window.innerHeight, window.visualViewport?.height || 0);
+    if (clinicalActionsIsMobile() && clinicalActionsPanel.open && searchTouchTap) {
+      searchTouchTap = false;
+      if (typeof updateAppViewportDimensions === 'function') updateAppViewportDimensions();
+      document.documentElement.classList.add('chart-actions-mobile-searching');
+      const content = document.querySelector('#action-palette-card .chart-actions-content');
+      if (content) content.scrollTop = 0;
+    }
     bindViewport();
     updateClinicalActionsSearchViewport();
   });
