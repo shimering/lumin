@@ -1,6 +1,7 @@
 /* Separate 44px touch targets keep notes and X-rays from overlapping. */
 #view-chart .chart-clinical-column .arch-scroll > div { min-width: calc(var(--arch-columns, 16) * 48px) !important; }
 .chart-tooth-actions { display: flex; flex-direction: column; justify-content: center; flex: 0 0 88px; width: 44px; height: 88px; direction: ltr; }
+html.chart-actions-mobile #chart-clinical-workspace.is-clinical-actions-open .chart-tooth-actions { display: none; }
 .chart-tooth-actions .chart-tooth-xray-slot { width: 44px; flex-basis: 44px; }
 .chart-tooth-note-indicator { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 4px; border: 0; border-radius: 12px; background: transparent; color: #94a3b8; cursor: pointer; transition: background 150ms ease-out, transform 150ms ease-out; }
 .chart-tooth-note-indicator > span { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 999px; background: #f1f5f9; }

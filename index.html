@@ -5746,9 +5746,9 @@
   <link rel="stylesheet" href="lumin-nav-motion.css?v=1" />
   <link rel="stylesheet" href="lumin-chart-media.css?v=9" />
   <link rel="stylesheet" href="lumin-xray-rotation.css?v=1" />
-  <link rel="stylesheet" href="lumin-tooth-notes.css?v=4" />
+  <link rel="stylesheet" href="lumin-tooth-notes.css?v=5" />
   <link rel="stylesheet" href="lumin-chart-appointments.css?v=2" />
-  <link rel="stylesheet" href="lumin-clinical-actions.css?v=10" />
+  <link rel="stylesheet" href="lumin-clinical-actions.css?v=11" />
   <link rel="stylesheet" href="lumin-media-teeth.css?v=1" />
   <link rel="stylesheet" href="lumin-quotations.css?v=7" />
   <link rel="stylesheet" href="lumin-consents.css?v=7" />
@@ -7084,27 +7084,15 @@
           <div class="chart-arch-shell overflow-hidden rounded-3xl border border-slate-200 shadow-sm">
 
             <!-- Dentition Toolbar -->
-            <div class="app-page-bar app-page-bar-embedded"><div class="app-page-heading"><span class="app-page-icon" aria-hidden="true"><i data-lucide="scan-line"></i></span><h2 class="app-page-title">Dental Chart</h2></div></div>
-            <div class="border-b border-slate-200 bg-white/90 px-3 py-2 sm:px-4">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
-                  <button id="dentition-permanent-button" type="button" onclick="setAllDentition('permanent')" class="rounded-md px-2.5 py-1.5 text-[10px] font-black text-slate-600 transition">All permanent</button>
-                  <button id="dentition-primary-button" type="button" onclick="setAllDentition('primary')" class="rounded-md px-2.5 py-1.5 text-[10px] font-black text-slate-600 transition">All deciduous</button>
-                </div>
-                <span id="chart-dentition-status" class="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-[10px] font-black text-blue-700">Permanent dentition</span>
-                <button onclick="toggleAnatomyView()" id="btn-toggle-anatomy" class="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[10px] font-bold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50">
-                  <i data-lucide="layers-3" class="h-3.5 w-3.5 text-blue-600"></i><span id="anatomy-toggle-label">Hide roots</span>
-                </button>
+            <div class="app-page-bar app-page-bar-embedded">
+              <div class="app-page-heading"><span class="app-page-icon" aria-hidden="true"><i data-lucide="scan-line"></i></span><h2 class="app-page-title">Dental Chart</h2></div>
+              <div class="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-slate-100 p-1" role="group" aria-label="Dentition">
+                <button id="dentition-permanent-button" type="button" onclick="setAllDentition('permanent')" aria-pressed="true" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-900 shadow-sm transition-all duration-150"><img src="assets/ui-3d/dentition-adult.webp" alt="" aria-hidden="true" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" loading="eager" decoding="async" /><span>Permanent</span></button>
+                <button id="dentition-primary-button" type="button" onclick="setAllDentition('primary')" aria-pressed="false" class="inline-flex items-center justify-center gap-1.5 rounded-full bg-transparent px-2.5 py-1 text-[11px] font-semibold text-slate-500 transition-all duration-150 hover:text-indigo-700"><img src="assets/ui-3d/dentition-child.webp" alt="" aria-hidden="true" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" loading="eager" decoding="async" /><span>Deciduous</span></button>
               </div>
             </div>
 
             <div class="space-y-3 p-3 md:p-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] font-bold text-slate-400">
-                <span>Patient right</span>
-                <span class="text-slate-500">Palmer quadrants · select the anatomical or occlusal tooth view</span>
-                <span>Patient left</span>
-              </div>
-
               <!-- Open odontogram: realistic anatomy photos, occlusal surfaces, and Palmer labels. -->
               <div class="clinical-odontogram-stage">
                 <div class="arch-scroll" role="region" aria-label="Dental arches; scroll horizontally on smaller screens" tabindex="0">
@@ -7157,7 +7145,7 @@
       <aside id="action-palette-card" class="chart-actions-panel is-collapsed" aria-labelledby="chart-actions-title" hidden>
         <div class="chart-actions-sheet-handle" aria-hidden="true"><span></span></div>
         <header class="chart-actions-header">
-          <h3><i data-lucide="wand-sparkles" aria-hidden="true"></i><span id="chart-actions-title">Clinical actions</span></h3>
+          <h3><img src="assets/ui-3d/clinical-actions.webp" alt="" aria-hidden="true" class="chart-actions-title-icon" width="24" height="24" loading="eager" decoding="async" /><span id="chart-actions-title">Clinical actions</span></h3>
           <button id="chart-actions-clear-findings" type="button" class="chart-actions-button chart-actions-icon-button" onclick="clearSelectedTooth()" disabled aria-label="Clear selected tooth findings"><i data-lucide="trash-2" aria-hidden="true"></i></button>
           <button id="chart-actions-toggle" type="button" class="chart-actions-button chart-actions-icon-button" onclick="toggleClinicalActionsPanel()" aria-controls="chart-actions-body" aria-expanded="false" aria-label="Expand clinical actions"><i data-lucide="panel-right-open" aria-hidden="true"></i></button>
         </header>
@@ -7186,7 +7174,7 @@
               </div>
             </div>
             <div class="chart-actions-footer-row">
-              <label><span id="chart-actions-status-label">Operation status</span><select id="chart-operation-status-select" class="chart-actions-select" onchange="setClinicalOperationStatus(this.value)" aria-label="Operation status"><option value="P">Planned</option><option value="In">In progress</option><option value="C">Completed</option><option value="E">Existed</option></select></label>
+              <label><span id="chart-actions-status-label" class="sr-only">Operation status</span><select id="chart-operation-status-select" class="chart-actions-select" onchange="setClinicalOperationStatus(this.value)" aria-label="Operation status"><option value="P">Planned</option><option value="In">In progress</option><option value="C">Completed</option><option value="E">Existed</option></select></label>
               <button id="chart-apply-operation-button" type="button" class="chart-actions-button" onclick="applySelectedDentalOperation()" disabled><i data-lucide="check" aria-hidden="true"></i>Apply</button>
             </div>
           </footer>
@@ -19865,8 +19853,16 @@
       }
       const permanentButton = document.getElementById('dentition-permanent-button');
       const primaryButton = document.getElementById('dentition-primary-button');
-      if (permanentButton) permanentButton.className = `flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10px] font-black transition ${meta.baseDentition === 'permanent' && !overrides.length ? 'bg-slate-900 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700'}`;
-      if (primaryButton) primaryButton.className = `flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10px] font-black transition ${meta.baseDentition === 'primary' && !overrides.length ? 'bg-indigo-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'}`;
+      const isAllPermanent = meta.baseDentition === 'permanent' && !overrides.length;
+      const isAllPrimary = meta.baseDentition === 'primary' && !overrides.length;
+      if (permanentButton) {
+        permanentButton.className = `inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 ${isAllPermanent ? 'bg-white text-slate-900 shadow-sm' : 'bg-transparent text-slate-500 hover:text-slate-800'}`;
+        permanentButton.setAttribute('aria-pressed', String(isAllPermanent));
+      }
+      if (primaryButton) {
+        primaryButton.className = `inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 ${isAllPrimary ? 'bg-white text-indigo-700 shadow-sm' : 'bg-transparent text-slate-500 hover:text-indigo-700'}`;
+        primaryButton.setAttribute('aria-pressed', String(isAllPrimary));
+      }
       const anatomyLabel = document.getElementById('anatomy-toggle-label');
       if (anatomyLabel) anatomyLabel.textContent = showRootsAnatomy ? 'Hide roots' : 'Show roots';
     }

@@ -123,7 +123,7 @@ test('clinical rail preserves selection, applies correct scopes and fits desktop
       if(viewport.width<768)assert.equal(await panel.isVisible(),false,'The collapsed mobile panel has no floating bar');
       await page.locator('#tooth-card-1').click({position:{x:10,y:10}});
       assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-      if(viewport.width<768){const box=await panel.boundingBox();assert.ok(Math.abs(box.height-viewport.height/2)<2,JSON.stringify({viewport,box}));}
+      if(viewport.width<768){const box=await panel.boundingBox();assert.ok(Math.abs(box.height-viewport.height*.6)<2,JSON.stringify({viewport,box}));}
       assert.equal(await page.evaluate(()=>document.activeElement.tagName==='INPUT'),false,'Selecting a tooth never opens the keyboard');
       assert.equal(await page.locator('[data-clinical-operation="inactive"]').count(),0);
       await page.locator('#chart-actions-search').fill('root');
@@ -358,7 +358,7 @@ test('clinical rail preserves selection, applies correct scopes and fits desktop
       await page.locator('#tooth-card-1').click({position:{x:10,y:10}});
       assert.equal(await panel.isVisible(),true);
       const box=await panel.boundingBox();
-      const expectedHeight=viewport.height<=500?Math.min(viewport.height*.9,280):viewport.height/2;
+      const expectedHeight=viewport.height<=500?Math.min(viewport.height*.9,280):viewport.height*.6;
       assert.ok(Math.abs(box.height-expectedHeight)<2,JSON.stringify({viewport,language,box}));
       assert.ok(Math.abs(box.y-(viewport.height-expectedHeight))<2);
       assert.equal(await page.locator('.chart-clinical-column').evaluate(node=>node.inert),false,'The upper chart stays interactive for multiple selection');
@@ -400,7 +400,7 @@ test('clinical rail preserves selection, applies correct scopes and fits desktop
       document.documentElement.style.zoom='.85';updateAppViewportDimensions();
       activeSelection=emptyChartSelection();updateSelectionUI();toggleSelectedChartTooth('1',1);
     });
-    assert.ok(Math.abs((await page.locator('#action-palette-card').boundingBox()).height-422)<2,'The sheet stays at half the visible viewport with app scaling');
+    assert.ok(Math.abs((await page.locator('#action-palette-card').boundingBox()).height-844*.6)<2,'The sheet stays at 60% of the visible viewport with app scaling');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#action-palette-card').isVisible(),false);
     await page.evaluate(()=>{document.documentElement.style.removeProperty('zoom');updateAppViewportDimensions();});

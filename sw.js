@@ -1,4 +1,4 @@
-const LUMIN_CACHE = "lumin-dental-shell-v316";
+const LUMIN_CACHE = "lumin-dental-shell-v317";
 const LUMIN_SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -84,7 +84,7 @@ const LUMIN_SHELL = [
   "/lumin-xray-rotation.js?v=1",
   "/lumin-xray-rotation.css?v=1",
   "/lumin-tooth-notes.js?v=3",
-  "/lumin-tooth-notes.css?v=4",
+  "/lumin-tooth-notes.css?v=5",
   "/lumin-chart-appointments.js?v=4",
   "/lumin-ortho-visits.js?v=3",
   "/lumin-ortho-visits.css?v=3",
@@ -105,7 +105,10 @@ const LUMIN_SHELL = [
   "/lumin-quotation-view.js?v=5",
   "/lumin-quotations.js?v=6",
   "/lumin-quotations.css?v=7",
-  "/lumin-clinical-actions.css?v=8",
+  "/lumin-clinical-actions.css?v=11",
+  "/assets/ui-3d/dentition-adult.webp",
+  "/assets/ui-3d/dentition-child.webp",
+  "/assets/ui-3d/clinical-actions.webp",
   "/lumin-specialty-picker.js?v=3",
   "/assets/specialties-3d/dental-general.webp?v=2",
   "/assets/specialties-3d/dental-diagnosis.webp?v=2",

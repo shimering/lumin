@@ -5,6 +5,7 @@
 .chart-actions-header { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 8px 6px 16px; border-bottom: 1px solid #f1f5f9; flex: none; }
 .chart-actions-header h3 { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; color: #0f172a; font-size: 14px; font-weight: 600; }
 .chart-actions-header h3 > svg { width: 18px; height: 18px; color: #2563eb; flex: none; }
+.chart-actions-header h3 > .chart-actions-title-icon { width: 24px; height: 24px; flex: none; object-fit: contain; }
 #chart-actions-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chart-actions-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 10px 12px; border: 0; border-radius: 12px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 150ms ease-out, transform 150ms ease-out; }
 .chart-actions-button svg { width: 16px; height: 16px; flex: none; }
@@ -76,17 +77,17 @@
 .chart-actions-operation-copy strong { display: block; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; font-weight: 600; }
 .chart-actions-operation-copy small { display: block; margin-top: 3px; color: #64748b; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
 .chart-actions-price { padding: 4px 7px; border: 0; border-radius: 8px; background: #f1f5f9; color: #64748b; font-size: 11px; overflow-wrap: anywhere; max-width: 28%; }
-.chart-actions-footer { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid #e2e8f0; background: var(--lumin-face, #fff); flex: none; }
-.chart-actions-summary { display: grid; gap: 8px; min-width: 0; max-height: 180px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.chart-actions-preview { color: #64748b; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
-.chart-actions-procedure-badge { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding-block: 4px; padding-inline: 8px 12px; border: 0; border-radius: 16px; background: #eff6ff; color: #1d4ed8; }
-.chart-actions-procedure-badge .dental-specialty-icon { width: 32px; height: 32px; flex: none; }
+.chart-actions-footer { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid #e2e8f0; background: var(--lumin-face, #fff); flex: none; }
+.chart-actions-summary { display: grid; gap: 4px; min-width: 0; max-height: 120px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.chart-actions-preview { color: #64748b; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.chart-actions-procedure-badge { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; padding-block: 2px; padding-inline: 6px 10px; border: 0; border-radius: 12px; background: #eff6ff; color: #1d4ed8; }
+.chart-actions-procedure-badge .dental-specialty-icon { width: 24px; height: 24px; flex: none; }
 .chart-actions-preview strong { display: block; color: #0f172a; font-weight: 600; }
-.chart-actions-procedure-badge strong { min-width: 0; color: #1d4ed8; line-height: 1.4; }
-.chart-actions-preview > span { display: block; margin-top: 4px; }
+.chart-actions-procedure-badge strong { min-width: 0; color: #1d4ed8; line-height: 1.3; }
+.chart-actions-preview > span { display: block; margin-top: 2px; }
 .chart-actions-preview .chart-actions-validation { color: #b45309; }
-.chart-actions-footer-row { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 8px; align-items: end; }
-.chart-actions-footer-row label { display: grid; gap: 5px; color: #64748b; font-size: 11px; }
+.chart-actions-footer-row { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.chart-actions-footer-row label { display: block; min-width: 0; color: #64748b; font-size: 11px; }
 #chart-operation-status-select { border: 0; background: #fff7ed; color: #9a3412; font-weight: 600; }
 #chart-operation-status-select[data-status="In"] { background: #eff6ff; color: #1d4ed8; }
 #chart-operation-status-select[data-status="C"] { background: #ecfdf5; color: #047857; }
@@ -101,7 +102,7 @@
 .chart-actions-loading span { height: 46px; border-radius: 12px; background: #e2e8f0; animation: chart-actions-pulse 1.5s ease-in-out infinite; }
 @keyframes chart-actions-pulse { 50% { opacity: .45; } }
 @media (min-width: 768px) {
-  #chart-clinical-workspace.has-clinical-actions-panel { grid-template-columns: minmax(0, 1fr) clamp(292px, 28vw, 360px); align-items: start; direction: ltr; }
+  #chart-clinical-workspace.has-clinical-actions-panel { grid-template-columns: minmax(0, 1fr) clamp(320px, 31vw, 400px); align-items: start; direction: ltr; }
   #chart-clinical-workspace.has-clinical-actions-panel.is-chart-rail-collapsed { grid-template-columns: minmax(0, 1fr) 56px; }
   #chart-clinical-workspace.has-clinical-actions-panel .chart-side-panels { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: sticky; top: var(--chart-media-sticky-top, 144px); height: max(320px, calc(var(--lumin-app-viewport-height, 100dvh) - var(--chart-media-sticky-top, 144px) - 20px - env(safe-area-inset-bottom))); }
   #chart-clinical-workspace.has-clinical-actions-panel .chart-actions-panel { flex: 1 1 auto; min-height: 0; }
@@ -138,7 +139,7 @@ html.chart-actions-mobile #chart-clinical-workspace.has-clinical-actions-panel .
 html.chart-actions-mobile #chart-clinical-workspace.has-clinical-actions-panel .chart-actions-panel {
   position: fixed; z-index: 73; inset-inline: 0; bottom: var(--lumin-app-viewport-bottom-offset, 0px);
   width: var(--lumin-app-viewport-width, 100%); margin-inline: auto; border-radius: 20px 20px 0 0;
-  height: calc(var(--lumin-app-viewport-height, 100dvh) * .5); max-height: calc(var(--lumin-app-viewport-height, 100dvh) * .5);
+  height: calc(var(--lumin-app-viewport-height, 100dvh) * .6); max-height: calc(var(--lumin-app-viewport-height, 100dvh) * .6);
   min-height: 0; box-shadow: 0 -8px 32px #0f172a1f; overscroll-behavior: contain; transition: transform 180ms ease-out;
 }
 html.chart-actions-mobile .chart-actions-panel.is-collapsed,
@@ -156,8 +157,9 @@ html.chart-actions-mobile .chart-actions-most-used-chips { flex-wrap: nowrap; ov
 html.chart-actions-mobile .chart-actions-most-used-chips::-webkit-scrollbar { display: none; }
 html.chart-actions-mobile .chart-actions-most-used-chip { flex: none; min-height: 36px; padding: 6px 12px; }
 html.chart-actions-mobile .chart-actions-search input { font-size: 16px; }
-html.chart-actions-mobile .chart-actions-footer { padding-top: 8px; gap: 6px; }
-html.chart-actions-mobile .chart-actions-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; max-height: 88px; }
+html.chart-actions-mobile .chart-actions-footer { padding: 6px 12px max(8px, env(safe-area-inset-bottom)); gap: 5px; }
+html.chart-actions-mobile .chart-actions-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 6px; max-height: 54px; }
+html.chart-actions-mobile .chart-actions-tooth { min-width: 56px; padding: 4px 6px; }
 html.chart-actions-mobile .chart-actions-preview .chart-actions-scope { display: none; }
 html.chart-actions-mobile .chart-actions-procedure-badge { padding-inline: 6px; gap: 6px; }
 html.chart-actions-mobile .chart-actions-procedure-badge strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11px; }
