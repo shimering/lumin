@@ -1452,7 +1452,7 @@ function buildGeminiTools(doctorNames: string[] = [], visitTypeNames: string[] =
               },
               visit_type: {
                 type: "STRING",
-                description: `Optional visit type / service name (e.g. ${vtExamples}) to apply any custom duration rules from admin instructions`,
+                description: `Patient-requested visit type / service (e.g. ${vtExamples}). Use Ortho only when the patient asks about orthodontic care, including braces, aligners, or an orthodontic consultation or follow-up. A doctor preference alone does not establish the service. Used to determine doctor eligibility and appointment duration.`,
               },
             },
             required: ["date"],
@@ -1605,6 +1605,20 @@ function buildGeminiTools(doctorNames: string[] = [], visitTypeNames: string[] =
           },
         },
         {
+          name: "get_treatment_price",
+          description: "Query the clinic's live treatment price list (dental_operations and dental_specialties) for a treatment, procedure, or service the patient is asking about. Returns matching treatments along with the minimum price (min_price), maximum price (max_price), and average price (average_price) in EGP. ALWAYS call this tool whenever the patient asks about the price, cost, or fee of any treatment or procedure (e.g. 'سعر علاج العصب؟', 'بكام الحشو؟', 'how much is cleaning?').",
+          parameters: {
+            type: "OBJECT",
+            properties: {
+              treatment_query: {
+                type: "STRING",
+                description: "The treatment, procedure, or dental service the patient is asking about, in Arabic or English (e.g. 'علاج العصب', 'حشو عصب', 'root canal', 'حشو تجميلي', 'تنظيف', 'خلع', 'تركيبات', 'تقويم', 'زراعة', 'كشف').",
+              },
+            },
+            required: ["treatment_query"],
+          },
+        },
+        {
           name: "request_human_support",
           description: "Call this when the patient has a complex medical question, complains about an emergency, or explicitly requests to speak with a human receptionist/doctor.",
           parameters: {
@@ -1672,6 +1686,364 @@ async function whatsappPatientIsAllowed(
   return false;
 }
 
+const TREATMENT_PRICE_STOP_WORDS = new Set([
+  "سعر",
+  "اسعار",
+  "الاسعار",
+  "السعر",
+  "بكام",
+  "بكم",
+  "كم",
+  "تكلفه",
+  "تكلفة",
+  "تمن",
+  "ثمن",
+  "ممكن",
+  "اعرف",
+  "عايز",
+  "عايزه",
+  "محتاج",
+  "محتاجه",
+  "علاج",
+  "اسنان",
+  "الاسنان",
+  "ضرس",
+  "الضرس",
+  "سن",
+  "سنه",
+  "العياده",
+  "عندكم",
+  "في",
+  "من",
+  "على",
+  "عن",
+  "لو",
+  "سمحت",
+  "price",
+  "prices",
+  "cost",
+  "fee",
+  "fees",
+  "how",
+  "much",
+  "is",
+  "are",
+  "the",
+  "for",
+  "of",
+  "a",
+  "an",
+  "treatment",
+  "dental",
+  "tooth",
+  "teeth",
+]);
+
+const TREATMENT_PRICE_SYNONYM_GROUPS: Array<{
+  phrases: string[];
+  terms: string[];
+  isCheckup?: boolean;
+}> = [
+  {
+    phrases: ["اعاده علاج العصب", "اعاده علاج عصب", "اعاده علاج الجذور", "root canal retreatment", "root canal re treatment"],
+    terms: ["اعاده علاج العصب", "اعاده علاج الجذور", "root canal retreatment", "root canal re treatment"],
+  },
+  {
+    phrases: ["حشو عصب", "حشو العصب", "علاج عصب", "علاج العصب", "علاج جذور", "حشو جذور", "root canal"],
+    terms: ["عصب", "جذور", "اعصاب", "root canal", "endodontic", "rct"],
+  },
+  {
+    phrases: ["حشو تجميلي", "حشو عادي", "حشو ضوئي", "composite filling"],
+    terms: ["حشو", "حشوه", "حشوات", "تجميلي", "كمبوزيت", "املجم", "filling", "restoration", "composite", "amalgam", "glass ionomer"],
+  },
+  {
+    phrases: ["تنظيف جير", "تنظيف الاسنان", "تنظيف اسنان", "تلميع الاسنان", "scaling and polishing"],
+    terms: ["تنظيف", "جير", "تلميع", "لثه", "cleaning", "scaling", "polishing", "prophylaxis"],
+  },
+  {
+    phrases: ["خلع ضرس العقل", "ضرس العقل", "wisdom tooth"],
+    terms: ["عقل", "wisdom"],
+  },
+  {
+    phrases: ["خلع جراحي", "surgical extraction", "surgical tooth extraction"],
+    terms: ["جراحي", "surgical extraction", "surgical tooth extraction"],
+  },
+  {
+    phrases: [],
+    terms: ["خلع", "extraction", "extract"],
+  },
+  {
+    phrases: ["تركيبات ثابته", "تركيبات متحركه", "طربوش اسنان", "طربوش زيركون", "dental crown"],
+    terms: ["تركيب", "تركيبه", "تركيبات", "طربوش", "تاج", "جسر", "كوبري", "زيركون", "بورسلين", "فينير", "ايماكس", "crown", "bridge", "prostho", "prosthetic", "zircon", "zirconia", "porcelain", "pfm", "emax", "veneer", "denture"],
+  },
+  {
+    phrases: ["تقويم اسنان", "تقويم الاسنان", "تقويم شفاف", "clear aligner"],
+    terms: ["تقويم", "سلك", "شفاف", "ortho", "orthodontic", "braces", "aligner", "retainer", "invisalign"],
+  },
+  {
+    phrases: ["زراعه اسنان", "زراعة اسنان", "زراعه الاسنان", "زراعة الاسنان", "dental implant"],
+    terms: ["زراعه", "زرع", "غرسه", "implant", "implants", "implantology"],
+  },
+  {
+    phrases: ["تبييض الاسنان", "تبييض اسنان", "تبييض ليزر", "teeth whitening"],
+    terms: ["تبييض", "ليزر", "whitening", "bleaching"],
+  },
+  {
+    phrases: ["اسنان اطفال", "علاج اطفال", "pediatric dental"],
+    terms: ["اطفال", "لبني", "لبنيه", "pediatric", "pedo", "pedodontics", "pulpotomy", "stainless"],
+  },
+  {
+    phrases: ["كشف اسنان", "كشف واستشاره", "check up", "check-up"],
+    terms: ["كشف", "فحص", "استشاره", "تشخيص", "consultation", "checkup", "check up", "exam", "examination"],
+    isCheckup: true,
+  },
+  {
+    phrases: ["اشعه بانوراما", "اشعه مقطعيه", "x-ray"],
+    terms: ["اشعه", "بانوراما", "xray", "x ray", "radiograph", "cbct", "panorama"],
+  },
+  {
+    phrases: ["نايت جارد", "واقي ليلي", "night guard"],
+    terms: ["نايت جارد", "واقي", "night guard", "nightguard", "splint"],
+  },
+];
+
+function normalizeTreatmentPriceText(value: unknown): string {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractTreatmentSearchProfile(rawQuery: string) {
+  const originalQuery = normalizeTreatmentPriceText(rawQuery);
+  let remaining = originalQuery;
+  const expandedTerms = new Set<string>();
+  let isCheckupQuery = false;
+
+  for (const group of TREATMENT_PRICE_SYNONYM_GROUPS) {
+    let matchedPhrase = false;
+    for (const phrase of group.phrases) {
+      const normPhrase = normalizeTreatmentPriceText(phrase);
+      if (normPhrase && remaining.includes(normPhrase)) {
+        matchedPhrase = true;
+        remaining = remaining.replaceAll(normPhrase, " ").replace(/\s+/g, " ").trim();
+      }
+    }
+    if (matchedPhrase) {
+      for (const term of group.terms) {
+        expandedTerms.add(normalizeTreatmentPriceText(term));
+      }
+      if (group.isCheckup) isCheckupQuery = true;
+    }
+  }
+
+  const remainingTokens = remaining
+    .split(" ")
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2 && !TREATMENT_PRICE_STOP_WORDS.has(t));
+
+  for (const token of remainingTokens) {
+    expandedTerms.add(token);
+    const bareToken = token.startsWith("ال") && token.length >= 4 ? token.slice(2) : token;
+    if (bareToken !== token) expandedTerms.add(bareToken);
+    for (const group of TREATMENT_PRICE_SYNONYM_GROUPS) {
+      const normTerms = group.terms.map(normalizeTreatmentPriceText);
+      if (
+        normTerms.some(
+          (term) =>
+            term === token ||
+            term === bareToken ||
+            (bareToken.length >= 3 && term.includes(bareToken)) ||
+            (term.length >= 3 && bareToken.includes(term))
+        )
+      ) {
+        for (const term of normTerms) {
+          expandedTerms.add(term);
+        }
+        if (group.isCheckup) isCheckupQuery = true;
+      }
+    }
+  }
+
+  const normalizedQuery = originalQuery.split(" ").filter((token) => !TREATMENT_PRICE_STOP_WORDS.has(token)).join(" ");
+  return {
+    normalizedQuery,
+    expandedTerms: Array.from(expandedTerms).filter(Boolean),
+    isCheckupQuery,
+  };
+}
+
+function scoreTreatmentOperation(
+  op: { name?: string; code?: string },
+  profile: ReturnType<typeof extractTreatmentSearchProfile>
+): number {
+  const normName = normalizeTreatmentPriceText(op.name);
+  const normCode = normalizeTreatmentPriceText(op.code);
+  const nameTokens = ` ${normName} `;
+  const isRetreatment = /\broot canal (?:re treatment|retreatment)\b/.test(normName);
+  const asksForRetreatment = profile.expandedTerms.includes("root canal re treatment");
+  if (isRetreatment && profile.expandedTerms.includes("root canal") && !asksForRetreatment) return 0;
+
+  let score = 0;
+  if (profile.normalizedQuery) {
+    if (normName === profile.normalizedQuery || normCode === profile.normalizedQuery) {
+      score += 100;
+    } else if (nameTokens.includes(` ${profile.normalizedQuery} `)) {
+      score += 60;
+    }
+  }
+
+  for (const term of profile.expandedTerms) {
+    if (!term) continue;
+    if (nameTokens.includes(` ${term} `)) {
+      score += 30;
+    }
+  }
+
+  return score;
+}
+
+async function queryTreatmentPriceRange(supabase: any, rawQuery: string) {
+  const query = String(rawQuery || "").trim();
+  if (!query) {
+    return {
+      found: false,
+      query: "",
+      error: "Please provide a treatment or service name to look up.",
+    };
+  }
+
+  const [{ data: operations, error: opsErr }, { data: specialties, error: specErr }, { data: settings }] = await Promise.all([
+    supabase
+      .from("dental_operations")
+      .select("id, specialty_id, code, name, price, active")
+      .eq("active", true)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true }),
+    supabase
+      .from("dental_specialties")
+      .select("id, name, active")
+      .eq("active", true)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("clinic_settings")
+      .select("diagnosis_fee_default")
+      .eq("id", 1)
+      .maybeSingle(),
+  ]);
+
+  if (opsErr) {
+    console.warn("dental_operations lookup failed:", opsErr.message || opsErr);
+    return {
+      found: false,
+      query,
+      error: "Treatment prices are temporarily unavailable.",
+    };
+  }
+  if (specErr) {
+    console.warn("dental_specialties lookup warning:", specErr.message || specErr);
+  }
+
+  const specialtyMap = new Map<string, string>(
+    (specialties || []).map((s: any) => [String(s.id), String(s.name || "").trim()])
+  );
+
+  const profile = extractTreatmentSearchProfile(query);
+  const scored = (operations || [])
+    .map((op: any) => {
+      const price = Number(op.price);
+      const specialtyName = specialtyMap.get(String(op.specialty_id || "")) || "";
+      const score = scoreTreatmentOperation(op, profile);
+      return {
+        id: op.id,
+        name: String(op.name || "").trim(),
+        code: String(op.code || "").trim(),
+        specialty: specialtyName,
+        price: Number.isFinite(price) ? price : 0,
+        score,
+      };
+    })
+    .filter((item: any) => item.score > 0 && item.price > 0);
+
+  const normalizedQuery = profile.normalizedQuery;
+  const exactCodeMatches = scored.filter((item: any) => normalizeTreatmentPriceText(item.code) === normalizedQuery && item.code);
+  const directNameMatches = normalizedQuery
+    ? scored.filter((item: any) => ` ${normalizeTreatmentPriceText(item.name)} `.includes(` ${normalizedQuery} `))
+    : [];
+  const matched = (exactCodeMatches.length ? exactCodeMatches : directNameMatches.length ? directNameMatches : scored)
+    .sort((a: any, b: any) => b.score - a.score || a.price - b.price);
+
+  if (matched.length === 0 && profile.isCheckupQuery) {
+    const diagnosisFee = Number(settings?.diagnosis_fee_default);
+    if (Number.isFinite(diagnosisFee) && diagnosisFee > 0) {
+      return {
+        found: true,
+        query,
+        currency: "EGP",
+        matched_count: 1,
+        min_price: diagnosisFee,
+        max_price: diagnosisFee,
+        average_price: diagnosisFee,
+        is_single_price: true,
+        matched_operations: [
+          {
+            name: "Clinic Consultation / Diagnosis Fee",
+            specialty: "Consultation",
+            price: diagnosisFee,
+          },
+        ],
+      };
+    }
+  }
+
+  if (matched.length === 0) {
+    return {
+      found: false,
+      query,
+      currency: "EGP",
+      matched_count: 0,
+      min_price: null,
+      max_price: null,
+      average_price: null,
+      matched_operations: [],
+      available_specialties: (specialties || []).map((s: any) => s.name).filter(Boolean),
+    };
+  }
+
+  const prices = matched.map((item: any) => item.price);
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
+  const avgPrice = Math.round(prices.reduce((sum: number, p: number) => sum + p, 0) / prices.length);
+
+  return {
+    found: true,
+    query,
+    currency: "EGP",
+    matched_count: matched.length,
+    min_price: minPrice,
+    max_price: maxPrice,
+    average_price: avgPrice,
+    is_single_price: minPrice === maxPrice,
+    matched_operations: matched.slice(0, 12).map((item: any) => ({
+      name: item.name,
+      specialty: item.specialty || null,
+      price: item.price,
+    })),
+  };
+}
+
+const ORTHODONTICS_ONLY_DOCTOR_ID = "a979c282-af10-4394-934d-c4594b016c9b";
+
+function isOrthodonticVisit(visitType: unknown): boolean {
+  const service = String(visitType || "").trim().toLowerCase();
+  return /^(?:ortho|orthodontics?|orthodontic (?:treatment|consultation|follow[- ]up)|braces|(?:clear )?aligners?|invisalign|retainers?|(?:كشف |استشارة |متابعة )?(?:ال)?تقويم(?: (?:الأسنان|الاسنان|أسنان|اسنان|شفاف))?)$/u.test(service);
+}
+
 async function handleGeminiToolCall(
   supabase: any,
   call: { name: string; args: any },
@@ -1714,6 +2086,7 @@ async function handleGeminiToolCall(
 
     const settingsMap = new Map((staffSettings || []).map((s: any) => [s.user_id, s.weekly_schedule]));
 
+    const eligibleForOrthodontist = isOrthodonticVisit(args.visit_type);
     const doctorList = (activeDoctors || []).map((doc: any) => {
       const sched: any = settingsMap.get(doc.user_id) || {};
       const days: number[] = Array.isArray(sched.days)
@@ -1738,6 +2111,18 @@ async function handleGeminiToolCall(
       const search = String(args.doctor_name).toLowerCase().replace(/^dr\.?\s*/i, "").trim();
       selectedDoctor = doctorList.find((d: any) => d.fullName.toLowerCase().includes(search));
     }
+
+    if (!eligibleForOrthodontist && selectedDoctor?.userId === ORTHODONTICS_ONLY_DOCTOR_ID) {
+      return {
+        available: false,
+        available_slots: [],
+        message: "This doctor only accepts new WhatsApp appointment requests for orthodontics. If the patient's service is unclear, ask what they need. For other services, check availability with other doctors.",
+      };
+    }
+
+    const eligibleDoctors = doctorList.filter((doc: any) =>
+      eligibleForOrthodontist || doc.userId !== ORTHODONTICS_ONLY_DOCTOR_ID
+    );
 
     // Helper for computing slot availability for a single date
     const computeDateAvailability = async (targetDate: string) => {
@@ -1765,7 +2150,7 @@ async function handleGeminiToolCall(
 
       const workingDoctors = selectedDoctor
         ? [selectedDoctor]
-        : doctorList.filter((d: any) => d.days.includes(targetDayOfWeek));
+        : eligibleDoctors.filter((d: any) => d.days.includes(targetDayOfWeek));
 
       if (workingDoctors.length === 0) {
         return {
@@ -2645,6 +3030,7 @@ async function handleGeminiToolCall(
       }
     }
 
+    const eligibleForOrthodontist = isOrthodonticVisit(visit_type);
     // 2. Find doctor if specified or resolve to working doctor
     let assignedUserId = null;
     let confirmedDoctorName = "General Clinic";
@@ -2738,6 +3124,7 @@ async function handleGeminiToolCall(
       const reqMin = th * 60 + tm;
 
       for (const doc of (activeDocs || [])) {
+        if (!eligibleForOrthodontist && doc.user_id === ORTHODONTICS_ONLY_DOCTOR_ID) continue;
         const sched: any = settingsMap.get(doc.user_id) || {};
         const days: number[] = Array.isArray(sched.days) ? sched.days.map(Number) : [0, 1, 2, 3, 4];
         if (!days.includes(dayOfWeek)) continue;
@@ -2769,6 +3156,14 @@ async function handleGeminiToolCall(
           }
         }
       }
+    }
+
+    if (!eligibleForOrthodontist && assignedUserId === ORTHODONTICS_ONLY_DOCTOR_ID) {
+      return {
+        success: false,
+        error: "ORTHODONTIC_VISIT_REQUIRED",
+        message: "This doctor only accepts new WhatsApp bookings for orthodontics. Check availability with other doctors for this service.",
+      };
     }
 
     // 3. Collision guard: Ensure doctor doesn't already have an overlapping booking
@@ -2871,6 +3266,10 @@ async function handleGeminiToolCall(
       status: "Confirmed",
       message: "تم تثبيت الحجز بنجاح. إذا كان المريض لديه ملف فعلي مسجل، لا تسأله عن رقم هاتفه مرة أخرى، ويمكنك فقط تأكيد رقم الهاتف المرتبط بملفه معه إذا رغبت.",
     };
+  }
+
+  if (name === "get_treatment_price") {
+    return await queryTreatmentPriceRange(supabase, String(args.treatment_query || ""));
   }
 
   if (name === "request_human_support") {
@@ -3258,6 +3657,8 @@ Active Clinic Doctors & Live Working Schedules (Directly from Clinic HR Staff Se
 ${doctorsScheduleStr}
 
 Rules for Doctor Schedules, Working Hours & Vacancies:
+- Dr. Mohamed Magdy (د. محمد مجدي) may only be recommended for a new appointment if the patient asks for orthodontic care (تقويم الأسنان, braces, aligners, or orthodontic consultation or follow-up) and the availability tool returns a slot with him. Pass visit_type "Ortho" for that request. For general booking, unspecified services, or any other treatment, offer appointments with other doctors. If the patient asks specifically for Dr. Magdy without specifying the service, ask whether it is for orthodontic care before offering him. Apply this rule even if the conversation history contains an older offer with him. This policy applies to new offers and scheduling only. Answer questions about already registered appointments normally.
+- When offering new appointments, include the doctor from the availability result alongside each time. Use the doctor listed for that exact time in available_doctors_by_slot or the named doctor from a doctor-specific result.
 - Working Week Order: The clinic working week begins on SATURDAY. Saturday is day 1, followed by Sunday, Monday, Tuesday, Wednesday, Thursday.
 - Chronological Order: When a patient asks for a doctor's availability, "next week" (الأسبوع القادم), or general open appointments:
   1. Call \`check_available_slots\` with \`days_ahead: 7\` to scan all upcoming working days.
@@ -3407,6 +3808,21 @@ When a customer inquires about booking an appointment, asks about availability, 
    - Once the patient selects a specific slot and their name (and phone number if unregistered) is provided:
      * Call \`book_appointment\` (and \`create_patient\` if new unregistered profile) to save the reservation.
      * Send a warm confirmation message summarizing the date, time, duration, doctor, and cause of visit.
+================================================================================
+
+================================================================================
+TREATMENT PRICING INQUIRY RULES:
+When a patient asks about the price, cost, or fee of any treatment or dental procedure (e.g. "سعر علاج العصب؟", "بكام الحشو؟", "تكلفة التنظيف كام؟", "How much is a root canal?"):
+1. ALWAYS call \`get_treatment_price\` with \`treatment_query\` matching what the patient asked about BEFORE answering.
+2. NEVER guess, estimate from memory, or invent any price! Only quote prices returned by \`get_treatment_price\`.
+3. HOW TO PRESENT THE PRICE:
+   - If \`found: true\` and \`min_price < max_price\`:
+     * State the price range clearly from \`min_price\` to \`max_price\` EGP (جنيه مصري) and mention the average price (\`average_price\` EGP), noting that the exact final cost is determined after the doctor's examination based on the case details (e.g. "يتراوح سعر [العلاج] في العيادة بين [min_price] و[max_price] جنيه مصري (بمتوسط تقريبي [average_price] جنيه)، ويتحدد السعر النهائي بدقة بعد الكشف وتقييم الحالة.").
+   - If \`found: true\` and \`is_single_price: true\` (\`min_price === max_price\`):
+     * State the price clearly (\`average_price\` EGP).
+   - If \`found: false\`:
+     * Politely explain that the exact cost depends on the doctor's clinical examination and treatment plan, and invite them to book a consultation/check-up (or offer to connect them with the clinic team if they need a detailed quote).
+4. DO NOT repeat all booking slots if the patient only asked about the price after already receiving available slots — answer their price question clearly and warmly, and invite them to let you know if they would like to proceed with booking.
 ================================================================================
 
 General Rules:

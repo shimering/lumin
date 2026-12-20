@@ -1,6 +1,37 @@
 # Lumin Workspace & UI/UX Engineering Rules
 
-This repository contains **Lumin**, a modern clinical dental practice management web application. All code, component additions, and visual redesigns must strictly follow the modern UI/UX engineering standards outlined below.
+This repository contains **Lumin**, a modern clinical dental practice management web application. All code, component additions, and visual redesigns must strictly follow the project map and UI/UX engineering standards outlined below.
+
+---
+
+## 0. Project Map & Navigation (Read This First)
+
+- **Stack**: Vanilla HTML/JS/CSS SPA (`index.html` + `lumin-*.js`/`lumin-*.css`), precompiled Tailwind (`lumin-app.css`), Cloudflare Workers + R2 (`wrangler.jsonc`), Supabase (Postgres + Deno Edge Functions), Python local sync server (`storage-server/`), Gemini API (WhatsApp AI in `index.html`).
+- **Commands**:
+  - Build static assets into `.cloudflare-assets/`: `npm run build` (`scripts/build-web-assets.cjs`)
+  - Run tests: `npm test` (`tests/*.test.cjs`, Node built-in test runner + Playwright + PGlite) | SQL security only: `npm run test:sql`
+  - Cloudflare Worker dev/deploy: `npx wrangler dev` / `npx wrangler deploy` (entry: `workers/lumin.mjs`, R2 bucket binding `LUMIN_MEDIA`)
+- **Large-File Rule (Critical for Token Efficiency)**:
+  - `index.html` (~2.6 MB), `lumin-app.css` (~138 KB), `lumin-theme.css` (~64 KB), and `patient-whatsapp.html` (~102 KB) are large—**always grep/search first and read only targeted line ranges**.
+  - Never edit or scan generated/vendored dirs: `.cloudflare-assets/`, `node_modules/`, `vendor/`, `.wrangler/`, `storage-server/.venv/`.
+- **Frontend Entry Points**:
+  - Main SPA: `index.html`, `sw.js`, `manifest.webmanifest`, `lumin-public-config.js`, `lumin-app.css`, `lumin-theme.css`
+  - Standalone pages: `quotation.html` (`lumin-quotation-*.js`), `supplier-list.html` (`lumin-supplier-list-*.js`), `consent-print.html` (`lumin-consent-print*.js`), `patient-whatsapp.html`
+- **Feature Modules (root `lumin-*.js` & `lumin-*.css`)**:
+  - **Patients & Charting**: `lumin-patients.*`, `lumin-patient-swipe.js`, `lumin-chart-appointments.*`, `lumin-chart-dates.*`, `lumin-chart-media.*`, `lumin-chart-sync.js`, `lumin-tooth-anatomy.js`, `lumin-tooth-images.css`, `lumin-tooth-notes.*`, `lumin-media-teeth.*`, `lumin-clinical-actions.*`, `lumin-ortho-visits.*`, `lumin-dental-i18n.js`, `lumin-specialty-picker.js`
+  - **3D Scans & X-Ray**: `lumin-patient-scans.*`, `lumin-scan-viewer.js`, `lumin-scan-worker.js`, `lumin-xray-rotation.*`
+  - **Appointments**: `lumin-appointment-details.*`, `lumin-appointment-operations.*`, `lumin-appointment-status.*`, `lumin-dates.*`
+  - **Finance, Billing & Quotations**: `lumin-accounts.*`, `lumin-cash-flow.*`, `lumin-finance-sync.*`, `lumin-invoice-cards.*`, `lumin-quotations.*`, `lumin-quotation-*.js`, `lumin-loyalty.js`, `lumin-prescription-pages.mjs`
+  - **Consents**: `lumin-consents.*`, `lumin-consent-{document,editor,layout,model,pdf,print,print-view,tables}.*`, `lumin-implant-consent.js`
+  - **Inventory & Suppliers**: `lumin-inventory.*`, `lumin-inventory-{images,model,supplier}.js`, `lumin-supplier-list-*.js`
+  - **Clinic, WhatsApp & Storage UI**: `lumin-clinic-management.*`, `lumin-whatsapp-actions.*`, `lumin-storage-sync.*`, `lumin-r2.js`, `lumin-google-drive.*`, `lumin-mobile-nav.*`, `lumin-nav-motion.*`, `lumin-dashboard-motion.*`, `lumin-modal-gestures.js`, `lumin-backgrounds.css`, `lumin-loading.css`
+- **Backend & Infra**:
+  - **Cloudflare Workers**: `workers/lumin.mjs` (router/entry), `workers/r2-{cloud-sync,inventory,layout,storage}.mjs`
+  - **Supabase**: `supabase/migrations/` (SQL schema/RPCs), `supabase/functions/` (`appointment-push`, `google-calendar`, `google-drive`, `hr-attendance-push`, `inventory-images`, `inventory-supplier-view`, `quotation-manage`, `quotation-view`, `whatsapp-webhook`)
+  - **Local Storage Sync Server (Python)**: `storage-server/{server,file_sync,clinical_metadata,tunnel_sync,tailscale_access}.py`
+  - **Integrations & Push**: `integrations/baytna/`, `push/onesignal/OneSignalSDKWorker.js`
+  - **Tests & Scripts**: `tests/*.test.cjs`, `tests/fixtures/`, `scripts/{build-web-assets.cjs,bundle-3d-vendors.py,optimize-specialty-icons.cjs}`
+- **Map Maintenance**: Update this section when adding, renaming, or removing modules, entry points, workers, Edge Functions, or build/test commands. Skip updates for routine internal edits.
 
 ---
 

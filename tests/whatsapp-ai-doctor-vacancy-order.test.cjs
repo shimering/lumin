@@ -2,9 +2,59 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
+const { stripTypeScriptTypes } = require('node:module');
 
 const root = path.join(__dirname, '..');
 const webhookContent = fs.readFileSync(path.join(root, 'supabase', 'functions', 'whatsapp-webhook', 'index.ts'), 'utf8');
+
+test('new availability includes Dr. Magdy only for an orthodontic visit', async () => {
+  const source = webhookContent.replace(/^import .*$/gm, '');
+  const handleTool = vm.runInNewContext(
+    stripTypeScriptTypes(source) + '\nhandleGeminiToolCall;',
+    { Deno: { serve() {} } },
+  );
+  const magdy = { user_id: 'a979c282-af10-4394-934d-c4594b016c9b', full_name: 'Mohamed Magdy' };
+  const otherDoctor = { user_id: 'other', full_name: 'Other Doctor' };
+  const tables = {
+    user_profiles: [magdy, otherDoctor],
+    hr_staff_settings: [
+      { user_id: magdy.user_id, weekly_schedule: { days: [1], start: '18:00', end: '20:00' } },
+      { user_id: otherDoctor.user_id, weekly_schedule: { days: [1], start: '19:00', end: '20:00' } },
+    ],
+    appointments: [],
+  };
+  const supabase = {
+    from(table) {
+      return {
+        select() { return this; },
+        eq() { return this; },
+        neq() { return this; },
+        gte() { return this; },
+        lte() { return this; },
+        then(resolve) { return Promise.resolve({ data: tables[table] }).then(resolve); },
+      };
+    },
+  };
+  const check = (args) => handleTool(supabase, {
+    name: 'check_available_slots',
+    args: { date: '2099-01-05', ...args },
+  }, {});
+
+  const general = await check({ days_ahead: 7 });
+  assert.deepEqual(Array.from(general.available_days[0].available_slots), ['19:00']);
+  assert.deepEqual(Array.from(general.available_days[0].available_doctors_by_slot['19:00']), ['Dr. Other Doctor']);
+
+  const nonOrtho = await check({ doctor_name: 'Mohamed Magdy', visit_type: 'Cleaning' });
+  assert.equal(nonOrtho.available, false);
+  assert.equal(nonOrtho.available_slots.length, 0);
+
+  for (const visitType of ['Ortho', 'braces', 'تقويم الأسنان']) {
+    const ortho = await check({ doctor_name: 'Mohamed Magdy', visit_type: visitType });
+    assert.equal(ortho.doctor, 'Dr. Mohamed Magdy');
+    assert.deepEqual(Array.from(ortho.available_slots), ['18:00', '19:00']);
+  }
+});
 
 test('CLINIC_WEEK_ORDER is defined with Saturday (6) as the first working day', () => {
   assert.match(webhookContent, /const CLINIC_WEEK_ORDER = \[6, 0, 1, 2, 3, 4, 5\];/);
