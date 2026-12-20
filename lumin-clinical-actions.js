@@ -1,7 +1,10 @@
 // A selection-aware action rail. Catalog and chart writes use the existing chart workflow.
-const clinicalActionsPanel = { open: false, selectionKey: '', patientId: null, query: '', specialty: '' };
+const clinicalActionsPanel = { open: false, selectionKey: '', patientId: null, query: '', specialty: '', scopeFilter: '', openedFromWholeMouthPill: false };
 let clinicalActionsSheetGesture = null;
+let clinicalActionsSheetEnter = null;
 let clinicalActionsSheetExit = null;
+let clinicalActionsPillBounce = null;
+let clinicalActionsPillFlashTimer = null;
 const clinicalActionsSearchViewport = { baselineHeight: window.innerHeight, active: false, frame: null, timers: [], viewport: null };
 
 function updateClinicalActionsSearchViewport() {
@@ -70,13 +73,206 @@ function setupClinicalActionsSearchViewport() {
   bindViewport();
 }
 
+function cancelClinicalActionsSheetEnter() {
+  const enter = clinicalActionsSheetEnter;
+  if (!enter) return;
+  clinicalActionsSheetEnter = null;
+  enter.animation.cancel();
+  enter.panel.classList.remove('is-sheet-morphing');
+}
+
 function cancelClinicalActionsSheetExit() {
+  cancelClinicalActionsSheetEnter();
   const exit = clinicalActionsSheetExit;
   if (!exit) return;
   clinicalActionsSheetExit = null;
   exit.animation.cancel();
   exit.panel.inert = exit.inert;
+  exit.panel.classList.remove('is-sheet-morphing');
   clearClinicalActionsSheetGesture();
+}
+
+function clinicalActionsPrefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function measureWholeMouthPillRect(pill) {
+  if (!pill) return null;
+  const wasHidden = pill.hidden;
+  const prevVisibility = pill.style.visibility;
+  if (wasHidden) {
+    pill.style.visibility = 'hidden';
+    pill.hidden = false;
+  }
+  const rect = pill.getBoundingClientRect();
+  if (wasHidden) {
+    pill.hidden = true;
+    pill.style.visibility = prevVisibility;
+  }
+  return rect.width > 0 && rect.height > 0 ? rect : null;
+}
+
+function flashWholeMouthPillApplied() {
+  const pill = document.getElementById('chart-whole-mouth-pill');
+  const label = document.getElementById('chart-whole-mouth-pill-label');
+  if (!pill) return;
+  clearTimeout(clinicalActionsPillFlashTimer);
+  pill.classList.add('is-applied-flash');
+  if (label) label.textContent = clinicalActionsText('Added', 'تمت الإضافة');
+  clinicalActionsPillFlashTimer = setTimeout(() => {
+    clinicalActionsPillFlashTimer = null;
+    pill.classList.remove('is-applied-flash');
+    if (label) label.textContent = clinicalActionsText('Whole mouth', 'كامل الفم');
+  }, 1400);
+}
+
+function bounceWholeMouthPill(applied = false) {
+  const pill = document.getElementById('chart-whole-mouth-pill');
+  if (!pill || pill.hidden) return;
+  if (applied) flashWholeMouthPillApplied();
+  if (!pill.animate || clinicalActionsPrefersReducedMotion()) return;
+  clinicalActionsPillBounce?.cancel();
+  const keyframes = applied
+    ? [
+      { transform: 'scale(0.82)', offset: 0 },
+      { transform: 'scale(1.18, 1.13) translateY(-5px)', offset: 0.34 },
+      { transform: 'scale(0.94, 0.97) translateY(1px)', offset: 0.62 },
+      { transform: 'scale(1.05, 1.03) translateY(-1px)', offset: 0.82 },
+      { transform: 'scale(1, 1) translateY(0)', offset: 1 }
+    ]
+    : [
+      { transform: 'scale(0.9)', offset: 0 },
+      { transform: 'scale(1.07, 1.05) translateY(-2px)', offset: 0.45 },
+      { transform: 'scale(1, 1) translateY(0)', offset: 1 }
+    ];
+  const animation = pill.animate(keyframes, {
+    duration: applied ? 480 : 300,
+    easing: 'cubic-bezier(.22, 1, .36, 1)'
+  });
+  clinicalActionsPillBounce = animation;
+  animation.finished.then(() => {
+    if (clinicalActionsPillBounce === animation) clinicalActionsPillBounce = null;
+  }).catch(() => {});
+}
+
+function animateClinicalActionsExpandFromPill(pillRect) {
+  const panel = document.getElementById('action-palette-card');
+  if (!panel || !pillRect || !panel.animate || clinicalActionsPrefersReducedMotion()) return;
+  const panelRect = panel.getBoundingClientRect();
+  if (!panelRect.width || !panelRect.height) return;
+  const zoom = Number.parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  const dx = ((pillRect.left + pillRect.width / 2) - (panelRect.left + panelRect.width / 2)) / zoom;
+  const dy = ((pillRect.top + pillRect.height / 2) - (panelRect.top + panelRect.height / 2)) / zoom;
+  const sx = Math.max(0.18, Math.min(0.6, pillRect.width / panelRect.width));
+  const sy = Math.max(0.1, Math.min(0.4, pillRect.height / panelRect.height));
+  cancelClinicalActionsSheetEnter();
+  panel.classList.add('is-sheet-morphing');
+  const animation = panel.animate([
+    { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: '999px', opacity: 0.4, offset: 0 },
+    { transform: 'translate(0px, -4px) scale(1.008, 1.015)', borderRadius: '20px 20px 0 0', opacity: 1, offset: 0.72 },
+    { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: '20px 20px 0 0', opacity: 1, offset: 1 }
+  ], { duration: 340, easing: 'cubic-bezier(.22, 1.04, .36, 1)' });
+  const enter = { animation, panel };
+  clinicalActionsSheetEnter = enter;
+  animation.finished.then(() => {
+    if (clinicalActionsSheetEnter !== enter) return;
+    clinicalActionsSheetEnter = null;
+    panel.classList.remove('is-sheet-morphing');
+  }).catch(() => {});
+}
+
+function minimizeClinicalActionsToPill({ applied = false, preferredTooth = null } = {}) {
+  const panel = document.getElementById('action-palette-card');
+  const pill = document.getElementById('chart-whole-mouth-pill');
+  if (clinicalActionsSheetExit) return;
+  const finishClose = () => {
+    clinicalActionsPanel.scopeFilter = '';
+    clinicalActionsPanel.openedFromWholeMouthPill = false;
+    clearClinicalActionsSheetGesture();
+    setClinicalActionsPanelOpen(false);
+    bounceWholeMouthPill(applied);
+    if (preferredTooth) focusClinicalActionsTrigger(preferredTooth);
+    else pill?.focus({ preventScroll: true });
+  };
+  if (!panel?.animate || !pill || !clinicalActionsIsMobile() || clinicalActionsPrefersReducedMotion()) {
+    finishClose();
+    return;
+  }
+  const panelRect = panel.getBoundingClientRect();
+  const pillRect = measureWholeMouthPillRect(pill);
+  if (!panelRect.width || !panelRect.height || !pillRect) {
+    finishClose();
+    return;
+  }
+  const zoom = Number.parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  const dx = ((pillRect.left + pillRect.width / 2) - (panelRect.left + panelRect.width / 2)) / zoom;
+  const dy = ((pillRect.top + pillRect.height / 2) - (panelRect.top + panelRect.height / 2)) / zoom;
+  const sx = Math.max(0.18, Math.min(0.6, pillRect.width / panelRect.width));
+  const sy = Math.max(0.1, Math.min(0.4, pillRect.height / panelRect.height));
+  cancelClinicalActionsSheetEnter();
+  panel.classList.add('is-sheet-morphing');
+  const animation = panel.animate([
+    { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: '20px 20px 0 0', opacity: 1 },
+    { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: '999px', opacity: 0.12 }
+  ], { duration: 260, easing: 'cubic-bezier(.32, 0, .67, 0)', fill: 'forwards' });
+  const exit = { animation, panel, inert: panel.inert };
+  clinicalActionsSheetExit = exit;
+  clinicalActionsSheetGesture = null;
+  panel.inert = true;
+  animation.finished.then(() => {
+    if (clinicalActionsSheetExit !== exit) return;
+    clinicalActionsSheetExit = null;
+    panel.inert = exit.inert;
+    panel.classList.remove('is-sheet-morphing');
+    animation.cancel();
+    finishClose();
+  }).catch(() => {});
+}
+
+function openMobileWholeMouthActions() {
+  if (!clinicalActionsIsMobile()) return;
+  const pill = document.getElementById('chart-whole-mouth-pill');
+  const pillRect = measureWholeMouthPillRect(pill);
+  clearTimeout(clinicalActionsPillFlashTimer);
+  clinicalActionsPillFlashTimer = null;
+  pill?.classList.remove('is-applied-flash');
+  clinicalActionsPanel.scopeFilter = 'mouth';
+  clinicalActionsPanel.openedFromWholeMouthPill = true;
+  clinicalActionsPanel.query = '';
+  clinicalActionsPanel.specialty = '';
+  const search = document.getElementById('chart-actions-search');
+  if (search) search.value = '';
+  setClinicalActionsPanelOpen(true);
+  syncClinicalActionsPanel();
+  animateClinicalActionsExpandFromPill(pillRect);
+}
+
+function completeClinicalActionsApply(preferredTooth = null, operation = null) {
+  if (clinicalActionsIsMobile() && (operation?.actionScope === 'mouth' || clinicalActionsPanel.openedFromWholeMouthPill)) {
+    minimizeClinicalActionsToPill({ applied: true, preferredTooth });
+    return;
+  }
+  clinicalActionsPanel.scopeFilter = '';
+  clinicalActionsPanel.openedFromWholeMouthPill = false;
+  setClinicalActionsPanelOpen(false);
+  focusClinicalActionsTrigger(preferredTooth);
+}
+
+function updateWholeMouthPillState(mobile, mediaOpen, appointmentsOpen) {
+  const pill = document.getElementById('chart-whole-mouth-pill');
+  if (!pill) return;
+  const chartHidden = Boolean(document.getElementById('view-chart')?.classList.contains('hidden'));
+  const show = Boolean(mobile && !chartHidden && !clinicalActionsPanel.open && !mediaOpen && !appointmentsOpen);
+  pill.hidden = !show;
+  pill.dir = clinicalActionsText('ltr', 'rtl');
+  pill.lang = clinicalActionsText('en', 'ar');
+  pill.setAttribute('aria-expanded', String(Boolean(clinicalActionsPanel.open && clinicalActionsPanel.openedFromWholeMouthPill)));
+  const labelText = pill.classList.contains('is-applied-flash')
+    ? clinicalActionsText('Added', 'تمت الإضافة')
+    : clinicalActionsText('Whole mouth', 'كامل الفم');
+  const label = document.getElementById('chart-whole-mouth-pill-label');
+  if (label) label.textContent = labelText;
+  pill.setAttribute('aria-label', clinicalActionsText('Add whole mouth procedure', 'إضافة إجراء لكامل الفم'));
 }
 
 function dismissClinicalActionsSheet() {
@@ -100,6 +296,8 @@ function dismissClinicalActionsSheet() {
     if (clinicalActionsSheetExit !== exit) return;
     clinicalActionsSheetExit = null;
     panel.inert = exit.inert;
+    clinicalActionsPanel.scopeFilter = '';
+    clinicalActionsPanel.openedFromWholeMouthPill = false;
     setClinicalActionsPanelOpen(false);
     focusClinicalActionsTrigger();
     animation.cancel();
@@ -155,6 +353,7 @@ function updateClinicalActionsRailLayout() {
     toggle.innerHTML = `<i data-lucide="${iconName}" aria-hidden="true"></i>`;
     if (window.lucide) lucide.createIcons();
   }
+  updateWholeMouthPillState(mobile, mediaOpen, appointmentsOpen);
   updateClinicalActionsSearchViewport();
 }
 
@@ -177,14 +376,23 @@ function setClinicalActionsPanelOpen(open) {
 }
 
 function toggleClinicalActionsPanel() {
+  if (clinicalActionsPanel.open && clinicalActionsIsMobile() && clinicalActionsPanel.openedFromWholeMouthPill) {
+    minimizeClinicalActionsToPill({ applied: false });
+    return;
+  }
+  if (clinicalActionsPanel.open) {
+    clinicalActionsPanel.scopeFilter = '';
+    clinicalActionsPanel.openedFromWholeMouthPill = false;
+  }
   setClinicalActionsPanelOpen(!clinicalActionsPanel.open);
   focusClinicalActionsTrigger();
 }
 
 function focusClinicalActionsTrigger(preferredTooth = null) {
   const tooth = preferredTooth || chartSelectionTargets().at(-1)?.tooth;
+  const pill = document.getElementById('chart-whole-mouth-pill');
   const trigger = clinicalActionsIsMobile() && !clinicalActionsPanel.open
-    ? tooth && document.querySelector(`[data-tooth-card="${CSS.escape(tooth)}"]`)
+    ? (tooth ? document.querySelector(`[data-tooth-card="${CSS.escape(tooth)}"]`) : (!pill?.hidden ? pill : null))
     : document.getElementById('chart-actions-toggle');
   trigger?.focus({ preventScroll: true });
 }
@@ -248,6 +456,8 @@ function collapseChartSidePanels() {
   // Record the retained selection so chart refreshes do not reopen the rail.
   syncClinicalActionsPanel();
   clinicalActionsPanel.open = false;
+  clinicalActionsPanel.scopeFilter = '';
+  clinicalActionsPanel.openedFromWholeMouthPill = false;
   if (typeof chartPatientMedia !== 'undefined') chartPatientMedia.collapsed = true;
   if (typeof chartAppointments !== 'undefined') chartAppointments.collapsed = true;
   if (typeof renderChartMediaPanel === 'function') renderChartMediaPanel();
@@ -299,10 +509,11 @@ function renderClinicalActionsOperationList() {
   const activeIds = new Set(specialties.map(specialty => specialty.id));
   const query = clinicalActionsPanel.query.trim().toLocaleLowerCase();
   const operations = dentalOperations.filter(operation => operation.active && activeIds.has(operation.specialtyId)
+    && (!clinicalActionsPanel.scopeFilter || operation.actionScope === clinicalActionsPanel.scopeFilter)
     && (!clinicalActionsPanel.specialty || operation.specialtyId === clinicalActionsPanel.specialty)
     && (!query || `${operation.name} ${operation.code} ${specialties.find(specialty => specialty.id === operation.specialtyId)?.name || ''}`.toLocaleLowerCase().includes(query)));
   const signature = JSON.stringify([operations.map(operation => [operation.id, operation.name, operation.price, operation.actionScope, operation.specialtyId]),
-    specialties.map(specialty => [specialty.id, specialty.name]), selectedId, query,
+    specialties.map(specialty => [specialty.id, specialty.name]), selectedId, query, clinicalActionsPanel.scopeFilter,
     typeof dentalCustomizationLoaded !== 'undefined' && dentalCustomizationLoaded, clinicalActionsText('en', 'ar')]);
   if (list.dataset.signature === signature) return;
   list.dataset.signature = signature;
@@ -339,7 +550,9 @@ function filterClinicalActionsSpecialty(value) {
 function resetClinicalActionsFilters() {
   clinicalActionsPanel.query = '';
   clinicalActionsPanel.specialty = '';
+  clinicalActionsPanel.scopeFilter = '';
   document.getElementById('chart-actions-search').value = '';
+  document.getElementById('chart-actions-title').textContent = clinicalActionsText('Clinical actions', 'الإجراءات السريرية');
   renderClinicalSpecialtyPicker();
   renderClinicalActionsOperationList();
 }
@@ -367,6 +580,8 @@ function syncClinicalActionsPanel() {
     clinicalActionsPanel.open = false;
     clinicalActionsPanel.query = '';
     clinicalActionsPanel.specialty = '';
+    clinicalActionsPanel.scopeFilter = '';
+    clinicalActionsPanel.openedFromWholeMouthPill = false;
     const operationSelect = document.getElementById('chart-operation-select');
     if (operationSelect) operationSelect.value = '';
     const search = document.getElementById('chart-actions-search');
@@ -377,11 +592,17 @@ function syncClinicalActionsPanel() {
   const selectionKey = JSON.stringify(targets.map(target => [target.tooth, [...target.surfaces].sort()]));
   if (selectionKey !== clinicalActionsPanel.selectionKey) {
     clinicalActionsPanel.selectionKey = selectionKey;
+    if (targets.length) {
+      clinicalActionsPanel.scopeFilter = '';
+      clinicalActionsPanel.openedFromWholeMouthPill = false;
+    }
     setClinicalActionsPanelOpen(Boolean(targets.length));
   }
   panel.dir = clinicalActionsText('ltr', 'rtl');
   panel.lang = clinicalActionsText('en', 'ar');
-  document.getElementById('chart-actions-title').textContent = clinicalActionsText('Clinical actions', 'الإجراءات السريرية');
+  document.getElementById('chart-actions-title').textContent = clinicalActionsPanel.scopeFilter === 'mouth'
+    ? clinicalActionsText('Whole mouth', 'الفم كاملاً')
+    : clinicalActionsText('Clinical actions', 'الإجراءات السريرية');
   const search = document.getElementById('chart-actions-search');
   search.placeholder = clinicalActionsText('Search procedures', 'ابحث عن إجراء');
   search.setAttribute('aria-label', search.placeholder);
@@ -436,6 +657,10 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !clinicalActionsIsMobile() || !clinicalActionsPanel.open
     || document.getElementById('view-chart')?.classList.contains('hidden')) return;
   event.preventDefault();
+  if (clinicalActionsPanel.openedFromWholeMouthPill) {
+    minimizeClinicalActionsToPill({ applied: false });
+    return;
+  }
   setClinicalActionsPanelOpen(false);
   focusClinicalActionsTrigger();
 });
