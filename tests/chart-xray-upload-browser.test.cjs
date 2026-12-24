@@ -23,7 +23,7 @@ const helpers = [
   'isPrimaryToothId', 'palmerPositionForSlot', 'palmerQuadrantForSlot', 'palmerQuadrantLabel', 'palmerNotationSVG',
   'patientMediaToothLabel', 'patientMediaDisplayName', 'patientMediaFileUrl', 'readPatientMediaDetails', 'persistPatientMediaDetails',
   'showPatientMediaUploadError', 'openPatientMediaUploadModal', 'closePatientMediaUploadModal', 'setupMediaDropzoneEvents',
-  'handleMediaFileSelected', 'addPatientMediaUploadFiles', 'removePatientMediaUploadFile', 'renderPatientMediaUploadQueue',
+  'openPatientMediaFilePicker', 'handleMediaFileSelected', 'addPatientMediaUploadFiles', 'removePatientMediaUploadFile', 'renderPatientMediaUploadQueue',
   'handlePatientMediaUploadSubmit', 'uploadPatientMediaFile',
   'createPatientMediaClipboardFile', 'pastePatientMediaFromClipboard',
   'isUiTranslationExcluded', 'arabicUiPhrase', 'translateUiTextNode', 'translateUiAttribute', 'translateUiTree',
@@ -253,4 +253,203 @@ test('chart X-ray filters prefill uploads, allow multiple teeth, and save withou
   assert.deepEqual(batchResult.uploads,['saved.png','details-retry.png','upload-retry.png','dropped.png','upload-retry.png']);
   assert.deepEqual(batchResult.details,['saved.png','dropped.png','details-retry.png','upload-retry.png']);
   assert.deepEqual(errors,[]);
+});
+
+test('batch uploads preserve Safari file handles until buffered, isolate overlapping picks, and fail cleanly on unreadable files', { skip: !chromium && 'Playwright is not available' }, async t => {
+  const fixture = head + '<body><main id="app-main">' + chart + '</main>' + modals + '</body></html>';
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/') { res.setHeader('Content-Type', 'text/html'); res.end(fixture); return; }
+    const target = path.resolve(root, '.' + decodeURIComponent(url.pathname));
+    if (!target.startsWith(root + path.sep) || !fs.existsSync(target) || !fs.statSync(target).isFile()) { res.statusCode = 404; res.end(); return; }
+    res.setHeader('Content-Type', target.endsWith('.css') ? 'text/css' : 'application/javascript');
+    res.end(fs.readFileSync(target));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
+  const browser = await chromium.launch({ headless: true, channel: process.env.LUMIN_TEST_BROWSER_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.addScriptTag({ path: path.join(root, 'lumin-dates.js') });
+  await page.addScriptTag({ url: `http://127.0.0.1:${server.address().port}/vendor/lucide.min.js` });
+  await page.addScriptTag({ content: `
+    let currentUiLanguage='en', activePatientId='patient-1', activeWorkspacePatientId='patient-1', activePatientMediaPatientId='patient-1';
+    const patientMediaUploadQueue=[];
+    let patientMediaPreviewUrl='', patientMediaUploadContext=null;
+    let currentPatientMediaFiles=[], patientMediaDetailsError=false, canReadPatients=true;
+    const patientMediaClipboardExtensions={'image/png':'png'};
+    const PRIMARY_TOOTH_BY_SLOT={4:'A',5:'B',6:'C',7:'D',8:'E',9:'F',10:'G',11:'H',12:'I',13:'J',20:'K',21:'L',22:'M',23:'N',24:'O',25:'P',26:'Q',27:'R',28:'S',29:'T'};
+    const SLOT_BY_PRIMARY_TOOTH=Object.fromEntries(Object.entries(PRIMARY_TOOTH_BY_SLOT).map(([slot,id])=>[id,Number(slot)]));
+    const uiTextSources=new WeakMap(), uiTextLastApplied=new WeakMap(), uiAttributeStates=new WeakMap();
+    const TRANSLATABLE_ATTRIBUTES=['placeholder','title','aria-label'], PATIENTS_UI_AR={};
+    function escapeHtml(value) { const node=document.createElement('span'); node.textContent=String(value); return node.innerHTML.replaceAll('"','&quot;'); }
+    function hasPageAccess() { return canReadPatients; }
+    function getKnownPatient(id) { return {id,name:'Test patient'}; }
+    async function ensureStorageMediaGrant(){}
+    function storageMediaUrl(url){return url}
+    function getStorageServerConfig() { return {url:location.origin,key:'test-key'}; }
+    function patientWorkspaceId() { return activeWorkspacePatientId; }
+    function renderPatientMedia() {}
+    function openMediaLightbox() {}
+    window.uploads=[]; window.failOnceName=''; window.clearedEvents=[];
+    window.XMLHttpRequest=class {
+      upload={}; status=200;
+      open() {} setRequestHeader() {}
+      async send(form) {
+        const file=form.get('file');
+        const text=await file.text();
+        window.uploads.push({name:file.name,size:file.size,text,type:file.type});
+        if (window.failOnceName === file.name) {
+          window.failOnceName='';
+          this.status=503;
+          this.responseText=JSON.stringify({error:'Temporary error'});
+          this.onload();
+          return;
+        }
+        const relativePath='patient-1/Intraoral/'+file.name;
+        this.responseText=JSON.stringify({relativePath});
+        this.onload();
+      }
+    };
+    const nativeFetch=window.fetch.bind(window);
+    window.fetch=async (url,options)=>{
+      if (String(url).includes('/media-details')) {
+        const payload=JSON.parse(options.body);
+        return {ok:true,json:async()=>({metadataSource:'r2',details:payload.details})};
+      }
+      if (String(url).includes('/api/patient/')) {
+        return {ok:true,json:async()=>({metadataSource:'r2',files:[]})};
+      }
+      return nativeFetch(url,options);
+    };
+    ${dictionary}
+    ${helpers}
+  ` });
+  await page.addScriptTag({ url: `http://127.0.0.1:${server.address().port}/lumin-media-teeth.js` });
+  await page.addScriptTag({ url: `http://127.0.0.1:${server.address().port}/lumin-chart-media.js` });
+
+  const result = await page.evaluate(async () => {
+    openPatientMediaUploadModal({ patientId: 'patient-1', category: 'Intraoral' });
+
+    function makeSafariInput(id, files) {
+      let val = 'C:\\fakepath\\selected';
+      const input = document.getElementById(id);
+      input._valueClearedBeforeResolve = false;
+      const resolvers = [];
+      const wrappedFiles = files.map(f => {
+        const payload = new TextEncoder().encode(f.content).buffer;
+        let resolved = false;
+        let resolveRead;
+        const promise = new Promise(resolve => { resolveRead = resolve; });
+        resolvers.push(() => {
+          resolved = true;
+          resolveRead(input._valueClearedBeforeResolve ? new ArrayBuffer(0) : payload);
+        });
+        return {
+          name: f.name,
+          size: payload.byteLength,
+          type: f.type,
+          lastModified: 123456,
+          arrayBuffer() { return promise; },
+          _isResolved: () => resolved,
+        };
+      });
+      Object.defineProperty(input, 'value', {
+        configurable: true,
+        get() { return val; },
+        set(next) {
+          if (next === '' && resolvers.length && !wrappedFiles[0]._isResolved()) {
+            input._valueClearedBeforeResolve = true;
+          }
+          val = next;
+          window.clearedEvents.push({ id: input.id || 'preserved', next });
+        },
+      });
+      Object.defineProperty(input, 'files', { configurable: true, get: () => wrappedFiles });
+      return { input, releaseAll: () => resolvers.forEach(fn => fn()) };
+    }
+
+    // 1. First pick: simulate Safari invalidating file handles if input.value is cleared early.
+    const batch1 = makeSafariInput('upload-media-file-input', [
+      { name: 'IMG_1042.jpeg', type: 'image/jpeg', content: 'bytes-1042' },
+      { name: 'IMG_1043.jpeg', type: 'image/jpeg', content: 'bytes-1043' },
+    ]);
+    handleMediaFileSelected(batch1.input);
+    const clearedSynchronously = batch1.input._valueClearedBeforeResolve;
+
+    // 2. While batch1 is still reading, click picker again; old input must be preserved without clearing.
+    const origClick = HTMLInputElement.prototype.click;
+    HTMLInputElement.prototype.click = function() {};
+    openPatientMediaFilePicker();
+    HTMLInputElement.prototype.click = origClick;
+    const preservedCount = document.getElementById('upload-media-preserved-inputs').children.length;
+    const batch1StillUnclear = batch1.input.value !== '';
+    const batch2Input = document.getElementById('upload-media-file-input');
+    const batch2 = makeSafariInput('upload-media-file-input', [
+      { name: 'IMG_1044.jpeg', type: 'image/jpeg', content: 'bytes-1044' },
+    ]);
+    handleMediaFileSelected(batch2.input);
+
+    // Resolve both batches now.
+    batch1.releaseAll();
+    batch2.releaseAll();
+    await Promise.all(patientMediaUploadQueue.map(e => e.ready));
+
+    // Retry scenario on IMG_1043.
+    window.failOnceName = 'IMG_1043.jpeg';
+    await handlePatientMediaUploadSubmit({ preventDefault() {} });
+    const afterFirstSubmit = {
+      remaining: patientMediaUploadQueue.map(e => e.file.name),
+      errorText: document.getElementById('upload-media-error').textContent,
+    };
+    await handlePatientMediaUploadSubmit({ preventDefault() {} });
+    const afterRetry = {
+      remaining: patientMediaUploadQueue.length,
+      uploads: window.uploads,
+      preservedAfterDone: document.getElementById('upload-media-preserved-inputs').children.length,
+    };
+
+    // 3. Unreadable file produces a clear error and sends no XHR request.
+    openPatientMediaUploadModal({ patientId: 'patient-1', category: 'Intraoral' });
+    const beforeBadCount = window.uploads.length;
+    const badFile = new File([new Uint8Array(100)], 'bad.jpeg', { type: 'image/jpeg' });
+    badFile.arrayBuffer = () => Promise.reject(new DOMException('File not readable', 'NotReadableError'));
+    addPatientMediaUploadFiles([badFile]);
+    await handlePatientMediaUploadSubmit({ preventDefault() {} });
+    const badResult = {
+      uploadsSent: window.uploads.length - beforeBadCount,
+      errorText: document.getElementById('upload-media-error').textContent,
+    };
+
+    return {
+      clearedSynchronously,
+      preservedCount,
+      batch1StillUnclear,
+      batch2IsDifferent: batch2Input !== batch1.input,
+      afterFirstSubmit,
+      afterRetry,
+      badResult,
+    };
+  });
+
+  assert.equal(result.clearedSynchronously, false, 'input.value must not be cleared before arrayBuffer resolves');
+  assert.equal(result.preservedCount, 1, 'active source input must be preserved during overlapping pick');
+  assert.equal(result.batch1StillUnclear, true, 'preserved input value must remain intact');
+  assert.equal(result.batch2IsDifferent, true, 'second pick must use a fresh file input');
+  assert.deepEqual(result.afterFirstSubmit.remaining, ['IMG_1043.jpeg']);
+  assert.match(result.afterFirstSubmit.errorText, /Saved 2 of 3/);
+  assert.equal(result.afterRetry.remaining, 0);
+  assert.equal(result.afterRetry.preservedAfterDone, 0);
+  assert.deepEqual(result.afterRetry.uploads, [
+    { name: 'IMG_1042.jpeg', size: 10, text: 'bytes-1042', type: 'image/jpeg' },
+    { name: 'IMG_1043.jpeg', size: 10, text: 'bytes-1043', type: 'image/jpeg' },
+    { name: 'IMG_1044.jpeg', size: 10, text: 'bytes-1044', type: 'image/jpeg' },
+    { name: 'IMG_1043.jpeg', size: 10, text: 'bytes-1043', type: 'image/jpeg' },
+  ]);
+  assert.equal(result.badResult.uploadsSent, 0, 'unreadable file must not trigger an upload request');
+  assert.match(result.badResult.errorText, /Could not read this file/);
+  assert.deepEqual(errors, []);
 });

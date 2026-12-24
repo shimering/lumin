@@ -415,3 +415,25 @@ test('cloud sync includes inventory photos in the same durable job as patient fi
   app.state.inventoryImages=[{item_id:patientId,revision:otherId}];await pairCloud(app);
   const job=await synchronize(app);assert.equal(job.status,'completed');assert.equal(job.totalFiles,2);assert.equal(job.verifiedFiles,2);assert.equal(job.verifiedInventoryPhotos,1);assert.equal(inventoryCalls,1);
 });
+
+test('malformed multipart uploads return 400 invalid_upload and oversized streaming bodies return 413',async()=>{
+  const app = await fixture();
+  const emptyMultipart = await app.request('/api/upload',{method:'POST',headers:{'Content-Type':'multipart/form-data; boundary=----WebKitFormBoundary123'},body:''});
+  assert.equal(emptyMultipart.status,400);
+  assert.equal((await emptyMultipart.json()).code,'invalid_upload');
+  const truncatedMultipart = await app.request('/api/upload',{method:'POST',headers:{'Content-Type':'multipart/form-data; boundary=----WebKitFormBoundary123'},body:'------WebKitFormBoundary123\r\nContent-Disposition: form-data; name="file"; filename="IMG_1042.jpeg"\r\nContent-Type: image/jpeg\r\n\r\n'});
+  assert.equal(truncatedMultipart.status,400);
+  assert.equal((await truncatedMultipart.json()).code,'invalid_upload');
+  const chunk = new Uint8Array(128 * 1024);
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(chunk);
+      controller.enqueue(chunk);
+      controller.enqueue(chunk);
+      controller.close();
+    }
+  });
+  const oversized = await app.request(`/api/patient/${patientId}/media-details`,{method:'POST',body:stream,duplex:'half'});
+  assert.equal(oversized.status,413);
+  assert.equal((await oversized.json()).code,'file_too_large');
+});

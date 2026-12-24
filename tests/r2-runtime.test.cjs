@@ -33,4 +33,14 @@ test('real Workers runtime and R2 support upload, conditional metadata, range re
   const bucket=await mf.getR2Bucket('LUMIN_MEDIA');
   const metadata=await bucket.list({prefix:'metadata/',include:['customMetadata']});
   assert.equal(metadata.objects[0].customMetadata.toothIds,'["8"]');
+  for (const [name, size] of [['IMG_1042.jpeg', 1450000], ['IMG_1043.jpeg', 1580000], ['IMG_1044.jpeg', 1300000]]) {
+    const batchForm=new FormData();batchForm.set('patientId',patientId);batchForm.set('category','Intraoral');batchForm.set('file',new File([new Uint8Array(size)],name,{type:'image/jpeg'}));
+    const batchEncoded=new Request('https://clinic.test',{method:'POST',body:batchForm});
+    const batchResponse=await request('/api/upload',{method:'POST',headers:{'Content-Type':batchEncoded.headers.get('Content-Type')},body:await batchEncoded.arrayBuffer()});
+    assert.equal(batchResponse.status,200,await batchResponse.clone().text());
+    assert.equal((await batchResponse.json()).sizeBytes,size);
+  }
+  const truncated=await request('/api/upload',{method:'POST',headers:{'Content-Type':'multipart/form-data; boundary=----WebKitFormBoundary123'},body:'------WebKitFormBoundary123\r\nContent-Disposition: form-data; name="file"; filename="IMG_1042.jpeg"\r\nContent-Type: image/jpeg\r\n\r\n'});
+  assert.equal(truncated.status,400);
+  assert.equal((await truncated.json()).code,'invalid_upload');
 });

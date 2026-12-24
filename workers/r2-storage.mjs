@@ -99,14 +99,24 @@ async function putDetails(bucket,path,details,etag) {
   const result = await bucket.put(metaKey(path),JSON.stringify(details),{httpMetadata:{contentType:'application/json'},customMetadata:{toothIds:JSON.stringify(details.tooth_ids || [])},onlyIf:etag?{etagMatches:etag}:{etagDoesNotMatch:'*'}});
   if (!result) throw new StorageError('This file changed. Reload it before saving.',409,'file_changed');
 }
+function boundedRequest(request, maximum) {
+  if (!request.body) return request;
+  let received = 0;
+  const body = request.body.pipeThrough(new TransformStream({transform(chunk,controller) {
+    received+=chunk.byteLength; if (received>maximum) throw new StorageError('Request exceeds the storage limit.',413,'file_too_large'); controller.enqueue(chunk);
+  }}));
+  return new Request(request,{body,duplex:'half'});
+}
 async function route(request,url,bucket,fetcher) {
   const path = url.pathname.slice('/r2'.length);
   if(path.startsWith('/api/inventory-images/')) {
     const auth=await caller(request,url,bucket,fetcher,false,'inventory');
+    request=boundedRequest(request,300*1024);
     return inventoryImage(request,url,{bucket,auth,database:(token,path)=>database(token,path,fetcher),uuid,StorageError,json,headers:privateHeaders});
   }
   const download = path.match(/^\/(files|api\/thumbnail)\/(.+)$/);
   const auth = await caller(request,url,bucket,fetcher,Boolean(download && ['GET','HEAD'].includes(request.method)));
+  request=boundedRequest(request,path==='/api/upload'?MAX_UPLOAD+1048576:256*1024);
   if (path.startsWith('/api/cloud-sync/')) {
     const result = await cloudSync(path.slice('/api/cloud-sync/'.length),request,url,{bucket,auth,fetcher,helpers:{StorageError,safePath,detailsFor,patientFor,metadata,putDetails,records,types,database,dataKey,getMedia,listMedia}});
     return result instanceof Response ? result : json(result);
@@ -176,7 +186,13 @@ async function route(request,url,bucket,fetcher) {
     return json({patientId:patient.id,total:files.length,files,metadataSource:'r2',metadataUnavailable:unavailable});
   }
   if (path === '/api/upload' && request.method === 'POST') {
-    const form = await request.formData(), file = form.get('file') ?? form.get('image');
+    let form;
+    try { form = await request.formData(); }
+    catch (error) {
+      if (error instanceof StorageError) throw error;
+      throw new StorageError('The uploaded file data could not be read. Please re-select the file and try again.',400,'invalid_upload');
+    }
+    const file = form.get('file') ?? form.get('image');
     if (!(file instanceof File)) throw new StorageError('Choose a file before uploading.',400,'missing_file');
     if (file.size < 1 || file.size > MAX_UPLOAD) throw new StorageError('Files must be between 1 byte and 64 MB.',413,'file_too_large');
     const patient = await patientFor(auth.token,String(form.get('patientId') || form.get('patient_id') || ''),fetcher);
@@ -188,7 +204,7 @@ async function route(request,url,bucket,fetcher) {
     const relativePath = safePath(`${patient.id}/${category}/${unique}`), mime = types[name.split('.').at(-1).toLowerCase()];
     const details = detailsFor(relativePath,patient,{display_name:file.name.slice(0,2048),note:String(form.get('note') || '')});
     const key = await dataKey(bucket,relativePath,patient);
-    const result = await bucket.put(key,file.stream(),{httpMetadata:{contentType:mime},onlyIf:{etagDoesNotMatch:'*'}});
+    const result = await bucket.put(key,file,{httpMetadata:{contentType:mime},onlyIf:{etagDoesNotMatch:'*'}});
     if (!result) throw new StorageError('This upload identifier is already in use.',409,'file_exists');
     try { await putDetails(bucket,relativePath,details); }
     catch (error) { await bucket.delete(key); throw error; }
@@ -259,15 +275,12 @@ export async function handleR2Request(request,env,fetcher=fetch) {
     if (request.body) {
       const maximum = url.pathname === '/r2/api/upload' ? MAX_UPLOAD+1048576 : url.pathname.startsWith('/r2/api/inventory-images/') ? 300*1024 : 256*1024;
       if (Number(request.headers.get('Content-Length')) > maximum) throw new StorageError('Request exceeds the storage limit.',413,'file_too_large');
-      let received=0;
-      const body = request.body.pipeThrough(new TransformStream({transform(chunk,controller) {
-        received+=chunk.byteLength; if (received>maximum) throw new StorageError('Request exceeds the storage limit.',413,'file_too_large'); controller.enqueue(chunk);
-      }}));
-      request = new Request(request,{body,duplex:'half'});
     }
     return await route(request,url,env.LUMIN_MEDIA,fetcher);
   } catch (error) {
     if (error instanceof StorageError) return json({error:error.message,code:error.code},error.status);
+    let path = ''; try { path = new URL(request.url).pathname; } catch (_) {}
+    console.error('r2_storage_error', { path, method: request.method, name: error?.name, message: error?.message });
     return json({error:'Storage could not complete the request. Please retry.',code:'storage_unavailable'},503);
   }
 }

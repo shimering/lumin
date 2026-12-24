@@ -9444,7 +9444,7 @@
           <div>
             <p id="upload-media-files-label" class="mb-1.5 block text-xs font-bold text-slate-700">Select files *</p>
             <input id="upload-media-file-input" type="file" multiple class="hidden" aria-labelledby="upload-media-files-label" onchange="handleMediaFileSelected(this)" />
-            <button id="media-dropzone" type="button" onclick="document.getElementById('upload-media-file-input').click()" class="flex min-h-11 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-4 text-center transition hover:border-slate-300 hover:bg-blue-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] disabled:opacity-50">
+            <button id="media-dropzone" type="button" onclick="openPatientMediaFilePicker()" class="flex min-h-11 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-4 text-center transition hover:border-slate-300 hover:bg-blue-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.98] disabled:opacity-50">
               <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><i data-lucide="cloud-upload" class="h-5 w-5"></i></span>
               <span class="text-xs font-bold text-slate-700">Choose files or drag them here</span>
               <span class="text-xs text-slate-500">Images, PDFs, DICOM, and other files up to 50 MB each</span>
@@ -9485,6 +9485,7 @@
           </div>
         </fieldset>
       </form>
+      <div id="upload-media-preserved-inputs" class="hidden" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -29602,6 +29603,12 @@
       if (options.category) document.getElementById('upload-media-category').value = options.category;
       if (error) error.classList.add('hidden');
       if (progress) progress.classList.add('hidden');
+      patientMediaUploadQueue._session = (patientMediaUploadQueue._session || 0) + 1;
+      patientMediaUploadQueue._bufferedBytes = 0;
+      const preserved = document.getElementById('upload-media-preserved-inputs');
+      if (preserved) preserved.innerHTML = '';
+      const fileInput = document.getElementById('upload-media-file-input');
+      if (fileInput) fileInput.value = '';
       patientMediaUploadQueue.length = 0;
       renderPatientMediaUploadQueue();
       modal.classList.remove('hidden');
@@ -29627,6 +29634,12 @@
       document.body.classList.remove('patient-media-upload-open');
       if (context?.parent) context.parent.inert = context.parentWasInert;
       if (context?.previousFocus?.isConnected && context.patientId === (context.fromChart ? activePatientId : activeWorkspacePatientId)) context.previousFocus.focus({ preventScroll: true });
+      patientMediaUploadQueue._session = (patientMediaUploadQueue._session || 0) + 1;
+      patientMediaUploadQueue._bufferedBytes = 0;
+      const preserved = document.getElementById('upload-media-preserved-inputs');
+      if (preserved) preserved.innerHTML = '';
+      const fileInput = document.getElementById('upload-media-file-input');
+      if (fileInput) fileInput.value = '';
       patientMediaUploadQueue.length = 0;
       renderPatientMediaUploadQueue();
     }
@@ -29669,9 +29682,32 @@
       });
     }
 
+    function openPatientMediaFilePicker() {
+      const input = document.getElementById('upload-media-file-input');
+      if (!input || document.getElementById('btn-submit-media-upload')?.disabled) return;
+      if (patientMediaUploadQueue.some(entry => entry.sourceInput === input)) {
+        const freshInput = document.createElement('input');
+        freshInput.id = 'upload-media-file-input';
+        freshInput.type = 'file';
+        freshInput.multiple = true;
+        freshInput.className = 'hidden';
+        freshInput.setAttribute('aria-labelledby', 'upload-media-files-label');
+        freshInput.setAttribute('onchange', 'handleMediaFileSelected(this)');
+        input.parentNode.insertBefore(freshInput, input);
+        input.removeAttribute('id');
+        input.removeAttribute('onchange');
+        const preserved = document.getElementById('upload-media-preserved-inputs');
+        if (preserved) preserved.appendChild(input);
+        else input.parentNode.appendChild(input);
+        freshInput.click();
+        return;
+      }
+      if (input.value) input.value = '';
+      input.click();
+    }
+
     function handleMediaFileSelected(input) {
-      addPatientMediaUploadFiles(input.files);
-      input.value = '';
+      addPatientMediaUploadFiles(Array.from(input.files || []), input);
     }
 
     function createPatientMediaClipboardFile(blob, mimeType) {
@@ -29717,16 +29753,19 @@
       }
     }
 
-    function addPatientMediaUploadFiles(files) {
+    function addPatientMediaUploadFiles(files, sourceInput = null) {
       if (!files?.length || document.getElementById('btn-submit-media-upload').disabled) return;
       document.getElementById('upload-media-error')?.classList.add('hidden');
       const invalidFiles = [];
+      const addedEntries = [];
       for (const file of files) {
         if (file.size === 0 || file.size > 50 * 1024 * 1024) {
           invalidFiles.push(file.name);
           continue;
         }
-        patientMediaUploadQueue.push({ file, result: null, error: '' });
+        const entry = { file, result: null, error: '', sourceInput, buffered: false, readError: false, ready: null };
+        patientMediaUploadQueue.push(entry);
+        addedEntries.push(entry);
       }
       if (invalidFiles.length) {
         const message = currentUiLanguage === 'ar'
@@ -29735,12 +29774,64 @@
         showPatientMediaUploadError(`${message} (${invalidFiles.join(', ')})`);
       }
       renderPatientMediaUploadQueue();
+      const session = patientMediaUploadQueue._session || 0;
+      const maxBufferFile = 25 * 1024 * 1024;
+      const maxBufferTotal = 100 * 1024 * 1024;
+      const pendingReads = [];
+      for (const entry of addedEntries) {
+        const original = entry.file;
+        if (typeof original?.arrayBuffer !== 'function') continue;
+        const size = original.size;
+        if (size > maxBufferFile || (patientMediaUploadQueue._bufferedBytes || 0) + size > maxBufferTotal) continue;
+        patientMediaUploadQueue._bufferedBytes = (patientMediaUploadQueue._bufferedBytes || 0) + size;
+        entry.ready = original.arrayBuffer().then(buffer => {
+          if (session !== (patientMediaUploadQueue._session || 0) || !patientMediaUploadQueue.includes(entry)) {
+            patientMediaUploadQueue._bufferedBytes = Math.max(0, (patientMediaUploadQueue._bufferedBytes || 0) - size);
+            return;
+          }
+          if (!buffer || !buffer.byteLength) {
+            patientMediaUploadQueue._bufferedBytes = Math.max(0, (patientMediaUploadQueue._bufferedBytes || 0) - size);
+            entry.readError = true;
+            entry.sourceInput = null;
+            return;
+          }
+          entry.file = new File([buffer], original.name, {
+            type: original.type || '',
+            lastModified: original.lastModified || Date.now(),
+          });
+          entry.buffered = true;
+          entry.sourceInput = null;
+        }, () => {
+          patientMediaUploadQueue._bufferedBytes = Math.max(0, (patientMediaUploadQueue._bufferedBytes || 0) - size);
+          if (session === (patientMediaUploadQueue._session || 0)) {
+            entry.readError = true;
+            entry.sourceInput = null;
+          }
+        });
+        pendingReads.push(entry.ready);
+      }
+      if (sourceInput) {
+        Promise.allSettled(pendingReads).then(() => {
+          if (session !== (patientMediaUploadQueue._session || 0)) return;
+          if (patientMediaUploadQueue.some(item => item.sourceInput === sourceInput)) return;
+          if (sourceInput.id === 'upload-media-file-input') sourceInput.value = '';
+          else if (sourceInput.isConnected) sourceInput.remove();
+        });
+      }
     }
 
     function removePatientMediaUploadFile(index) {
       const entry = patientMediaUploadQueue[index];
       if (!entry || entry.result || document.getElementById('btn-submit-media-upload').disabled) return;
+      const oldInput = entry.sourceInput;
+      if (entry.buffered) {
+        patientMediaUploadQueue._bufferedBytes = Math.max(0, (patientMediaUploadQueue._bufferedBytes || 0) - entry.file.size);
+      }
       patientMediaUploadQueue.splice(index, 1);
+      if (oldInput && !patientMediaUploadQueue.some(item => item.sourceInput === oldInput)) {
+        if (oldInput.id === 'upload-media-file-input') oldInput.value = '';
+        else if (oldInput.isConnected) oldInput.remove();
+      }
       document.getElementById('upload-media-error')?.classList.add('hidden');
       renderPatientMediaUploadQueue();
       const buttons = document.querySelectorAll('#upload-media-queue button');
@@ -29825,15 +29916,26 @@
         if (window.LuminR2?.isR2(storageConfig.url)) Object.assign(storageConfig, await window.LuminR2.ensure());
         const retryQueue = [];
         for (const [index, entry] of patientMediaUploadQueue.entries()) {
-          const { file } = entry;
           progressStatus.textContent = ar ? `معالجة الملف ${index + 1} من ${total}…` : `Processing file ${index + 1} of ${total}…`;
           try {
+            if (entry.ready) await entry.ready;
+            if (entry.readError) {
+              throw new Error(ar
+                ? 'تعذّر قراءة هذا الملف من جهازك. أزله وأعد اختياره.'
+                : 'Could not read this file from your device. Remove it and select it again.');
+            }
+            const file = entry.file;
             entry.result ||= await uploadPatientMediaFile(storageConfig, patient, category, details.note, file,
               fraction => setProgress(index + fraction));
             await persistPatientMediaDetails(patient.id, entry.result.relativePath, {
               ...details,
               display_name: details.display_name || file.name.slice(0, 160),
             }, storageConfig);
+            if (entry.buffered) {
+              patientMediaUploadQueue._bufferedBytes = Math.max(0, (patientMediaUploadQueue._bufferedBytes || 0) - entry.file.size);
+              entry.buffered = false;
+            }
+            entry.sourceInput = null;
             latestPath = entry.result.relativePath;
           } catch (error) {
             entry.error = entry.result
@@ -29844,6 +29946,14 @@
           setProgress(index + 1);
         }
         patientMediaUploadQueue.splice(0, total, ...retryQueue);
+        const preserved = document.getElementById('upload-media-preserved-inputs');
+        if (preserved?.children) {
+          for (const oldInput of Array.from(preserved.children)) {
+            if (!patientMediaUploadQueue.some(entry => entry.sourceInput === oldInput)) oldInput.remove();
+          }
+        }
+        const fileInput = document.getElementById('upload-media-file-input');
+        if (fileInput && !patientMediaUploadQueue.some(entry => entry.sourceInput === fileInput)) fileInput.value = '';
         if (retryQueue.length) {
           renderPatientMediaUploadQueue();
           showPatientMediaUploadError(total === 1 ? retryQueue[0].error : (ar
@@ -29872,7 +29982,7 @@
     function uploadPatientMediaFile(config, patient, category, note, file, onProgress) {
       const ar = currentUiLanguage === 'ar';
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', file, file.name);
       formData.append('patientId', patient.id);
       formData.append('patientName', patient.name || 'Patient');
       formData.append('category', category);
@@ -29894,7 +30004,9 @@
           }
           const message = response?.code === 'missing_file'
             ? (ar ? 'اختر ملفاً أو الصق صورة قبل الرفع.' : 'Choose a file or paste an image before uploading.')
-            : (response?.error || (ar ? `تعذر رفع الملف (HTTP ${xhr.status}).` : `Upload failed with HTTP ${xhr.status}.`));
+            : response?.code === 'invalid_upload'
+              ? (ar ? 'تعذّر قراءة بيانات الملف المرفوع. أعد اختيار الملف وحاول مرة أخرى.' : 'The uploaded file data could not be read. Re-select the file and try again.')
+              : (response?.error || (ar ? `تعذر رفع الملف (HTTP ${xhr.status}).` : `Upload failed with HTTP ${xhr.status}.`));
           reject(new Error(message));
         };
         xhr.onerror = () => reject(new Error(ar ? 'تعذر الاتصال بخادم التخزين.' : 'Network connection to storage server failed.'));
