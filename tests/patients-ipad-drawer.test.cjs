@@ -44,7 +44,7 @@ test('Lumin iPad Patients page: unified toolbar, Action Drawer, 10/50/100 pagina
   page.on('pageerror', error => errors.push(error.message));
 
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  for (const file of ['vendor/lucide.min.js', 'lumin-nav-motion.js', 'lumin-patients.js']) {
+  for (const file of ['vendor/lucide.min.js', 'lumin-nav-motion.js', 'lumin-mobile-nav.js', 'lumin-patients.js']) {
     await page.addScriptTag({ path: path.join(root, file) });
   }
   await page.addScriptTag({ content: `
@@ -121,7 +121,21 @@ test('Lumin iPad Patients page: unified toolbar, Action Drawer, 10/50/100 pagina
     document.body.classList.add('patient-query-active');
     document.getElementById('nav-btn-inventory').classList.remove('hidden');
     document.getElementById('nav-btn-clinic-management').classList.remove('hidden');
+    document.getElementById('nav-btn-prices').classList.remove('hidden');
+    document.getElementById('nav-btn-settings').classList.remove('hidden');
     document.getElementById('nav-btn-patients').setAttribute('aria-current', 'page');
+    document.documentElement.style.setProperty('--lumin-section-accent', '#7C3AED');
+    document.documentElement.style.setProperty('--lumin-section-accent-rgb', '124, 58, 237');
+    if (window.LuminMobileNav) {
+      window.testMobileNav = LuminMobileNav.create({
+        source: document.getElementById('app-primary-nav'),
+        shell: document.getElementById('app-shell'),
+        getLanguage: () => currentUiLanguage,
+        onQuickCreate: () => {},
+        closeQuickCreate: () => {},
+        onLayout: () => {}
+      });
+    }
     runPatientQuery();
     if (window.lucide) lucide.createIcons();
     document.dispatchEvent(new Event('DOMContentLoaded'));
@@ -142,11 +156,16 @@ test('Lumin iPad Patients page: unified toolbar, Action Drawer, 10/50/100 pagina
   assert.equal(await page.locator('#patient-query-page-indicator').textContent(), 'Page 1 / 3');
   assert.equal(await page.locator('#patient-query-page-size-group [data-page-size="50"]').getAttribute('aria-pressed'), 'true');
 
-  // Verify unified toolbar elements
-  assert.equal(await page.locator('#patient-query-toolbar #patient-query-input').isVisible(), true);
-  assert.equal(await page.locator('#patient-query-toolbar #patients-tabs').isVisible(), true);
-  assert.equal(await page.locator('#patients-btn-merge').isVisible(), true);
-  assert.equal(await page.locator('#patients-btn-new').isVisible(), true);
+  // Verify unified toolbar elements sit cleanly on a single row on iPad
+  const ipadHeadingBox = await page.locator('.patients-toolbar-heading').boundingBox();
+  const ipadSearchBox = await page.locator('#patient-query-input').boundingBox();
+  const ipadTabsBox = await page.locator('#patients-tabs').boundingBox();
+  const ipadNewBox = await page.locator('#patients-btn-new').boundingBox();
+  assert.ok(ipadSearchBox.width >= 140, `iPad search bar must be visible with width >=140 (got ${ipadSearchBox.width})`);
+  assert.ok(Math.abs((ipadHeadingBox.y + ipadHeadingBox.height / 2) - (ipadSearchBox.y + ipadSearchBox.height / 2)) < 8, 'iPad search aligns vertically with heading');
+  assert.ok(Math.abs((ipadHeadingBox.y + ipadHeadingBox.height / 2) - (ipadTabsBox.y + ipadTabsBox.height / 2)) < 8, 'iPad tabs align vertically with heading');
+  assert.ok(ipadSearchBox.x + ipadSearchBox.width <= ipadTabsBox.x + 2, 'iPad search sits to the left of tabs');
+  assert.ok(ipadTabsBox.x + ipadTabsBox.width <= ipadNewBox.x + 2, 'iPad tabs sit to the left of New Patient button');
 
   // Collapsed drawer starts inert & aria-hidden="true"
   const firstRow = page.locator('#patients-table-body tr').first();
@@ -281,17 +300,98 @@ test('Lumin iPad Patients page: unified toolbar, Action Drawer, 10/50/100 pagina
   await settle();
   await page.screenshot({ path: path.join(shots, 'patients-ipad-dark-rtl.png') });
 
-  // Mobile 390px layout check
+  // Mobile 390x844 layout & frosted-glass More menu verification
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => {
+    closePatientRowActions(false);
     currentUiLanguage = 'en';
     document.documentElement.dir = 'ltr';
     document.documentElement.lang = 'en';
     document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('patient-query-active');
+    document.body.classList.add('lumin-raised', 'patient-query-active');
+    document.body.dataset.uiBackground = 'default';
+    window.testMobileNav?.refresh();
+    runPatientQuery();
+    const view = document.getElementById('view-patients');
+    const navRect = document.getElementById('lumin-mobile-nav')?.getBoundingClientRect();
+    if (view && navRect && navRect.height > 0) {
+      view.style.setProperty('--patient-query-viewport-height', Math.floor(navRect.top - view.getBoundingClientRect().top - 8) + 'px');
+    }
+  });
+  await settle();
+
+  // Verify table header columns never overlap on mobile
+  const numHeaderBox = await page.locator('#patients-table thead th.patients-col-number').boundingBox();
+  const nameHeaderBox = await page.locator('#patients-table thead th.patients-col-name').boundingBox();
+  assert.ok(numHeaderBox.x + numHeaderBox.width <= nameHeaderBox.x + 1, `Mobile header columns must not overlap (numRight=${numHeaderBox.x + numHeaderBox.width}, nameLeft=${nameHeaderBox.x})`);
+  // Verify search icon paints above input
+  const iconZ = await page.locator('.patients-search-field > svg').evaluate(el => Number(getComputedStyle(el).zIndex) || 0);
+  assert.ok(iconZ >= 2, 'Search icon must render above frosted input background');
+
+  // Standard page title & icon inside header card
+  assert.equal(await page.locator('.patients-toolbar-header-card .app-page-title').isVisible(), true);
+  assert.equal(await page.locator('.patients-toolbar-header-card .app-page-icon').isVisible(), true);
+  assert.equal(await page.locator('.patients-toolbar-header-card .app-page-title').textContent(), 'Patients');
+
+  // Search bar sits BELOW tabs AND outside/below the header card with clear separation
+  const headerCardBox = await page.locator('.patients-toolbar-header-card').boundingBox();
+  const tabsBox = await page.locator('#patients-tabs').boundingBox();
+  const searchBox = await page.locator('#patient-query-input').boundingBox();
+  assert.ok(searchBox.y >= tabsBox.y + tabsBox.height + 4, 'Search bar must sit below tabs');
+  assert.ok(searchBox.y >= headerCardBox.y + headerCardBox.height + 4, 'Search bar must be separated below the header+tabs card');
+
+  // Expanded scroll box & unclipped shadows
+  const panelBox = await page.locator('#patient-query-results-panel').boundingBox();
+  assert.ok(panelBox.height >= 844 * 0.55, `Results panel should span >=55% of mobile viewport height (got ${panelBox.height})`);
+  assert.equal(await page.locator('#view-patients').evaluate(el => getComputedStyle(el).overflowY), 'visible', '#view-patients must not clip card shadows on mobile');
+  assert.equal(await page.locator('.patients-browse-panel').evaluate(el => getComputedStyle(el).overflowY), 'visible', '.patients-browse-panel must not clip scroll box shadows on mobile');
+
+  await page.screenshot({ path: path.join(shots, 'patients-mobile.png') });
+
+  // Verify frosted glass More menu in raised light mode
+  await page.locator('#mobile-nav-more').click();
+  await settle();
+  const moreMenuLightFilter = await page.locator('#lumin-mobile-nav-more').evaluate(el => getComputedStyle(el).backdropFilter);
+  const moreDockLightFilter = await page.locator('.lumin-mobile-nav-bar').evaluate(el => getComputedStyle(el).backdropFilter);
+  assert.match(moreMenuLightFilter, /blur\(/, `More menu must have frosted blur in raised mode (got ${moreMenuLightFilter})`);
+  assert.match(moreDockLightFilter, /blur\(/, `Mobile dock must have frosted blur in raised mode (got ${moreDockLightFilter})`);
+  await page.screenshot({ path: path.join(shots, 'patients-mobile-more-light.png') });
+
+  // Flat light mode also has frosted glass More menu
+  await page.evaluate(() => document.body.classList.remove('lumin-raised'));
+  await settle();
+  assert.match(await page.locator('#lumin-mobile-nav-more').evaluate(el => getComputedStyle(el).backdropFilter), /blur\(/, 'More menu must have frosted blur in flat mode');
+
+  // Dark raised mode + More menu open
+  await page.evaluate(() => {
+    document.body.classList.add('lumin-raised');
+    document.documentElement.classList.add('dark');
+  });
+  await settle();
+  assert.match(await page.locator('#lumin-mobile-nav-more').evaluate(el => getComputedStyle(el).backdropFilter), /blur\(/, 'More menu must have frosted blur in dark raised mode');
+  await page.screenshot({ path: path.join(shots, 'patients-mobile-more-dark.png') });
+
+  // Dark RTL mobile view without menu
+  await page.locator('#mobile-nav-more').click();
+  await page.evaluate(() => {
+    currentUiLanguage = 'ar';
+    document.documentElement.dir = 'rtl';
+    document.documentElement.lang = 'ar';
+    window.testMobileNav?.refresh();
     runPatientQuery();
   });
   await settle();
-  await page.screenshot({ path: path.join(shots, 'patients-mobile.png') });
+  await page.screenshot({ path: path.join(shots, 'patients-mobile-dark-rtl.png') });
+
+  // Light RTL mobile view
+  await page.evaluate(() => {
+    document.documentElement.classList.remove('dark');
+    window.testMobileNav?.refresh();
+    runPatientQuery();
+  });
+  await settle();
+  await page.screenshot({ path: path.join(shots, 'patients-mobile-light-rtl.png') });
 
   assert.deepEqual(errors, []);
 });

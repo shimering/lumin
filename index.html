@@ -2978,8 +2978,8 @@
         height: var(--patient-query-viewport-height, calc(100dvh - var(--mobile-nav-height) - max(0.5rem, env(safe-area-inset-top)) - 0.5rem)) !important;
         max-height: var(--patient-query-viewport-height, calc(100dvh - var(--mobile-nav-height) - max(0.5rem, env(safe-area-inset-top)) - 0.5rem)) !important;
         min-height: 0 !important;
-        gap: 0.65rem !important;
-        overflow: hidden !important;
+        gap: 0.5rem !important;
+        overflow: visible !important;
         overscroll-behavior: none !important;
         overscroll-behavior-y: none !important;
         touch-action: pan-x pinch-zoom;
@@ -5678,11 +5678,11 @@
   <link rel="stylesheet" href="lumin-appointment-status.css?v=3" />
   <link rel="stylesheet" href="lumin-appointment-operations.css?v=2" />
   <link rel="stylesheet" href="lumin-appointment-details.css?v=2" />
-  <link rel="stylesheet" href="lumin-patients.css?v=5" />
+  <link rel="stylesheet" href="lumin-patients.css?v=6" />
   <link rel="stylesheet" href="lumin-finance-sync.css?v=2" />
-  <link rel="stylesheet" href="lumin-mobile-nav.css?v=7" />
+  <link rel="stylesheet" href="lumin-mobile-nav.css?v=8" />
   <link rel="stylesheet" href="lumin-nav-motion.css?v=6" />
-  <link rel="stylesheet" href="lumin-glass-surface.css?v=3" />
+  <link rel="stylesheet" href="lumin-glass-surface.css?v=4" />
   <link rel="stylesheet" href="lumin-hr.css?v=1" />
   <link rel="stylesheet" href="lumin-chart-media.css?v=9" />
   <link rel="stylesheet" href="lumin-xray-rotation.css?v=1" />
@@ -6120,40 +6120,42 @@
     <!-- ================= VIEW 1: PATIENT QUERY & DIRECTORY ================= -->
     <section id="view-patients" class="hidden">
       
-      <!-- Unified iPad-style Patients toolbar -->
+      <!-- Unified iPad-style Patients toolbar; mobile splits header+tabs card above separated search bar -->
       <div id="patient-query-toolbar">
-        <div class="patients-toolbar-start">
-          <div class="patients-toolbar-heading">
-            <span class="patients-toolbar-icon" aria-hidden="true"><i data-lucide="users-round"></i></span>
-            <h2 class="patients-toolbar-title">Patients</h2>
+        <div class="patients-toolbar-header-card">
+          <div class="patients-toolbar-bar app-page-bar app-page-bar-embedded">
+            <div class="patients-toolbar-heading app-page-heading">
+              <span class="patients-toolbar-icon app-page-icon" aria-hidden="true"><i data-lucide="users-round"></i></span>
+              <h2 class="patients-toolbar-title app-page-title">Patients</h2>
+            </div>
+            <div class="patients-toolbar-actions">
+              <button id="patients-btn-merge" type="button" class="patients-toolbar-btn patients-btn-merge" onclick="openMergePatientModal({ standalone: true })" aria-label="Merge" title="Merge patients">
+                <i data-lucide="git-merge" aria-hidden="true"></i>
+                <span class="patients-toolbar-btn-label">Merge</span>
+              </button>
+              <button id="patients-btn-new" type="button" class="patients-toolbar-btn patients-btn-new" onclick="openNewPatientModal()" aria-label="New Patient" title="New Patient">
+                <i data-lucide="user-plus" aria-hidden="true"></i>
+                <span class="patients-toolbar-btn-label">New Patient</span>
+              </button>
+            </div>
           </div>
-          <div class="patients-search-field">
-            <i data-lucide="search" aria-hidden="true"></i>
-            <input 
-              type="text" 
-              id="patient-query-input" 
-              oninput="schedulePatientQuery()"
-              aria-label="Search patients"
-              title="Search by patient number, name, either phone, address, medical alert, or diagnosis"
-              placeholder="Search patients..."
-              class="patients-control"
-            />
-          </div>
-        </div>
-        <div class="patients-toolbar-end">
           <div id="patients-tabs" class="patients-tabs" role="tablist" aria-label="Patient sections" onkeydown="handlePatientsTabKeydown(event)">
             <button id="patients-tab-browse" class="patients-tab" type="button" role="tab" aria-selected="true" aria-controls="patients-panel-browse" onclick="switchPatientsTab('browse')"><span>Browse</span></button>
             <button id="patients-tab-implants" class="patients-tab" type="button" role="tab" aria-selected="false" aria-controls="view-implants" tabindex="-1" onclick="switchPatientsTab('implants')"><span>Implant Progress</span></button>
             <button id="patients-tab-procedures" class="patients-tab" type="button" role="tab" aria-selected="false" aria-controls="patients-panel-procedures" aria-label="Procedure Search" tabindex="-1" onclick="switchPatientsTab('procedures')"><span>Procedures</span></button>
           </div>
-          <button id="patients-btn-merge" type="button" class="patients-toolbar-btn patients-btn-merge" onclick="openMergePatientModal({ standalone: true })" aria-label="Merge" title="Merge patients">
-            <i data-lucide="git-merge" aria-hidden="true"></i>
-            <span class="patients-toolbar-btn-label">Merge</span>
-          </button>
-          <button id="patients-btn-new" type="button" class="patients-toolbar-btn patients-btn-new" onclick="openNewPatientModal()" aria-label="New Patient" title="New Patient">
-            <i data-lucide="user-plus" aria-hidden="true"></i>
-            <span class="patients-toolbar-btn-label">New Patient</span>
-          </button>
+        </div>
+        <div class="patients-search-field">
+          <i data-lucide="search" aria-hidden="true"></i>
+          <input 
+            type="text" 
+            id="patient-query-input" 
+            oninput="schedulePatientQuery()"
+            aria-label="Search patients"
+            title="Search by patient number, name, either phone, address, medical alert, or diagnosis"
+            placeholder="Search patients..."
+            class="patients-control"
+          />
         </div>
       </div>
 

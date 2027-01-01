@@ -254,6 +254,76 @@
     border-color: var(--lumin-glass-border);
     box-shadow: var(--lumin-glass-shadow-header);
   }
+  @media (max-width: 767px) {
+    body:not(.lumin-raised) #view-patients #patient-query-toolbar,
+    body.lumin-raised #view-patients #patient-query-toolbar {
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    body:not(.lumin-raised) .patients-toolbar-header-card,
+    body.lumin-raised .patients-toolbar-header-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(246, 250, 255, 0.68));
+      -webkit-backdrop-filter: var(--lumin-glass-blur-header);
+      backdrop-filter: var(--lumin-glass-blur-header);
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+    html.dark body:not(.lumin-raised) .patients-toolbar-header-card,
+    html.dark body.lumin-raised .patients-toolbar-header-card {
+      background: linear-gradient(160deg, rgba(21, 31, 50, 0.78), rgba(15, 23, 42, 0.70));
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    body:not(.lumin-raised) #view-patients .patients-search-field .patients-control,
+    body.lumin-raised #view-patients .patients-search-field .patients-control {
+      background: rgba(255, 255, 255, 0.80);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      backdrop-filter: blur(20px) saturate(170%);
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+    html.dark body:not(.lumin-raised) #view-patients .patients-search-field .patients-control,
+    html.dark body.lumin-raised #view-patients .patients-search-field .patients-control {
+      background: rgba(21, 31, 50, 0.78);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    body:not(.lumin-raised) #patient-query-results-panel,
+    body.lumin-raised #patient-query-results-panel {
+      background: rgba(255, 255, 255, 0.74);
+      -webkit-backdrop-filter: var(--lumin-glass-blur-card);
+      backdrop-filter: var(--lumin-glass-blur-card);
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.12), 0 2px 8px -2px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+    html.dark body:not(.lumin-raised) #patient-query-results-panel,
+    html.dark body.lumin-raised #patient-query-results-panel {
+      background: rgba(21, 31, 50, 0.76);
+      border-color: rgba(255, 255, 255, 0.11);
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+  }
+
+  /* Frosted glass Quick Create (+ New) floating menu */
+  #quick-create-menu,
+  body.lumin-raised #quick-create-menu {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.88), rgba(245, 249, 255, 0.82));
+    -webkit-backdrop-filter: blur(36px) saturate(200%);
+    backdrop-filter: blur(36px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    box-shadow: 0 22px 48px -10px rgba(15, 23, 42, 0.22), 0 6px 16px -4px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  }
+  html.dark #quick-create-menu,
+  html.dark body.lumin-raised #quick-create-menu {
+    background: linear-gradient(155deg, rgba(22, 33, 54, 0.90), rgba(15, 23, 42, 0.84));
+    -webkit-backdrop-filter: blur(36px) saturate(190%);
+    backdrop-filter: blur(36px) saturate(190%);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 24px 52px -10px rgba(0, 0, 0, 0.62), 0 6px 16px -4px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
 
   /* Translucent Liquid Glass content panels (flat/default theme) */
   body:not(.lumin-raised) :is(
@@ -313,6 +383,12 @@
   }
   body.lumin-raised #patients-table thead tr,
   body.lumin-raised #patient-query-pagination {
+    background: var(--lumin-glass-chrome-bg);
+    -webkit-backdrop-filter: var(--lumin-glass-blur-subtle);
+    backdrop-filter: var(--lumin-glass-blur-subtle);
+  }
+  html.dark body.lumin-raised #patients-table thead tr,
+  html.dark body.lumin-raised #patient-query-pagination {
     background: var(--lumin-glass-chrome-bg);
     -webkit-backdrop-filter: var(--lumin-glass-blur-subtle);
     backdrop-filter: var(--lumin-glass-blur-subtle);
@@ -393,11 +469,41 @@
     body.lumin-raised {
       --lumin-face: linear-gradient(145deg, #ffffff 0%, #f7faff 48%, #edf2fb 100%);
     }
+    #quick-create-menu,
+    body.lumin-raised #quick-create-menu {
+      background: rgba(255, 255, 255, 0.97);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    html.dark #quick-create-menu,
+    html.dark body.lumin-raised #quick-create-menu {
+      background: rgba(15, 23, 42, 0.97);
+    }
     body.lumin-raised #app-main > section:not(#view-dashboard[data-dashboard-glass]) :where(div, section, article, form):is(.rounded-2xl, .rounded-3xl):is(.bg-white, .bg-slate-50, .bg-slate-100):not(:where(.clinical-odontogram-stage *)),
-    body.lumin-raised :is(#patient-query-toolbar, #patient-query-results-panel, .hr-ipad-card, .hr-kpi-card, .inv-panel),
+    body.lumin-raised :is(#patient-query-toolbar, .patients-toolbar-header-card, #patient-query-results-panel, .hr-ipad-card, .hr-kpi-card, .inv-panel),
     html:not(.lumin-phone-nav) body.lumin-raised #app-header {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
+    }
+    @media (max-width: 767px) {
+      body:not(.lumin-raised) .patients-toolbar-header-card,
+      body.lumin-raised .patients-toolbar-header-card,
+      body:not(.lumin-raised) #view-patients .patients-search-field .patients-control,
+      body.lumin-raised #view-patients .patients-search-field .patients-control,
+      body:not(.lumin-raised) #patient-query-results-panel,
+      body.lumin-raised #patient-query-results-panel {
+        background: rgba(255, 255, 255, 0.97);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      html.dark body:not(.lumin-raised) .patients-toolbar-header-card,
+      html.dark body.lumin-raised .patients-toolbar-header-card,
+      html.dark body:not(.lumin-raised) #view-patients .patients-search-field .patients-control,
+      html.dark body.lumin-raised #view-patients .patients-search-field .patients-control,
+      html.dark body:not(.lumin-raised) #patient-query-results-panel,
+      html.dark body.lumin-raised #patient-query-results-panel {
+        background: rgba(15, 23, 42, 0.97);
+      }
     }
   }
 
