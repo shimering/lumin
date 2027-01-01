@@ -5676,6 +5676,8 @@
   <link rel="stylesheet" href="lumin-finance-sync.css?v=2" />
   <link rel="stylesheet" href="lumin-mobile-nav.css?v=6" />
   <link rel="stylesheet" href="lumin-nav-motion.css?v=4" />
+  <link rel="stylesheet" href="lumin-glass-surface.css?v=1" />
+  <link rel="stylesheet" href="lumin-hr.css?v=1" />
   <link rel="stylesheet" href="lumin-chart-media.css?v=9" />
   <link rel="stylesheet" href="lumin-xray-rotation.css?v=1" />
   <link rel="stylesheet" href="lumin-tooth-notes.css?v=5" />
@@ -6595,71 +6597,127 @@
     </section>
 
     <!-- ================= CLINIC HUMAN RESOURCES ================= -->
-    <section id="view-hr" class="hidden space-y-5">
-      <div id="hr-directory-view" class="space-y-5">
-      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div class="app-page-bar app-page-bar-embedded"><div class="app-page-heading"><span class="app-page-icon" aria-hidden="true"><i data-lucide="briefcase-business"></i></span><h2 class="app-page-title">HR</h2></div></div>
-        <div class="border-b border-slate-100 px-3 py-2 sm:px-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex min-h-10 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"><button type="button" onclick="shiftHrMonth(-1)" class="inline-flex w-10 items-center justify-center border-r border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-700" aria-label="Previous month"><i data-lucide="chevron-left" class="h-4 w-4"></i></button><input id="hr-payroll-month" type="month" onchange="hrMonthChanged()" class="w-36 border-0 px-3 text-xs font-black text-slate-700 outline-none" /><button type="button" onclick="shiftHrMonth(1)" class="inline-flex w-10 items-center justify-center border-l border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-700" aria-label="Next month"><i data-lucide="chevron-right" class="h-4 w-4"></i></button></div>
-            <span id="hr-payroll-status" class="rounded-full bg-slate-100 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-600">Draft</span>
-            <button type="button" onclick="refreshHrDirectory({ refresh: true })" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-black text-slate-600 shadow-xs hover:bg-rose-50 hover:text-rose-700"><i data-lucide="refresh-cw" class="h-4 w-4"></i> Refresh</button>
+    <section id="view-hr" class="hidden space-y-4">
+      <div id="hr-directory-view" class="space-y-4">
+        <!-- 1. Month & Period Card -->
+        <div class="hr-ipad-card hr-month-bar">
+          <div class="hr-month-bar-start">
+            <div class="hr-month-stepper">
+              <button type="button" onclick="shiftHrMonth(-1)" aria-label="Previous month"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
+              <span class="hr-month-divider" aria-hidden="true"></span>
+              <input id="hr-payroll-month" type="month" onchange="hrMonthChanged()" aria-label="Payroll month" />
+              <span class="hr-month-divider" aria-hidden="true"></span>
+              <button type="button" onclick="shiftHrMonth(1)" aria-label="Next month"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
+            </div>
+            <span id="hr-payroll-status" class="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-600">Draft</span>
+          </div>
+          <button type="button" onclick="refreshHrDirectory({ refresh: true })" class="hr-refresh-btn"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i><span>Refresh</span></button>
+        </div>
+
+        <!-- 2. Team Tabs & Period Actions Card -->
+        <div class="hr-ipad-card hr-tabs-bar">
+          <div role="tablist" aria-label="HR team sections" class="hr-segmented-tabs">
+            <button id="hr-tab-staff" type="button" role="tab" aria-selected="true" onclick="switchHrTeamTab('staff')" class="hr-segmented-tab"><i data-lucide="users-round" class="h-4 w-4"></i><span>Staff</span></button>
+            <button id="hr-tab-doctors" type="button" role="tab" aria-selected="false" onclick="switchHrTeamTab('doctors')" class="hr-segmented-tab"><i data-lucide="stethoscope" class="h-4 w-4"></i><span>Doctors</span></button>
+          </div>
+          <div id="hr-period-actions">
+            <button id="hr-review-period-button" type="button" onclick="setHrPayrollPeriodStatus('reviewed')" class="hr-period-btn hr-period-btn-review">Review month</button>
+            <button id="hr-lock-period-button" type="button" onclick="setHrPayrollPeriodStatus('locked')" class="hr-period-btn hr-period-btn-lock">Lock payroll</button>
+            <button id="hr-pay-all-button" type="button" onclick="payAllHrSalaries()" class="hr-period-btn hr-period-btn-pay">Pay all salaries</button>
           </div>
         </div>
-        <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div role="tablist" aria-label="HR team sections" class="inline-flex rounded-xl bg-slate-100 p-1"><button id="hr-tab-staff" type="button" onclick="switchHrTeamTab('staff')" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-black text-rose-700 shadow-xs"><i data-lucide="users-round" class="h-4 w-4"></i> Staff</button><button id="hr-tab-doctors" type="button" onclick="switchHrTeamTab('doctors')" class="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-xs font-black text-slate-500"><i data-lucide="stethoscope" class="h-4 w-4"></i> Doctors</button></div>
-          <div id="hr-period-actions" class="flex flex-wrap items-center gap-2"><button id="hr-review-period-button" type="button" onclick="setHrPayrollPeriodStatus('reviewed')" class="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-[11px] font-black text-blue-700 hover:bg-blue-100">Review month</button><button id="hr-lock-period-button" type="button" onclick="setHrPayrollPeriodStatus('locked')" class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] font-black text-amber-700 hover:bg-amber-100">Lock payroll</button><button id="hr-pay-all-button" type="button" onclick="payAllHrSalaries()" class="rounded-xl bg-emerald-600 px-3.5 py-2.5 text-[11px] font-black text-white hover:bg-emerald-700">Pay all salaries</button></div>
+
+        <!-- 3. 4-Column Summary KPI Grid -->
+        <div class="hr-kpi-grid">
+          <div class="hr-kpi-card">
+            <span class="hr-kpi-label">Team shown</span>
+            <p id="hr-team-total" class="hr-kpi-value">0</p>
+          </div>
+          <div class="hr-kpi-card hr-kpi-emerald">
+            <span id="hr-attended-total-label" class="hr-kpi-label">Attended shifts</span>
+            <p id="hr-attended-total" class="hr-kpi-value">0</p>
+          </div>
+          <div class="hr-kpi-card hr-kpi-amber">
+            <span id="hr-late-total-label" class="hr-kpi-label">Late arrivals</span>
+            <p id="hr-late-total" class="hr-kpi-value">0</p>
+          </div>
+          <div class="hr-kpi-card hr-kpi-violet">
+            <span id="hr-salary-total-label" class="hr-kpi-label">Salary total</span>
+            <p id="hr-salary-total" class="hr-kpi-value">EGP 0</p>
+          </div>
         </div>
-        <div class="grid grid-cols-2 gap-3 border-b border-slate-100 p-4 lg:grid-cols-4 sm:p-5"><div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"><span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Team shown</span><p id="hr-team-total" class="mt-2 text-xl font-black text-slate-900">0</p></div><div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4"><span id="hr-attended-total-label" class="text-[10px] font-black uppercase tracking-wider text-emerald-600">Attended shifts</span><p id="hr-attended-total" class="mt-2 text-xl font-black text-emerald-800">0</p></div><div class="rounded-2xl border border-amber-200 bg-amber-50/60 p-4"><span id="hr-late-total-label" class="text-[10px] font-black uppercase tracking-wider text-amber-600">Late arrivals</span><p id="hr-late-total" class="mt-2 text-xl font-black text-amber-800">0</p></div><div class="rounded-2xl border border-violet-200 bg-violet-50/60 p-4"><span id="hr-salary-total-label" class="text-[10px] font-black uppercase tracking-wider text-violet-600">Salary total</span><p id="hr-salary-total" class="mt-2 text-xl font-black text-violet-800">EGP 0</p></div></div>
-        <div class="space-y-3 border-b border-slate-100 p-4 sm:p-5"><div class="grid gap-3 md:grid-cols-[minmax(220px,1fr)_auto]"><label class="relative block"><i data-lucide="search" class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i><input id="hr-team-search" type="search" oninput="renderHrDirectory()" placeholder="Search by name or user type" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-rose-400 focus:bg-white" /></label><button type="button" onclick="setHrRoleFilter('all')" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-black text-slate-600">All user types</button></div><div id="hr-role-filters" class="flex gap-2 overflow-x-auto pb-1"></div></div>
-        <div class="mobile-scroll-region overflow-x-auto"><table id="hr-team-table" class="w-full min-w-[1120px] text-left text-xs"><thead id="hr-team-table-head" class="border-b border-slate-200 bg-white text-[10px] font-black uppercase tracking-wider text-slate-400"><tr><th class="px-5 py-3.5">Team member</th><th class="px-5 py-3.5">Schedule</th><th class="px-5 py-3.5">Attendance</th><th class="px-5 py-3.5">Performance</th><th class="px-5 py-3.5">Salary calculation</th><th class="px-5 py-3.5">Payment</th><th class="px-5 py-3.5 text-right">Actions</th></tr></thead><tbody id="hr-team-table-body" class="divide-y divide-slate-100 font-medium text-slate-700"><tr><td colspan="7" class="px-5 py-12 text-center text-sm font-bold text-slate-400">Loading monthly HR records...</td></tr></tbody></table></div>
-        <p id="hr-directory-error" class="hidden border-t border-red-100 bg-red-50 px-5 py-3 text-xs font-bold text-red-700" role="alert"></p>
-      </div>
+
+        <!-- 4. Search & Role Filter Chips Card -->
+        <div class="hr-ipad-card hr-search-card">
+          <label class="hr-search-field">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input id="hr-team-search" type="search" oninput="renderHrDirectory()" placeholder="Search by name or user type" />
+          </label>
+          <div id="hr-role-filters" role="group" aria-label="Filter by user type"></div>
+        </div>
+
+        <!-- 5. Team List Card -->
+        <div class="hr-ipad-card hr-team-list-card">
+          <table id="hr-team-table" class="w-full text-left text-xs">
+            <thead id="hr-team-table-head"><tr><th>Team member</th><th>Schedule</th><th>Attendance</th><th>Performance</th><th>Salary calculation</th><th>Payment</th><th>Actions</th></tr></thead>
+            <tbody id="hr-team-table-body"><tr><td colspan="7" class="px-5 py-12 text-center text-sm font-bold text-slate-400">Loading monthly HR records...</td></tr></tbody>
+          </table>
+          <p id="hr-directory-error" class="mt-3 hidden rounded-xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700" role="alert"></p>
+        </div>
       </div>
 
-      <div id="hr-staff-detail-view" class="hidden space-y-5">
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div class="app-page-bar app-page-bar-embedded">
-            <div class="app-page-heading"><span class="app-page-icon" aria-hidden="true"><i data-lucide="contact-round"></i></span><h2 id="hr-staff-detail-name" class="app-page-title">Staff member</h2></div>
-            <button type="button" onclick="closeHrStaffDetails()" aria-label="Back to staff directory" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 shadow-xs transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"><i data-lucide="arrow-left" class="h-4 w-4"></i></button>
-          </div>
-          <div class="space-y-2 px-3 py-2 sm:px-4">
-            <div class="flex items-center gap-2"><span id="hr-staff-detail-avatar" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-xs font-black text-emerald-700">--</span><p id="hr-staff-detail-role" class="text-xs font-semibold text-slate-500"></p></div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex min-h-10 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"><button type="button" onclick="shiftHrMonth(-1)" class="inline-flex w-10 items-center justify-center border-r border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-700" aria-label="Previous month"><i data-lucide="chevron-left" class="h-4 w-4"></i></button><input id="hr-staff-detail-month" type="month" onchange="hrStaffDetailMonthChanged()" class="w-36 border-0 px-3 text-xs font-black text-slate-700 outline-none" /><button type="button" onclick="shiftHrMonth(1)" class="inline-flex w-10 items-center justify-center border-l border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-700" aria-label="Next month"><i data-lucide="chevron-right" class="h-4 w-4"></i></button></div>
-              <button id="hr-staff-detail-add-shift" type="button" class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-black text-white shadow-sm hover:bg-rose-700"><i data-lucide="calendar-plus" class="h-4 w-4"></i> Add shift</button>
-              <button id="hr-staff-detail-add-extra" type="button" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-black text-amber-700 hover:bg-amber-100"><i data-lucide="clock-plus" class="h-4 w-4"></i> Extra shift</button>
-              <button id="hr-staff-detail-add-performance" type="button" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-black text-violet-700 hover:bg-violet-100"><i data-lucide="sparkles" class="h-4 w-4"></i> Performance</button>
-              <button id="hr-staff-detail-add-advance" type="button" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-black text-sky-700 hover:bg-sky-100"><i data-lucide="hand-coins" class="h-4 w-4"></i> Advance</button>
+      <div id="hr-staff-detail-view" class="hidden space-y-4">
+        <div class="hr-ipad-card space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              <button type="button" onclick="closeHrStaffDetails()" aria-label="Back to staff directory" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-rose-50 hover:text-rose-700"><i data-lucide="arrow-left" class="h-4 w-4"></i></button>
+              <span id="hr-staff-detail-avatar" class="hr-member-avatar hr-member-avatar-staff">--</span>
+              <div class="min-w-0">
+                <h2 id="hr-staff-detail-name" class="truncate text-base font-bold text-slate-900">Staff member</h2>
+                <p id="hr-staff-detail-role" class="truncate text-xs font-semibold text-slate-500"></p>
+              </div>
             </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="hr-month-stepper"><button type="button" onclick="shiftHrMonth(-1)" aria-label="Previous month"><i data-lucide="chevron-left" class="h-4 w-4"></i></button><span class="hr-month-divider" aria-hidden="true"></span><input id="hr-staff-detail-month" type="month" onchange="hrStaffDetailMonthChanged()" /><span class="hr-month-divider" aria-hidden="true"></span><button type="button" onclick="shiftHrMonth(1)" aria-label="Next month"><i data-lucide="chevron-right" class="h-4 w-4"></i></button></div>
+            <button id="hr-staff-detail-add-shift" type="button" class="hr-period-btn bg-rose-600 text-white hover:bg-rose-700"><i data-lucide="calendar-plus" class="h-4 w-4"></i> Add shift</button>
+            <button id="hr-staff-detail-add-extra" type="button" class="hr-period-btn bg-amber-50 text-amber-700 hover:bg-amber-100"><i data-lucide="clock-plus" class="h-4 w-4"></i> Extra shift</button>
+            <button id="hr-staff-detail-add-performance" type="button" class="hr-period-btn bg-violet-50 text-violet-700 hover:bg-violet-100"><i data-lucide="sparkles" class="h-4 w-4"></i> Performance</button>
+            <button id="hr-staff-detail-add-advance" type="button" class="hr-period-btn bg-sky-50 text-sky-700 hover:bg-sky-100"><i data-lucide="hand-coins" class="h-4 w-4"></i> Advance</button>
           </div>
         </div>
 
         <div id="hr-staff-detail-kpis" class="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-8"></div>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div class="hr-ipad-card overflow-hidden p-0">
           <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"><div><h3 class="flex items-center gap-2 text-sm font-black text-slate-800"><i data-lucide="calendar-days" class="h-4 w-4 text-rose-600"></i> Monthly attendance</h3><p id="hr-staff-detail-schedule" class="mt-1 text-[11px] font-bold text-slate-400"></p></div><div class="flex flex-wrap gap-2 text-[10px] font-black"><span class="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-700">Attended</span><span class="rounded-full bg-red-100 px-2.5 py-1 text-red-700">Absent</span><span class="rounded-full bg-amber-100 px-2.5 py-1 text-amber-700">Open shift</span><span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-500">Off / future</span></div></div>
           <div class="p-3 sm:p-5"><div class="mb-2 grid grid-cols-7 gap-1.5 text-center text-[9px] font-black uppercase tracking-wider text-slate-400 sm:gap-2"><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div><div id="hr-staff-calendar" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div></div>
         </div>
 
-        <div class="grid gap-5 xl:grid-cols-3">
-          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"><div class="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5"><div><h3 class="text-sm font-black text-slate-800">Extra shifts</h3><p class="mt-1 text-[11px] font-bold text-slate-400">Separate dates, rates, reasons, and calculated amounts.</p></div><span id="hr-staff-extra-total" class="rounded-full bg-amber-100 px-3 py-1.5 text-[10px] font-black text-amber-700"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[560px] xl:min-w-0 text-left text-xs"><thead class="border-b border-slate-100 bg-slate-50/70 text-[9px] font-black uppercase tracking-wider text-slate-400"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Shifts</th><th class="px-4 py-3">Rate</th><th class="px-4 py-3">Amount</th><th class="px-4 py-3">Reason</th><th class="w-10 px-3 py-3 text-right"></th></tr></thead><tbody id="hr-staff-extra-table" class="divide-y divide-slate-100 font-semibold text-slate-600"></tbody></table></div></div>
-          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"><div class="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5"><div><h3 class="text-sm font-black text-slate-800">Performance entries</h3><p class="mt-1 text-[11px] font-bold text-slate-400">Bonuses and deductions remain separate from attendance.</p></div><span id="hr-staff-performance-total" class="rounded-full bg-violet-100 px-3 py-1.5 text-[10px] font-black text-violet-700"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[560px] xl:min-w-0 text-left text-xs"><thead class="border-b border-slate-100 bg-slate-50/70 text-[9px] font-black uppercase tracking-wider text-slate-400"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Amount</th><th class="px-4 py-3">Score</th><th class="px-4 py-3">Reason</th><th class="w-10 px-3 py-3 text-right"></th></tr></thead><tbody id="hr-staff-performance-table" class="divide-y divide-slate-100 font-semibold text-slate-600"></tbody></table></div></div>
-          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"><div class="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5"><div><h3 class="text-sm font-black text-slate-800">Salary advances</h3><p class="mt-1 text-[11px] font-bold text-slate-400">Borrowings deducted from total monthly salary.</p></div><span id="hr-staff-advance-total" class="rounded-full bg-sky-100 px-3 py-1.5 text-[10px] font-black text-sky-700"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[420px] xl:min-w-0 text-left text-xs"><thead class="border-b border-slate-100 bg-slate-50/70 text-[9px] font-black uppercase tracking-wider text-slate-400"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Amount</th><th class="px-4 py-3">Method</th><th class="px-4 py-3">Reason</th><th class="w-10 px-3 py-3 text-right"></th></tr></thead><tbody id="hr-staff-advance-table" class="divide-y divide-slate-100 font-semibold text-slate-600"></tbody></table></div></div>
+        <div class="grid gap-4 xl:grid-cols-3">
+          <div class="hr-ipad-card overflow-hidden p-0"><div class="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5"><div><h3 class="text-sm font-black text-slate-800">Extra shifts</h3><p class="mt-1 text-[11px] font-bold text-slate-400">Separate dates, rates, reasons, and calculated amounts.</p></div><span id="hr-staff-extra-total" class="rounded-full bg-amber-100 px-3 py-1.5 text-[10px] font-black text-amber-700"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[560px] xl:min-w-0 text-left text-xs"><thead class="border-b border-slate-100 bg-slate-50/70 text-[9px] font-black uppercase tracking-wider text-slate-400"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Shifts</th><th class="px-4 py-3">Rate</th><th class="px-4 py-3">Amount</th><th class="px-4 py-3">Reason</th><th class="w-10 px-3 py-3 text-right"></th></tr></thead><tbody id="hr-staff-extra-table" class="divide-y divide-slate-100 font-semibold text-slate-600"></tbody></table></div></div>
+          <div class="hr-ipad-card overflow-hidden p-0"><div class="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5"><div><h3 class="text-sm font-black text-slate-800">Performance entries</h3><p class="mt-1 text-[11px] font-bold text-slate-400">Bonuses and deductions remain separate from attendance.</p></div><span id="hr-staff-performance-total" class="rounded-full bg-violet-100 px-3 py-1.5 text-[10px] font-black text-violet-700"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[560px] xl:min-w-0 text-left text-xs"><thead class="border-b border-slate-100 bg-slate-50/70 text-[9px] font-black uppercase tracking-wider text-slate-400"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Amount</th><th class="px-4 py-3">Score</th><th class="px-4 py-3">Reason</th><th class="w-10 px-3 py-3 text-right"></th></tr></thead><tbody id="hr-staff-performance-table" class="divide-y divide-slate-100 font-semibold text-slate-600"></tbody></table></div></div>
+          <div class="hr-ipad-card overflow-hidden p-0"><div class="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5"><div><h3 class="text-sm font-black text-slate-800">Salary advances</h3><p class="mt-1 text-[11px] font-bold text-slate-400">Borrowings deducted from total monthly salary.</p></div><span id="hr-staff-advance-total" class="rounded-full bg-sky-100 px-3 py-1.5 text-[10px] font-black text-sky-700"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[420px] xl:min-w-0 text-left text-xs"><thead class="border-b border-slate-100 bg-slate-50/70 text-[9px] font-black uppercase tracking-wider text-slate-400"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Amount</th><th class="px-4 py-3">Method</th><th class="px-4 py-3">Reason</th><th class="w-10 px-3 py-3 text-right"></th></tr></thead><tbody id="hr-staff-advance-table" class="divide-y divide-slate-100 font-semibold text-slate-600"></tbody></table></div></div>
         </div>
       </div>
 
-      <div id="hr-doctor-detail-view" class="hidden space-y-5">
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div class="app-page-bar app-page-bar-embedded">
-            <div class="app-page-heading"><span class="app-page-icon" aria-hidden="true"><i data-lucide="stethoscope"></i></span><h2 id="hr-doctor-detail-name" class="app-page-title">Doctor details</h2></div>
-            <button type="button" onclick="closeHrDoctorDetails()" aria-label="Back to doctors directory" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 shadow-xs transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"><i data-lucide="arrow-left" class="h-4 w-4"></i></button>
+      <div id="hr-doctor-detail-view" class="hidden space-y-4">
+        <div class="hr-ipad-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              <button type="button" onclick="closeHrDoctorDetails()" aria-label="Back to doctors directory" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-rose-50 hover:text-rose-700"><i data-lucide="arrow-left" class="h-4 w-4"></i></button>
+              <span id="hr-doctor-detail-avatar" class="hr-member-avatar hr-member-avatar-doctor">--</span>
+              <div class="min-w-0">
+                <h2 id="hr-doctor-detail-name" class="truncate text-base font-bold text-slate-900">Doctor details</h2>
+                <p id="hr-doctor-detail-role" class="truncate text-xs font-semibold text-slate-500"></p>
+              </div>
+            </div>
+            <div role="tablist" aria-label="Doctor detail sections" class="hr-segmented-tabs">
+              <button id="hr-doctor-detail-tab-salary" type="button" role="tab" aria-controls="hr-doctor-salary-tab-panel" aria-selected="true" onclick="switchHrDoctorDetailTab('salary')" class="hr-segmented-tab"><i data-lucide="wallet-cards" class="h-4 w-4"></i><span>Salary</span></button>
+              <button id="hr-doctor-detail-tab-configure" type="button" role="tab" aria-controls="hr-doctor-configure-tab-panel" aria-selected="false" onclick="switchHrDoctorDetailTab('configure')" class="hr-segmented-tab"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i><span>Configure</span></button>
+            </div>
           </div>
-          <div class="flex flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-            <div class="flex min-w-0 items-center gap-3"><span id="hr-doctor-detail-avatar" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-xs font-black text-cyan-700">--</span><div class="min-w-0"><p id="hr-doctor-detail-role" class="truncate text-xs font-black text-slate-700"></p><p class="mt-1 text-[10px] font-bold text-slate-400">Working schedule and procedure compensation</p></div></div>
-          </div>
-          <div class="border-t border-slate-100 px-3 pt-3 sm:px-4"><div role="tablist" aria-label="Doctor detail sections" class="inline-flex rounded-xl bg-slate-100 p-1"><button id="hr-doctor-detail-tab-salary" type="button" role="tab" aria-controls="hr-doctor-salary-tab-panel" aria-selected="true" onclick="switchHrDoctorDetailTab('salary')" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-black text-cyan-700 shadow-xs"><i data-lucide="wallet-cards" class="h-4 w-4"></i> Salary</button><button id="hr-doctor-detail-tab-configure" type="button" role="tab" aria-controls="hr-doctor-configure-tab-panel" aria-selected="false" onclick="switchHrDoctorDetailTab('configure')" class="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-xs font-black text-slate-500"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i> Configure</button></div></div>
-          <div class="px-4 pb-4"><p id="hr-doctor-detail-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold" role="status"></p></div>
+          <p id="hr-doctor-detail-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold" role="status"></p>
         </div>
 
         <div id="hr-doctor-salary-tab-panel" role="tabpanel" aria-labelledby="hr-doctor-detail-tab-salary" class="space-y-5">
@@ -22053,7 +22111,7 @@
       badge.textContent = status;
       badge.className = activeHrTeamTab === 'doctors'
         ? 'hidden'
-        : `rounded-full px-3 py-2 text-[10px] font-black uppercase tracking-wider ${styles[status]}`;
+        : `rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-wider ${styles[status] || styles.draft}`;
       const actions = document.getElementById('hr-period-actions');
       actions.classList.toggle('hidden', !canModifyHr() || activeHrTeamTab === 'doctors');
       const review = document.getElementById('hr-review-period-button');
@@ -22068,8 +22126,14 @@
 
     function renderHrRoleFilters(users) {
       const container = document.getElementById('hr-role-filters');
+      if (!container) return;
       const roles = [...new Map(users.map(user => [user.roleId || user.roleName, { id: user.roleId || user.roleName, name: user.roleName }])).values()];
-      container.innerHTML = roles.map(role => `<button type="button" onclick="setHrRoleFilter('${escapeHtml(role.id)}')" class="shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-black ${hrRoleFilter === role.id ? 'border-rose-300 bg-rose-100 text-rose-700' : 'border-slate-200 bg-white text-slate-500'}">${escapeHtml(role.name)}</button>`).join('');
+      const allActive = hrRoleFilter === 'all';
+      container.innerHTML = `<button type="button" onclick="setHrRoleFilter('all')" class="hr-role-chip${allActive ? ' is-active' : ''}" aria-pressed="${allActive}">All user types</button>`
+        + roles.map(role => {
+          const active = hrRoleFilter === role.id;
+          return `<button type="button" onclick="setHrRoleFilter('${escapeHtml(role.id)}')" class="hr-role-chip${active ? ' is-active' : ''}" aria-pressed="${active}">${escapeHtml(role.name)}</button>`;
+        }).join('');
     }
 
     function setHrRoleFilter(roleId) { hrRoleFilter = roleId || 'all'; renderHrDirectory(); }
@@ -22330,14 +22394,13 @@
       const salaryActive = activeHrDoctorDetailTab !== 'configure';
       const salaryTab = document.getElementById('hr-doctor-detail-tab-salary');
       const configureTab = document.getElementById('hr-doctor-detail-tab-configure');
-      const baseClass = 'inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-xs font-black';
       if (salaryTab) {
-        salaryTab.className = `${baseClass} ${salaryActive ? 'bg-white text-cyan-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`;
+        salaryTab.className = 'hr-segmented-tab';
         salaryTab.setAttribute('aria-selected', String(salaryActive));
         salaryTab.tabIndex = salaryActive ? 0 : -1;
       }
       if (configureTab) {
-        configureTab.className = `${baseClass} ${salaryActive ? 'text-slate-500 hover:text-slate-800' : 'bg-white text-rose-700 shadow-xs'}`;
+        configureTab.className = 'hr-segmented-tab';
         configureTab.setAttribute('aria-selected', String(!salaryActive));
         configureTab.tabIndex = salaryActive ? -1 : 0;
       }
@@ -22730,10 +22793,14 @@
       activeHrTeamTab = tabName === 'doctors' ? 'doctors' : 'staff';
       const staff = document.getElementById('hr-tab-staff');
       const doctors = document.getElementById('hr-tab-doctors');
-      const active = 'inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-black text-rose-700 shadow-xs';
-      const inactive = 'inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-xs font-black text-slate-500';
-      staff.className = activeHrTeamTab === 'staff' ? active : inactive;
-      doctors.className = activeHrTeamTab === 'doctors' ? active : inactive;
+      if (staff) {
+        staff.className = 'hr-segmented-tab';
+        staff.setAttribute('aria-selected', String(activeHrTeamTab === 'staff'));
+      }
+      if (doctors) {
+        doctors.className = 'hr-segmented-tab';
+        doctors.setAttribute('aria-selected', String(activeHrTeamTab === 'doctors'));
+      }
       hrRoleFilter = 'all';
       renderHrDirectory();
       if (activeHrTeamTab === 'doctors') void refreshHrDirectory();
@@ -22745,10 +22812,10 @@
       const doctorDirectory = activeHrTeamTab === 'doctors';
       const table = document.getElementById('hr-team-table');
       const tableHead = document.getElementById('hr-team-table-head');
-      if (table) table.className = `w-full ${doctorDirectory ? 'min-w-[800px]' : 'min-w-[1120px]'} text-left text-xs`;
+      if (table) table.className = 'w-full text-left text-xs';
       if (tableHead) setStableHtml(tableHead, doctorDirectory
-        ? '<tr><th class="px-5 py-3.5">Team member</th><th class="px-5 py-3.5">Schedule</th><th class="px-5 py-3.5">Salary calculation</th><th class="px-5 py-3.5">Payment</th><th class="px-5 py-3.5 text-right">Actions</th></tr>'
-        : '<tr><th class="px-5 py-3.5">Team member</th><th class="px-5 py-3.5">Schedule</th><th class="px-5 py-3.5">Attendance</th><th class="px-5 py-3.5">Performance</th><th class="px-5 py-3.5">Salary calculation</th><th class="px-5 py-3.5">Payment</th><th class="px-5 py-3.5 text-right">Actions</th></tr>');
+        ? '<tr><th>Team member</th><th>Schedule</th><th>Salary calculation</th><th>Payment</th><th>Actions</th></tr>'
+        : '<tr><th>Team member</th><th>Schedule</th><th>Attendance</th><th>Performance</th><th>Salary calculation</th><th>Payment</th><th>Actions</th></tr>');
       const query = String(document.getElementById('hr-team-search')?.value || '').trim().toLowerCase();
       const baseUsers = hrDirectoryUsers.filter(user => user.active && (activeHrTeamTab === 'doctors' ? user.isDoctor : !user.isDoctor));
       renderHrRoleFilters(baseUsers);
@@ -22783,30 +22850,26 @@
       setStableHtml(tbody, metrics.map(item => {
         const { user, settings } = item;
         const initials = user.fullName.split(/\s+/).filter(Boolean).map(part => part[0]).join('').substring(0, 2).toUpperCase() || '—';
-        const attendanceClass = item.attended >= item.expected ? 'text-emerald-700' : 'text-amber-700';
         const paymentMarkup = user.isDoctor && item.payments?.length
-          ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-black text-emerald-700"><i data-lucide="circle-check" class="h-3.5 w-3.5"></i>${item.payments.length} settlement${item.payments.length === 1 ? '' : 's'} · ${escapeHtml(formatInvoiceMoney(item.paidTotal))}</span>`
+          ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-black text-emerald-700"><i data-lucide="circle-check" class="h-3 w-3"></i>${item.payments.length} settlement${item.payments.length === 1 ? '' : 's'} · ${escapeHtml(formatInvoiceMoney(item.paidTotal))}</span>`
           : item.paid
-            ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-black text-emerald-700"><i data-lucide="circle-check" class="h-3.5 w-3.5"></i>Paid ${escapeHtml(formatInvoiceMoney(item.paid.total_amount))}</span>`
+            ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-black text-emerald-700"><i data-lucide="circle-check" class="h-3 w-3"></i>Paid ${escapeHtml(formatInvoiceMoney(item.paid.total_amount))}</span>`
           : user.isDoctor && item.salary <= 0
-            ? '<span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-500">No payable procedures</span>'
+            ? '<span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-black text-slate-500">Settled</span>'
           : !user.isDoctor && item.salary < 0
-            ? `<span class="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-black text-rose-700">Overdrawn (−${escapeHtml(formatInvoiceMoney(Math.abs(item.salary)))})</span>`
-          : `<span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-500">Unpaid</span>`;
-        const actionMarkup = user.isDoctor
-          ? `<button type="button" onclick="event.stopPropagation(); void openHrDoctorDetails('${user.userId}')" class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-[10px] font-black text-cyan-700 hover:bg-cyan-100"><i data-lucide="external-link" class="h-3.5 w-3.5"></i>Open details</button>`
-          : !canModifyHr() ? '<span class="text-[10px] font-bold text-slate-400">Read only</span>' : `<div class="flex flex-wrap justify-end gap-1.5"><button type="button" ${periodLocked ? 'disabled' : ''} onclick="event.stopPropagation(); openHrManualShiftModal('${user.userId}')" class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-[10px] font-black text-rose-700 disabled:opacity-40">Add shift</button><button type="button" ${periodLocked ? 'disabled' : ''} onclick="event.stopPropagation(); openHrAdjustmentModal('extra','${user.userId}')" class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[10px] font-black text-amber-700 disabled:opacity-40">Extra shift</button><button type="button" ${periodLocked ? 'disabled' : ''} onclick="event.stopPropagation(); openHrAdjustmentModal('performance','${user.userId}')" class="rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-2 text-[10px] font-black text-violet-700 disabled:opacity-40">Performance</button><button type="button" ${periodLocked ? 'disabled' : ''} onclick="event.stopPropagation(); openHrAdjustmentModal('advance','${user.userId}')" class="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-[10px] font-black text-sky-700 disabled:opacity-40">Advance</button>${hrPayrollPeriod?.status === 'locked' && !item.paid && item.salary > 0 ? `<button type="button" onclick="event.stopPropagation(); payHrSalary('${user.userId}')" class="rounded-lg bg-emerald-600 px-2.5 py-2 text-[10px] font-black text-white">Pay salary</button>` : ''}</div>`;
+            ? `<span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-black text-rose-700">Overdrawn</span>`
+          : `<span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-black text-amber-700">Unpaid</span>`;
+        const openDetailHandler = user.isDoctor ? `void openHrDoctorDetails('${user.userId}')` : `openHrStaffDetails('${user.userId}')`;
+        const actionMarkup = `${!user.isDoctor && canModifyHr() && hrPayrollPeriod?.status === 'locked' && !item.paid && item.salary > 0
+          ? `<button type="button" onclick="event.stopPropagation(); payHrSalary('${user.userId}')" class="hr-row-pay-btn">Pay</button>`
+          : ''}<button type="button" onclick="event.stopPropagation(); ${openDetailHandler}" aria-label="Open ${escapeHtml(user.fullName)} details" class="hr-row-chevron-btn"><i data-lucide="chevron-right" aria-hidden="true"></i></button>`;
         const cardAttributes = user.isDoctor
-          ? ` tabindex="0" role="button" aria-label="Open ${escapeHtml(user.fullName)} doctor details" onclick="void openHrDoctorDetails('${user.userId}')" onkeydown="handleHrDoctorCardKeydown(event,'${user.userId}')" class="cursor-pointer transition hover:bg-cyan-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-cyan-400"`
-          : ` tabindex="0" role="button" aria-label="Open ${escapeHtml(user.fullName)} staff details" onclick="openHrStaffDetails('${user.userId}')" onkeydown="handleHrStaffCardKeydown(event,'${user.userId}')" class="cursor-pointer transition hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rose-400"`;
-        const activityMarkup = user.isDoctor
-          ? `<p class="font-black text-cyan-800">${escapeHtml(hrProcedureQuantityLabel(item.procedureCount))} completed</p><p class="mt-1 text-[10px] font-bold text-slate-400">${item.payrollLines.length} compensated procedure type${item.payrollLines.length === 1 ? '' : 's'}</p>`
-          : `<p class="font-black ${attendanceClass}">${item.attended} / ${item.expected} shifts</p><p class="mt-1 text-[10px] font-bold ${item.late ? 'text-amber-600' : 'text-slate-400'}">${item.late} late · ${Math.max(0, item.expected - item.attended)} absent</p>`;
-        const performanceMarkup = user.isDoctor
-          ? `<p class="font-black text-blue-700">${escapeHtml(formatInvoiceMoney(item.grossAmount))}</p><p class="mt-1 text-[10px] font-bold text-slate-400">Completed procedure value</p>`
-          : `<p class="font-black ${item.performanceAmount >= 0 ? 'text-emerald-700' : 'text-red-600'}">${item.performanceAmount >= 0 ? '+' : '−'}${escapeHtml(formatInvoiceMoney(Math.abs(item.performanceAmount)))}</p><p class="mt-1 text-[10px] font-bold text-slate-400">${item.performanceScore == null ? 'No score' : `${item.performanceScore.toFixed(1)}% score`} · ${item.performanceRows.length} entries</p>`;
-        const staffMetricColumns = user.isDoctor ? '' : `<td data-label="Attendance" class="px-5 py-4">${activityMarkup}</td><td data-label="Performance" class="px-5 py-4">${performanceMarkup}</td>`;
-        return `<tr data-refresh-key="${escapeHtml(String(user.userId))}"${cardAttributes}><td data-label="Team member" class="px-5 py-4"><div class="flex min-w-0 items-center gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${user.isDoctor ? 'bg-cyan-50 text-cyan-700' : 'bg-rose-50 text-rose-700'} text-[11px] font-black">${escapeHtml(initials)}</span><div class="min-w-0"><p class="truncate font-black text-slate-800">${escapeHtml(user.fullName)}</p><p class="mt-1 text-[10px] font-bold text-slate-400">${escapeHtml(user.roleName)} · Open details</p></div></div></td><td data-label="Schedule" class="px-5 py-4"><p class="text-[11px] font-bold text-slate-600">${escapeHtml(hrScheduleLabel(settings.schedule))}</p><p class="mt-1 text-[10px] font-bold ${settings.attendanceEnabled ? 'text-rose-600' : 'text-slate-400'}">${settings.attendanceEnabled ? 'Mobile attendance enabled' : 'Attendance not configured'}</p></td>${staffMetricColumns}<td data-label="Salary calculation" class="px-5 py-4"><p class="font-black ${item.salary < 0 ? 'text-rose-600' : 'text-slate-900'}">${escapeHtml(item.salary < 0 ? `−${formatInvoiceMoney(Math.abs(item.salary))}` : formatInvoiceMoney(item.salary))}</p><p class="mt-1 text-[10px] font-bold text-slate-400">${user.isDoctor ? escapeHtml(hrDoctorCompensationSummary(user.userId)) : `${formatInvoiceMoney(item.regularAmount)} regular · ${formatInvoiceMoney(item.extraAmount)} extra${item.advanceAmount ? ` · −${formatInvoiceMoney(item.advanceAmount)} advance` : ''}`}</p></td><td data-label="Payment" class="px-5 py-4">${paymentMarkup}</td><td data-label="Actions" class="px-5 py-4 text-right">${actionMarkup}</td></tr>`;
+          ? ` tabindex="0" role="button" aria-label="Open ${escapeHtml(user.fullName)} doctor details" onclick="void openHrDoctorDetails('${user.userId}')" onkeydown="handleHrDoctorCardKeydown(event,'${user.userId}')" class="hr-member-row"`
+          : ` tabindex="0" role="button" aria-label="Open ${escapeHtml(user.fullName)} staff details" onclick="openHrStaffDetails('${user.userId}')" onkeydown="handleHrStaffCardKeydown(event,'${user.userId}')" class="hr-member-row"`;
+        const metaMarkup = user.isDoctor
+          ? `<span class="hr-member-meta-item">${escapeHtml(hrProcedureQuantityLabel(item.procedureCount))} completed</span><span aria-hidden="true">·</span><span class="hr-member-meta-item">${item.payrollLines.length} procedure type${item.payrollLines.length === 1 ? '' : 's'}</span><span aria-hidden="true">·</span><span class="hr-member-meta-item">${escapeHtml(hrDoctorCompensationSummary(user.userId))}</span>`
+          : `<span class="hr-member-meta-item"><i data-lucide="clock" aria-hidden="true"></i>${escapeHtml(hrScheduleLabel(settings.schedule))}</span><span aria-hidden="true">·</span><span class="hr-member-meta-item hr-tone-green">Attended: ${item.attended}/${item.expected}</span>${item.late > 0 ? `<span class="hr-member-meta-item hr-tone-amber">Late: ${item.late}</span>` : ''}${item.extraAmount > 0 ? `<span class="hr-member-meta-item hr-tone-blue">Extra: +${escapeHtml(formatInvoiceMoney(item.extraAmount))}</span>` : ''}${item.advanceAmount > 0 ? `<span class="hr-member-meta-item hr-tone-rose">Advance: −${escapeHtml(formatInvoiceMoney(item.advanceAmount))}</span>` : ''}`;
+        return `<tr data-refresh-key="${escapeHtml(String(user.userId))}"${cardAttributes}><td class="hr-member-cell-main"><span class="hr-member-avatar ${user.isDoctor ? 'hr-member-avatar-doctor' : 'hr-member-avatar-staff'}">${escapeHtml(initials)}</span><div class="hr-member-info"><div class="hr-member-title-row"><p class="hr-member-name">${escapeHtml(user.fullName)}</p><span class="hr-member-role-pill">${escapeHtml(user.roleName)}</span></div><div class="hr-member-meta">${metaMarkup}</div></div></td><td class="hr-member-cell-summary"><p class="hr-member-salary${item.salary < 0 ? ' is-negative' : ''}">${escapeHtml(item.salary < 0 ? `−${formatInvoiceMoney(Math.abs(item.salary))}` : formatInvoiceMoney(item.salary))}</p>${paymentMarkup}</td><td class="hr-member-cell-actions">${actionMarkup}</td></tr>`;
       }).join('') || `<tr><td colspan="${doctorDirectory ? 5 : 7}" class="px-5 py-12 text-center text-sm font-bold text-slate-400">No team members match this view.</td></tr>`);
       if (activeHrStaffDetailsId) renderHrStaffDetails();
       if (activeHrDoctorDetailsId) renderHrDoctorDetails();

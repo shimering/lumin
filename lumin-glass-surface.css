@@ -1,0 +1,235 @@
+/* Lumin iPad (LuminLiquidGlass.swift) section-tinted ambient canvas & translucent Liquid Glass panels. */
+@media screen {
+  :root {
+    --lumin-glass-header-bg: rgba(255, 255, 255, 0.72);
+    --lumin-glass-card-bg: rgba(255, 255, 255, 0.76);
+    --lumin-glass-inset-bg: rgba(241, 245, 249, 0.68);
+    --lumin-glass-chrome-bg: rgba(248, 250, 252, 0.66);
+    --lumin-glass-border: rgba(255, 255, 255, 0.84);
+    --lumin-glass-hairline: rgba(15, 23, 42, 0.08);
+    --lumin-glass-shadow-header: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px rgba(15, 23, 42, 0.055);
+    --lumin-glass-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 6px 20px rgba(15, 23, 42, 0.05);
+    --lumin-glass-blur-header: blur(22px) saturate(165%);
+    --lumin-glass-blur-card: blur(20px) saturate(160%);
+    --lumin-glass-blur-subtle: blur(12px) saturate(140%);
+  }
+
+  html.dark {
+    --lumin-glass-header-bg: rgba(15, 23, 42, 0.72);
+    --lumin-glass-card-bg: rgba(21, 31, 50, 0.74);
+    --lumin-glass-inset-bg: rgba(30, 41, 59, 0.62);
+    --lumin-glass-chrome-bg: rgba(19, 28, 46, 0.72);
+    --lumin-glass-border: rgba(255, 255, 255, 0.11);
+    --lumin-glass-hairline: rgba(255, 255, 255, 0.09);
+    --lumin-glass-shadow-header: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px rgba(0, 0, 0, 0.36);
+    --lumin-glass-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 28px rgba(0, 0, 0, 0.36);
+  }
+
+  /* Ambient section-tinted canvas — matches active navbar accent (RootSplitView.swift LuminAmbientGlassCanvas).
+     Applies only on the default background so explicit Settings presets remain untouched. */
+  body:not([data-ui-background]),
+  body[data-ui-background="default"],
+  body.lumin-raised:not([data-ui-background]),
+  body.lumin-raised[data-ui-background="default"] {
+    background-color: #eef3fb;
+    background-image:
+      radial-gradient(680px circle at 0% 0%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.16) 0%, transparent 72%),
+      radial-gradient(520px circle at 88% 12%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.07) 0%, transparent 65%),
+      radial-gradient(640px circle at 100% 100%, rgba(14, 165, 233, 0.09) 0%, transparent 70%),
+      linear-gradient(145deg, #f2f6fc 0%, #ebf2fb 100%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  html[dir="rtl"] body:not([data-ui-background]),
+  html[dir="rtl"] body[data-ui-background="default"],
+  html[dir="rtl"] body.lumin-raised:not([data-ui-background]),
+  html[dir="rtl"] body.lumin-raised[data-ui-background="default"] {
+    background-image:
+      radial-gradient(680px circle at 100% 0%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.16) 0%, transparent 72%),
+      radial-gradient(520px circle at 12% 12%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.07) 0%, transparent 65%),
+      radial-gradient(640px circle at 0% 100%, rgba(14, 165, 233, 0.09) 0%, transparent 70%),
+      linear-gradient(215deg, #f2f6fc 0%, #ebf2fb 100%);
+  }
+
+  html.dark body:not([data-ui-background]),
+  html.dark body[data-ui-background="default"],
+  html.dark body.lumin-raised:not([data-ui-background]),
+  html.dark body.lumin-raised[data-ui-background="default"] {
+    background-color: #0b1220;
+    background-image:
+      radial-gradient(680px circle at 0% 0%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.22) 0%, transparent 72%),
+      radial-gradient(520px circle at 88% 12%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.09) 0%, transparent 65%),
+      radial-gradient(640px circle at 100% 100%, rgba(14, 165, 233, 0.13) 0%, transparent 70%),
+      linear-gradient(145deg, #0a101d 0%, #0f172a 100%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  html.dark[dir="rtl"] body:not([data-ui-background]),
+  html.dark[dir="rtl"] body[data-ui-background="default"],
+  html.dark[dir="rtl"] body.lumin-raised:not([data-ui-background]),
+  html.dark[dir="rtl"] body.lumin-raised[data-ui-background="default"] {
+    background-image:
+      radial-gradient(680px circle at 100% 0%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.22) 0%, transparent 72%),
+      radial-gradient(520px circle at 12% 12%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.09) 0%, transparent 65%),
+      radial-gradient(640px circle at 0% 100%, rgba(14, 165, 233, 0.13) 0%, transparent 70%),
+      linear-gradient(215deg, #0a101d 0%, #0f172a 100%);
+  }
+
+  /* Translucent Liquid Glass top header / toolbar panels (flat/default theme) */
+  body:not(.lumin-raised) :is(
+    #patient-query-toolbar,
+    #dashboard-intro,
+    #view-clinic-management > div,
+    #patient-workspace-header,
+    .inv-heading,
+    .app-page-bar:not(.app-page-bar-embedded)
+  ) {
+    background: var(--lumin-glass-header-bg);
+    -webkit-backdrop-filter: var(--lumin-glass-blur-header);
+    backdrop-filter: var(--lumin-glass-blur-header);
+    border-color: var(--lumin-glass-border);
+    box-shadow: var(--lumin-glass-shadow-header);
+  }
+
+  /* Translucent Liquid Glass content panels (flat/default theme) */
+  body:not(.lumin-raised) :is(
+    #patient-query-results-panel,
+    .dashboard-scroll-card,
+    .patients-filter-card,
+    .patients-procedure-results-card,
+    .inv-panel,
+    .hr-ipad-card,
+    .hr-kpi-card
+  ) {
+    background: var(--lumin-glass-card-bg);
+    -webkit-backdrop-filter: var(--lumin-glass-blur-card);
+    backdrop-filter: var(--lumin-glass-blur-card);
+    border-color: var(--lumin-glass-border);
+    box-shadow: var(--lumin-glass-shadow-card);
+  }
+
+  /* Translucent rounded card containers across main sections (excluding clinical odontogram & dashboard-glass override) */
+  body:not(.lumin-raised) #app-main > section:not(#view-dashboard[data-dashboard-glass]) :where(div, section, article, form):is(.rounded-2xl, .rounded-3xl).bg-white:not(:where(.clinical-odontogram-stage *)) {
+    background: var(--lumin-glass-card-bg);
+    -webkit-backdrop-filter: var(--lumin-glass-blur-card);
+    backdrop-filter: var(--lumin-glass-blur-card);
+    border-color: var(--lumin-glass-border);
+    box-shadow: var(--lumin-glass-shadow-card);
+  }
+
+  /* Translucent sticky table headers & pagination chrome */
+  body:not(.lumin-raised) #patients-table thead tr,
+  body:not(.lumin-raised) #patient-query-pagination {
+    background: var(--lumin-glass-chrome-bg);
+    -webkit-backdrop-filter: var(--lumin-glass-blur-subtle);
+    backdrop-filter: var(--lumin-glass-blur-subtle);
+  }
+
+  /* Raised theme: gentle frosted translucency while keeping shared --lumin-face parity */
+  body.lumin-raised {
+    --lumin-face: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(247, 250, 255, 0.80) 48%,
+      rgba(237, 242, 251, 0.78) 100%
+    );
+  }
+  html.dark body.lumin-raised {
+    --lumin-face: linear-gradient(
+      145deg,
+      rgba(30, 41, 59, 0.82) 0%,
+      rgba(21, 31, 50, 0.76) 100%
+    );
+  }
+  body.lumin-raised #app-main > section:not(#view-dashboard[data-dashboard-glass]) :where(div, section, article, form):is(.rounded-2xl, .rounded-3xl):is(.bg-white, .bg-slate-50, .bg-slate-100):not(:where(.clinical-odontogram-stage *)),
+  body.lumin-raised :is(#patient-query-toolbar, #patient-query-results-panel, .hr-ipad-card, .hr-kpi-card, .inv-panel) {
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  /* Ensure Clinic Management header bar harmonizes with Liquid Glass chrome */
+  #view-clinic-management > div {
+    border-radius: 20px;
+  }
+  #view-clinic-management #clinic-management-tabs {
+    background: rgba(241, 245, 249, 0.72);
+    border-radius: 12px;
+  }
+  html.dark #view-clinic-management #clinic-management-tabs {
+    background: rgba(30, 41, 59, 0.65);
+  }
+
+  /* Dark mode translucent surfaces on dashboard/patients/clinic cards */
+  html.dark body:not(.lumin-raised) #patients-table thead tr,
+  html.dark body:not(.lumin-raised) #patient-query-pagination {
+    background: var(--lumin-glass-chrome-bg);
+  }
+  html.dark body:not(.lumin-raised) #view-clinic-management > div,
+  html.dark body:not(.lumin-raised) #view-patients #patient-query-toolbar,
+  html.dark body:not(.lumin-raised) #patient-query-results-panel,
+  html.dark body:not(.lumin-raised) #view-dashboard .dashboard-scroll-card,
+  html.dark body:not(.lumin-raised) #view-dashboard #dashboard-intro {
+    background: var(--lumin-glass-card-bg);
+    border-color: var(--lumin-glass-border);
+  }
+  html.dark #view-clinic-management > div h2 {
+    color: #f8fafc;
+  }
+  html.dark #view-clinic-management .app-page-bar-embedded {
+    background: transparent;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  html.dark #view-clinic-management #cm-refresh,
+  html.dark #view-clinic-management #cm-alert-bell {
+    background: rgba(30, 41, 59, 0.72);
+    border-color: rgba(255, 255, 255, 0.10);
+    color: #e2e8f0;
+  }
+  html.dark #view-clinic-management #clinic-management-tabs > button[aria-selected="true"] {
+    background: rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+  }
+  html.dark #view-clinic-management #clinic-management-tabs > button[aria-selected="false"] {
+    color: #94a3b8;
+  }
+
+  /* Accessibility & browser fallbacks */
+  @media (prefers-reduced-transparency: reduce) {
+    :root {
+      --lumin-glass-header-bg: rgba(255, 255, 255, 0.97);
+      --lumin-glass-card-bg: rgba(255, 255, 255, 0.97);
+      --lumin-glass-chrome-bg: rgba(248, 250, 252, 0.97);
+      --lumin-glass-blur-header: none;
+      --lumin-glass-blur-card: none;
+      --lumin-glass-blur-subtle: none;
+    }
+    html.dark {
+      --lumin-glass-header-bg: rgba(15, 23, 42, 0.97);
+      --lumin-glass-card-bg: rgba(21, 31, 50, 0.97);
+      --lumin-glass-chrome-bg: rgba(19, 28, 46, 0.97);
+    }
+    body.lumin-raised {
+      --lumin-face: linear-gradient(145deg, #ffffff 0%, #f7faff 48%, #edf2fb 100%);
+    }
+    body.lumin-raised #app-main > section:not(#view-dashboard[data-dashboard-glass]) :where(div, section, article, form):is(.rounded-2xl, .rounded-3xl):is(.bg-white, .bg-slate-50, .bg-slate-100):not(:where(.clinical-odontogram-stage *)),
+    body.lumin-raised :is(#patient-query-toolbar, #patient-query-results-panel, .hr-ipad-card, .hr-kpi-card, .inv-panel) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root {
+      --lumin-glass-header-bg: rgba(255, 255, 255, 0.95);
+      --lumin-glass-card-bg: rgba(255, 255, 255, 0.95);
+      --lumin-glass-chrome-bg: rgba(248, 250, 252, 0.95);
+    }
+    html.dark {
+      --lumin-glass-header-bg: rgba(15, 23, 42, 0.95);
+      --lumin-glass-card-bg: rgba(21, 31, 50, 0.95);
+      --lumin-glass-chrome-bg: rgba(19, 28, 46, 0.95);
+    }
+  }
+}

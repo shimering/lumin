@@ -1,0 +1,700 @@
+/* Lumin iPad (LuminPad ClinicHRView.swift & ClinicHRDetailViews.swift) HR layout & translucent cards. */
+@media screen {
+  #view-hr {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    margin-top: 16px;
+  }
+  #view-hr.hidden { display: none !important; }
+  #hr-directory-view,
+  #hr-staff-detail-view,
+  #hr-doctor-detail-view {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  #hr-directory-view.hidden,
+  #hr-staff-detail-view.hidden,
+  #hr-doctor-detail-view.hidden { display: none !important; }
+
+  /* Shared translucent iPad card surface */
+  .hr-ipad-card {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.84);
+    border-radius: 18px;
+    background: var(--lumin-glass-card-bg, rgba(255, 255, 255, 0.78));
+    -webkit-backdrop-filter: var(--lumin-glass-blur-card, blur(20px) saturate(160%));
+    backdrop-filter: var(--lumin-glass-blur-card, blur(20px) saturate(160%));
+    box-shadow: var(--lumin-glass-shadow-card, 0 6px 20px rgba(15, 23, 42, 0.05));
+  }
+  html.dark .hr-ipad-card {
+    border-color: rgba(255, 255, 255, 0.10);
+    background: var(--lumin-glass-card-bg, rgba(21, 31, 50, 0.74));
+  }
+  body.lumin-raised .hr-ipad-card {
+    background: var(--lumin-face);
+    border-color: #ffffff;
+    box-shadow: var(--lumin-raised);
+  }
+
+  /* 1. Month & Period Card */
+  .hr-month-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hr-month-bar-start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .hr-month-stepper {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    border-radius: 12px;
+    background: rgba(241, 245, 249, 0.82);
+    overflow: hidden;
+  }
+  html.dark .hr-month-stepper {
+    background: rgba(30, 41, 59, 0.78);
+  }
+  .hr-month-stepper button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .hr-month-stepper button:hover {
+    background: rgba(225, 29, 72, 0.10);
+    color: #e11d48;
+  }
+  html.dark .hr-month-stepper button { color: #cbd5e1; }
+  .hr-month-stepper input[type="month"] {
+    width: 146px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    box-shadow: none !important;
+  }
+  html.dark .hr-month-stepper input[type="month"] {
+    color: #f8fafc;
+    color-scheme: dark;
+  }
+  .hr-month-divider {
+    width: 1px;
+    height: 20px;
+    background: rgba(15, 23, 42, 0.10);
+    flex-shrink: 0;
+  }
+  html.dark .hr-month-divider { background: rgba(255, 255, 255, 0.12); }
+
+  .hr-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 11px;
+    background: rgba(241, 245, 249, 0.85);
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+  }
+  .hr-refresh-btn:hover {
+    background: rgba(225, 29, 72, 0.10);
+    color: #be123c;
+  }
+  .hr-refresh-btn:active { transform: scale(0.97); }
+  html.dark .hr-refresh-btn {
+    background: rgba(30, 41, 59, 0.82);
+    color: #e2e8f0;
+  }
+
+  /* 2. Segmented Team Tabs & Period Actions Card */
+  .hr-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hr-segmented-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(241, 245, 249, 0.82);
+  }
+  html.dark .hr-segmented-tabs {
+    background: rgba(30, 41, 59, 0.78);
+  }
+  .hr-segmented-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  }
+  .hr-segmented-tab:hover { color: #0f172a; }
+  .hr-segmented-tab[aria-selected="true"] {
+    background: #ffffff;
+    color: #e11d48;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  html.dark .hr-segmented-tab { color: #94a3b8; }
+  html.dark .hr-segmented-tab:hover { color: #f8fafc; }
+  html.dark .hr-segmented-tab[aria-selected="true"] {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fb7185;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  #hr-period-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  #hr-period-actions.hidden { display: none !important; }
+  .hr-period-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 13px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 120ms ease;
+  }
+  .hr-period-btn:active { transform: scale(0.97); }
+  .hr-period-btn-review { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
+  .hr-period-btn-review:hover { background: rgba(37, 99, 235, 0.20); }
+  .hr-period-btn-lock { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+  .hr-period-btn-lock:hover { background: rgba(245, 158, 11, 0.24); }
+  .hr-period-btn-pay { background: #16a34a; color: #ffffff; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24); }
+  .hr-period-btn-pay:hover { background: #15803d; }
+  html.dark .hr-period-btn-review { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+  html.dark .hr-period-btn-lock { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+
+  /* 3. 4-Column Summary KPI Grid matching ClinicHRView.swift hrKpiCard */
+  .hr-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .hr-kpi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(100, 116, 139, 0.20);
+    background: var(--lumin-glass-card-bg, rgba(255, 255, 255, 0.78));
+    -webkit-backdrop-filter: var(--lumin-glass-blur-card, blur(20px) saturate(160%));
+    backdrop-filter: var(--lumin-glass-blur-card, blur(20px) saturate(160%));
+    box-shadow: var(--lumin-glass-shadow-card, 0 6px 20px rgba(15, 23, 42, 0.05));
+  }
+  .hr-kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .hr-kpi-value {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  html.dark .hr-kpi-value { color: #f8fafc; }
+  html.dark .hr-kpi-label { color: #94a3b8; }
+
+  .hr-kpi-emerald { border-color: rgba(22, 163, 74, 0.24); }
+  .hr-kpi-emerald .hr-kpi-label { color: #16a34a; }
+  .hr-kpi-amber { border-color: rgba(245, 158, 11, 0.28); }
+  .hr-kpi-amber .hr-kpi-label { color: #d97706; }
+  .hr-kpi-violet { border-color: rgba(124, 58, 237, 0.24); }
+  .hr-kpi-violet .hr-kpi-label { color: #7c3aed; }
+  html.dark .hr-kpi-emerald .hr-kpi-label { color: #4ade80; }
+  html.dark .hr-kpi-amber .hr-kpi-label { color: #fbbf24; }
+  html.dark .hr-kpi-violet .hr-kpi-label { color: #a78bfa; }
+
+  /* 4. Search & Role Filter Chips Card */
+  .hr-search-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hr-search-field {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+  .hr-search-field > svg,
+  .hr-search-field > i {
+    position: absolute;
+    inset-inline-start: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: #64748b;
+    pointer-events: none;
+  }
+  .hr-search-field input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 14px;
+    padding-inline-start: 38px;
+    border: 0;
+    border-radius: 11px;
+    background: rgba(241, 245, 249, 0.80);
+    color: #0f172a;
+    font-size: 13.5px;
+    outline: none;
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+  }
+  .hr-search-field input:focus {
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.25);
+  }
+  html.dark .hr-search-field input {
+    background: rgba(30, 41, 59, 0.78);
+    color: #f8fafc;
+  }
+  html.dark .hr-search-field input:focus {
+    background: rgba(15, 23, 42, 0.95);
+  }
+
+  #hr-role-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  #hr-role-filters::-webkit-scrollbar { display: none; }
+  .hr-role-chip {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 5px 13px;
+    border: 0;
+    border-radius: 9999px;
+    background: rgba(241, 245, 249, 0.85);
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+  }
+  .hr-role-chip:hover { background: rgba(226, 232, 240, 0.9); }
+  .hr-role-chip.is-active {
+    background: #e11d48;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25);
+  }
+  html.dark .hr-role-chip {
+    background: rgba(30, 41, 59, 0.80);
+    color: #cbd5e1;
+  }
+  html.dark .hr-role-chip.is-active {
+    background: #e11d48;
+    color: #ffffff;
+  }
+
+  /* 5. Team List Card — Vertical stack of iPad row cards (zero horizontal scroll) */
+  .hr-team-list-card {
+    padding: 14px;
+    overflow: hidden;
+  }
+  #hr-team-table {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    border-collapse: collapse;
+    background: transparent !important;
+  }
+  #hr-team-table-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  #hr-team-table-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  #hr-team-table-body tr.hr-member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 14px;
+    background: rgba(241, 245, 249, 0.65);
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+  }
+  #hr-team-table-body tr.hr-member-row:hover {
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+  #hr-team-table-body tr.hr-member-row:active { transform: scale(0.995); }
+  #hr-team-table-body tr.hr-member-row:focus-visible {
+    outline: 2px solid #e11d48;
+    outline-offset: 2px;
+  }
+  html.dark #hr-team-table-body tr.hr-member-row {
+    background: rgba(30, 41, 59, 0.56);
+  }
+  html.dark #hr-team-table-body tr.hr-member-row:hover {
+    background: rgba(51, 65, 85, 0.68);
+  }
+  #hr-team-table-body tr:not(.hr-member-row) {
+    display: block;
+    width: 100%;
+  }
+  #hr-team-table-body tr:not(.hr-member-row) td {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+
+  .hr-member-cell-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 0%;
+    min-width: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .hr-member-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .hr-member-avatar-staff {
+    background: rgba(22, 163, 74, 0.14);
+    color: #16a34a;
+  }
+  .hr-member-avatar-doctor {
+    background: rgba(14, 165, 233, 0.14);
+    color: #0284c7;
+  }
+  html.dark .hr-member-avatar-staff {
+    background: rgba(34, 197, 94, 0.20);
+    color: #4ade80;
+  }
+  html.dark .hr-member-avatar-doctor {
+    background: rgba(56, 189, 248, 0.20);
+    color: #38bdf8;
+  }
+
+  .hr-member-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .hr-member-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .hr-member-name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  html.dark .hr-member-name { color: #f8fafc; }
+  .hr-member-role-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: rgba(100, 116, 139, 0.12);
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  html.dark .hr-member-role-pill {
+    background: rgba(148, 163, 184, 0.18);
+    color: #cbd5e1;
+  }
+
+  .hr-member-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  html.dark .hr-member-meta { color: #94a3b8; }
+  .hr-member-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .hr-member-meta-item svg { width: 12px; height: 12px; }
+  .hr-tone-green { color: #16a34a; }
+  .hr-tone-amber { color: #d97706; }
+  .hr-tone-blue { color: #2563eb; }
+  .hr-tone-rose { color: #e11d48; }
+  html.dark .hr-tone-green { color: #4ade80; }
+  html.dark .hr-tone-amber { color: #fbbf24; }
+  html.dark .hr-tone-blue { color: #60a5fa; }
+  html.dark .hr-tone-rose { color: #fb7185; }
+
+  .hr-member-cell-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    text-align: end;
+  }
+  .hr-member-salary {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .hr-member-salary.is-negative { color: #e11d48; }
+  html.dark .hr-member-salary { color: #f8fafc; }
+  html.dark .hr-member-salary.is-negative { color: #fb7185; }
+  html.dark #hr-team-table-body .hr-member-cell-summary span.bg-emerald-50 {
+    background: rgba(22, 163, 74, 0.20);
+    color: #4ade80;
+  }
+  html.dark #hr-team-table-body .hr-member-cell-summary span.bg-amber-50 {
+    background: rgba(245, 158, 11, 0.20);
+    color: #fcd34d;
+  }
+  html.dark #hr-team-table-body .hr-member-cell-summary span.bg-rose-50 {
+    background: rgba(225, 29, 72, 0.20);
+    color: #fb7185;
+  }
+  html.dark #hr-team-table-body .hr-member-cell-summary span.bg-slate-100 {
+    background: rgba(148, 163, 184, 0.18);
+    color: #cbd5e1;
+  }
+  html.dark #hr-payroll-status.bg-amber-100 {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fcd34d;
+  }
+  html.dark #hr-payroll-status.bg-blue-100 {
+    background: rgba(59, 130, 246, 0.22);
+    color: #93c5fd;
+  }
+  html.dark #hr-payroll-status.bg-emerald-100 {
+    background: rgba(22, 163, 74, 0.22);
+    color: #4ade80;
+  }
+  html.dark #hr-payroll-status.bg-slate-100 {
+    background: rgba(148, 163, 184, 0.18);
+    color: #cbd5e1;
+  }
+
+  .hr-member-cell-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .hr-row-pay-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms ease, transform 120ms ease;
+  }
+  .hr-row-pay-btn:hover { background: #15803d; }
+  .hr-row-chevron-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.72);
+    color: #64748b;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+  }
+  .hr-row-chevron-btn:hover {
+    background: #ffffff;
+    color: #0f172a;
+  }
+  html.dark .hr-row-chevron-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+  }
+  .hr-row-chevron-btn svg { width: 16px; height: 16px; }
+  html[dir="rtl"] .hr-row-chevron-btn svg { transform: rotate(180deg); }
+
+  /* Staff Detail & Doctor Detail refinements */
+  #hr-staff-detail-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 1280px) {
+    #hr-staff-detail-kpis {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+  #hr-staff-detail-kpis > div,
+  #hr-doctor-detail-kpis > div {
+    border-radius: 14px;
+    background: var(--lumin-glass-card-bg, rgba(255, 255, 255, 0.78));
+    -webkit-backdrop-filter: var(--lumin-glass-blur-card, blur(20px) saturate(160%));
+    backdrop-filter: var(--lumin-glass-blur-card, blur(20px) saturate(160%));
+  }
+
+  /* Responsive Tablet & Phone */
+  @media (max-width: 1023px) {
+    .hr-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 639px) {
+    .hr-ipad-card { padding: 12px; border-radius: 16px; }
+    .hr-kpi-card { padding: 12px; }
+    .hr-kpi-value { font-size: 17px; }
+    #hr-staff-detail-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #hr-team-table-body tr.hr-member-row {
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+    }
+    .hr-member-cell-main {
+      flex: 1 1 100%;
+    }
+    .hr-member-cell-summary {
+      align-items: flex-start;
+      text-align: start;
+      flex: 1 1 auto;
+    }
+    .hr-member-cell-actions {
+      margin-inline-start: auto;
+    }
+    .hr-row-chevron-btn,
+    .hr-row-pay-btn,
+    .hr-month-stepper button,
+    .hr-refresh-btn,
+    .hr-segmented-tab,
+    .hr-role-chip {
+      min-height: 44px;
+    }
+    .hr-row-chevron-btn {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hr-month-stepper button,
+    .hr-refresh-btn,
+    .hr-segmented-tab,
+    .hr-period-btn,
+    .hr-role-chip,
+    #hr-team-table-body tr.hr-member-row,
+    .hr-row-pay-btn,
+    .hr-row-chevron-btn {
+      transition: none !important;
+    }
+  }
+}
