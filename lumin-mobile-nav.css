@@ -93,6 +93,8 @@
   #lumin-mobile-nav button[data-nav-accent-view="appointments"][aria-current="page"] { color: #0EA5E9; }
   #lumin-mobile-nav button[data-nav-view="whatsapp"][aria-current="page"],
   #lumin-mobile-nav button[data-nav-accent-view="whatsapp"][aria-current="page"] { color: #16A34A; }
+  #lumin-mobile-nav button[data-nav-view="inventory"][aria-current="page"],
+  #lumin-mobile-nav button[data-nav-accent-view="inventory"][aria-current="page"] { color: #D97706; }
   #lumin-mobile-nav button[data-nav-view="clinic-management"][aria-current="page"],
   #lumin-mobile-nav button[data-nav-accent-view="clinic-management"][aria-current="page"] { color: #0F766E; }
   #lumin-mobile-nav button[data-nav-view="prices"][aria-current="page"],
@@ -183,6 +185,8 @@
   html.dark #lumin-mobile-nav button[data-nav-accent-view="appointments"][aria-current="page"] { color: #38BDF8; }
   html.dark #lumin-mobile-nav button[data-nav-view="whatsapp"][aria-current="page"],
   html.dark #lumin-mobile-nav button[data-nav-accent-view="whatsapp"][aria-current="page"] { color: #4ADE80; }
+  html.dark #lumin-mobile-nav button[data-nav-view="inventory"][aria-current="page"],
+  html.dark #lumin-mobile-nav button[data-nav-accent-view="inventory"][aria-current="page"] { color: #F59E0B; }
   html.dark #lumin-mobile-nav button[data-nav-view="clinic-management"][aria-current="page"],
   html.dark #lumin-mobile-nav button[data-nav-accent-view="clinic-management"][aria-current="page"] { color: #2DD4BF; }
   html.dark #lumin-mobile-nav button[data-nav-view="prices"][aria-current="page"],

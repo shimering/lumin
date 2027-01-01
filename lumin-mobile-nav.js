@@ -6,6 +6,7 @@
     ['patients', 'tooth', 'Patients', 'المرضى', 'Patients'],
     ['appointments', 'calendar-days', 'Schedule', 'المواعيد', 'Appointments'],
     ['whatsapp', 'message-circle', 'Chats', 'المحادثات', 'WhatsApp'],
+    ['inventory', 'package', 'Inventory', 'المخزون', 'Inventory'],
     ['clinic-management', 'trending-up', 'Clinic', 'العيادة', 'Clinic Management'],
     ['prices', 'tag', 'Prices', 'الأسعار', 'Prices'],
     ['admin', 'shield-check', 'Admin', 'الإدارة', 'Admin'],

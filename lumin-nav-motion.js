@@ -31,8 +31,23 @@
       + `<rect class="lumin-sym-fill lumin-sym-fill-mid" x="2.9" y="13.1" width="8" height="8" rx="2.3" fill="currentColor"/>`
       + `</g></svg>`,
 
-    // Custom ToothGlyphShape from RootSplitView.swift with hierarchical bloom on select
+    // tooth glyph -> filled tooth bloom (hierarchical)
     patients: TOOTH_GLYPH_SVG,
+
+    // shippingbox -> shippingbox.fill (hierarchical)
+    inventory: `<svg class="lumin-sf-icon" data-sf-icon="inventory" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+      + `<g class="lumin-sym-layer" style="--layer-i:0">`
+      + `<path class="lumin-sym-outline" d="M 12 3 L 20 7.5 V 16.5 L 12 21 L 4 16.5 V 7.5 L 12 3 Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>`
+      + `<path class="lumin-sym-outline" d="M 4 7.5 L 12 12 L 20 7.5 M 12 12 V 21" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`
+      + `<path class="lumin-sym-fill lumin-sym-fill-secondary" d="M 12 2.8 L 20.3 7.5 V 16.6 L 12 21.3 Z" fill="currentColor"/>`
+      + `<path class="lumin-sym-fill" d="M 12 2.8 L 3.7 7.5 V 16.6 L 12 21.3 Z" fill="currentColor"/>`
+      + `</g>`
+      + `<g class="lumin-sym-layer" style="--layer-i:1">`
+      + `<path class="lumin-sym-fill lumin-sym-fill-mid" d="M 12 2.6 L 20.3 7.3 L 12 12 L 3.7 7.3 Z" fill="currentColor"/>`
+      + `<path class="lumin-sym-cutout" d="M 4 7.5 L 12 12 L 20 7.5 M 12 12 V 21" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path class="lumin-sym-outline" d="M 8 5.2 L 16 9.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`
+      + `<path class="lumin-sym-cutout" d="M 8.2 5.2 L 16.1 9.6 V 13.1" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `</g></svg>`,
 
     // calendar -> calendar.badge.clock (hierarchical)
     appointments: `<svg class="lumin-sf-icon" data-sf-icon="appointments" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
@@ -157,6 +172,16 @@
       ar: 'واتساب',
       subEn: 'Patient messages',
       subAr: 'رسائل المرضى'
+    },
+    inventory: {
+      accent: '#D97706',
+      rgb: '217, 119, 6',
+      darkAccent: '#F59E0B',
+      darkRgb: '245, 158, 11',
+      en: 'Inventory',
+      ar: 'المخزون',
+      subEn: 'Clinic supplies & stock',
+      subAr: 'مستلزمات العيادة والمخزون'
     },
     'clinic-management': {
       accent: '#0F766E',

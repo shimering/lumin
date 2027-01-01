@@ -1,4 +1,4 @@
-const LUMIN_CACHE = "lumin-dental-shell-v326";
+const LUMIN_CACHE = "lumin-dental-shell-v327";
 const LUMIN_SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -58,8 +58,8 @@ const LUMIN_SHELL = [
   "/lumin-inventory-images.js?v=5",
   "/lumin-supplier-list-model.js?v=2",
   "/lumin-inventory-supplier.js?v=5",
-  "/lumin-inventory.js?v=17",
-  "/lumin-inventory.css?v=17",
+  "/lumin-inventory.js?v=18",
+  "/lumin-inventory.css?v=18",
   "/lumin-clinic-management.css?v=5",
   "/lumin-patient-scans.js?v=8",
   "/lumin-patient-scans.css?v=4",
@@ -80,7 +80,7 @@ const LUMIN_SHELL = [
   "/lumin-google-drive.css?v=1",
   "/lumin-modal-gestures.js?v=1",
   "/lumin-patient-swipe.js?v=2",
-  "/lumin-patients.js?v=5",
+  "/lumin-patients.js?v=6",
   "/lumin-chart-sync.js?v=2",
   "/lumin-chart-media.js?v=23",
   "/lumin-xray-rotation.js?v=1",
@@ -133,11 +133,11 @@ const LUMIN_SHELL = [
   "/lumin-chart-media.css?v=9",
   "/lumin-media-teeth.js?v=2",
   "/lumin-media-teeth.css?v=1",
-  "/lumin-patients.css?v=3",
-  "/lumin-nav-motion.js?v=3",
-  "/lumin-nav-motion.css?v=3",
-  "/lumin-mobile-nav.js?v=5",
-  "/lumin-mobile-nav.css?v=5",
+  "/lumin-patients.css?v=4",
+  "/lumin-nav-motion.js?v=4",
+  "/lumin-nav-motion.css?v=4",
+  "/lumin-mobile-nav.js?v=6",
+  "/lumin-mobile-nav.css?v=6",
   "/vendor/lucide.min.js",
   "/vendor/supabase.js"
 ];

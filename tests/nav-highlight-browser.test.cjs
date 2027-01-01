@@ -16,7 +16,7 @@ function source(name) {
 const navStart = html.indexOf('      // Synchronously update navigation rail');
 const navUpdate = html.slice(navStart, html.indexOf('      syncNavMountLocation();', navStart));
 
-const ALL_DESTINATIONS = ['dashboard', 'patients', 'appointments', 'whatsapp', 'clinic-management', 'prices', 'admin', 'settings'];
+const ALL_DESTINATIONS = ['dashboard', 'appointments', 'patients', 'inventory', 'whatsapp', 'clinic-management', 'prices', 'admin', 'settings'];
 
 test('iPad-style floating left rail, layered SF Symbol icons, hierarchical color fills, bounce.byLayer, and matching phone dock', {skip: !chromium && 'Playwright unavailable'}, async t => {
   const server = http.createServer((req, res) => {
@@ -186,8 +186,9 @@ test('iPad-style floating left rail, layered SF Symbol icons, hierarchical color
   });
   const EXPECTED_RGB = {
     dashboard: 'rgb(37, 99, 235)',
-    patients: 'rgb(124, 58, 237)',
     appointments: 'rgb(14, 165, 233)',
+    patients: 'rgb(124, 58, 237)',
+    inventory: 'rgb(217, 119, 6)',
     whatsapp: 'rgb(22, 163, 74)',
     'clinic-management': 'rgb(15, 118, 110)',
     prices: 'rgb(99, 102, 241)',
@@ -258,7 +259,7 @@ test('iPad-style floating left rail, layered SF Symbol icons, hierarchical color
   await frames();
   await page.screenshot({path:path.join(screenshots,'sf-tablet-rtl-dashboard.png')});
 
-  // Phone dock: verify all 8 SF Symbol icons exist (4 in bar + 4 in More menu) & capture WhatsApp filled double-bubble
+  // Phone dock: verify all 9 SF Symbol icons exist (4 in bar + 5 in More menu) & capture WhatsApp filled double-bubble
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>{
     document.documentElement.dir='ltr';

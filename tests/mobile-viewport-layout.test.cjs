@@ -578,7 +578,7 @@ test('mobile screens fill the available height at every app scale', { skip: !chr
       await page.locator('#mobile-nav-more').click();
       const menu = await page.locator('#lumin-mobile-nav-more').boundingBox();
       assert.ok(menu.x >= 0 && menu.y >= 0 && menu.x + menu.width <= 321, 'More stays on screen');
-      assert.equal(await page.locator('#lumin-mobile-nav-more > button').count(), 4);
+      assert.equal(await page.locator('#lumin-mobile-nav-more > button').count(), 5);
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#mobile-nav-more').getAttribute('aria-expanded'), 'false');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'mobile-nav-more');
@@ -594,7 +594,7 @@ test('mobile screens fill the available height at every app scale', { skip: !chr
       await page.locator('#mobile-nav-appointments').click();
       assert.ok(await page.evaluate(() => window.appointmentsClicks > 0), 'appointments retains its existing entry handler');
       await page.evaluate(() => {
-        for (const view of ['clinic-management', 'prices', 'admin']) document.getElementById('nav-btn-' + view).classList.add('hidden');
+        for (const view of ['inventory', 'clinic-management', 'prices', 'admin']) document.getElementById('nav-btn-' + view).classList.add('hidden');
         document.getElementById('nav-whatsapp-unread-badge').classList.add('hidden');
         closeQuickCreateMenu();
       });

@@ -1,0 +1,262 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+let chromium;
+try { ({ chromium } = require('playwright')); } catch (_) {}
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+function extractFn(name) {
+  const start = html.search(new RegExp(`    (?:async )?function ${name}\\(`));
+  assert.ok(start >= 0, `Could not locate function ${name}`);
+  return html.slice(start, html.indexOf('\n    }', start) + 6);
+}
+
+test('Lumin iPad Patients page: unified toolbar, Action Drawer, 10/50/100 pagination, and Inventory navbar promotion', { skip: !chromium && 'Playwright unavailable' }, async t => {
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/') {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ''));
+      return;
+    }
+    const target = path.resolve(root, '.' + decodeURIComponent(url.pathname));
+    if (!target.startsWith(root + path.sep) || !fs.existsSync(target) || !fs.statSync(target).isFile()) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+    res.setHeader('Content-Type', target.endsWith('.css') ? 'text/css' : 'application/javascript');
+    res.end(fs.readFileSync(target));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
+
+  const browser = await chromium.launch({ headless: true, channel: process.env.LUMIN_TEST_BROWSER_CHANNEL || 'chrome' });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1194, height: 834 }, reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  for (const file of ['vendor/lucide.min.js', 'lumin-nav-motion.js', 'lumin-patients.js']) {
+    await page.addScriptTag({ path: path.join(root, file) });
+  }
+  await page.addScriptTag({ content: `
+    let currentUiLanguage = 'en';
+    let currentSession = { user: { id: 'u-1' } };
+    let currentUserAccess = { active: true, isAdmin: true, permissions: new Set(['patients', 'chart', 'inventory', 'finances', 'analytics', 'hr', 'implants']) };
+    let patientsLoaded = true, patientDirectoryLoaded = true, patientDirectoryTotal = 120;
+    const PATIENT_QUERY_PAGE_SIZE = 50;
+    let patientQueryPageSize = 50, patientQueryPage = 1, patientQuerySignature = '', patientQueryTimer = null, patientQueryResizeFrame = null;
+    let editingPatientId = null, mergePatientPrimaryId = null, mergePatientCandidateId = null, mergePatientStandalone = false, mergePatientPreview = null, mergePatientProcedureChoices = {}, mergePatientSelectedInvoiceIds = new Set(), mergePatientPreviewRequest = 0;
+    const sampleNames = [
+      'جودي احمد توفيق', 'محمد اشرف عطوه', 'مصطفى صدقي', 'عمرو صدقي', 'سمر حميدو المعداوي',
+      'عبدالرحمن فواد', 'اشجان علي', 'شيماء محمد', 'محمد حامد محمود', 'ليلي احمد عبد العزيز البرير',
+      'زينب محمد محمد', 'سليم احمد بكر محمد', 'ممدوح زيد المجد'
+    ];
+    const patients = Array.from({ length: 120 }, (_, i) => ({
+      id: 'p-' + (2677 - i),
+      patientNumber: 2677 - i,
+      name: sampleNames[i % sampleNames.length],
+      phone: '0100' + String(1029388 + i).padStart(7, '0'),
+      secondaryPhone: '',
+      address: '',
+      medicalHistory: ''
+    }));
+    const patientDirectoryRows = patients.slice(0, 50);
+    const ARABIC_UI_TEXT = {};
+    function hasPageAccess(key) {
+      if (key === 'clinic-management') return ['finances', 'analytics', 'hr'].some(p => currentUserAccess.permissions.has(p));
+      return currentUserAccess.isAdmin || currentUserAccess.permissions.has(key);
+    }
+    function escapeHtml(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function formatPatientNumber(p) { return '#' + p.patientNumber; }
+    function normaliseCallPhone(v) { return v; }
+    function normaliseWhatsAppPhone(v) { return v; }
+    function patientProfilePhoneContext(id) { const p = patients.find(x => x.id === id); return p ? { rawPhone: p.phone } : null; }
+    function setStableHtml(el, markup) { el.innerHTML = markup; }
+    function schedulePatientQueryViewportUpdate() {}
+    function updatePatientProcedureRange() {}
+    function populatePatientProcedureOptions() {}
+    function renderPatientProcedureResults() {}
+    async function ensurePatientDirectoryPageLoaded() { return true; }
+    async function ensurePatientsLoaded() { return true; }
+    async function refreshImplantProgress() {}
+    function openPatientWorkspace(id, tab) { window.lastAction = { type: 'workspace', id, tab }; }
+    function openPatientInvoices(id) { window.lastAction = { type: 'invoices', id }; }
+    function openEditPatientModal(id) { window.lastAction = { type: 'edit', id }; }
+    function openPatientChart(id) { window.lastAction = { type: 'chart', id }; }
+    function deletePatient(id) { window.lastAction = { type: 'delete', id }; }
+    function openNewPatientModal() { window.lastAction = { type: 'new-patient' }; }
+    function setMergePatientMessage(msg) { const el = document.getElementById('merge-patient-message'); if (el) { el.textContent = msg; el.classList.toggle('hidden', !msg); } }
+    function resetMergePatientReview() { document.getElementById('merge-patient-review')?.classList.add('hidden'); }
+    ${extractFn('patientPhoneActionsMarkup')}
+    ${extractFn('mergePatientSummaryMarkup')}
+    ${extractFn('mergePatientSearchValue')}
+    ${extractFn('renderMergePatientCandidates')}
+    ${extractFn('renderMergePrimaryPicker')}
+    ${extractFn('renderMergePrimaryCandidates')}
+    ${extractFn('selectMergePrimaryPatient')}
+    ${extractFn('clearMergePrimaryPatient')}
+    ${extractFn('openMergePatientModal')}
+    ${extractFn('closeMergePatientModal')}
+    ${extractFn('currentPatientQueryPageSize')}
+    ${extractFn('setPatientQueryPageSize')}
+    ${extractFn('changePatientQueryPage')}
+    ${extractFn('renderPatientQueryPagination')}
+    ${extractFn('normalisePatientSearchText')}
+    ${extractFn('patientSearchTermsMatch')}
+    ${extractFn('runPatientQuery')}
+
+    document.getElementById('auth-gate').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+    document.getElementById('app-main').querySelectorAll(':scope > section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('view-patients').classList.remove('hidden');
+    document.body.classList.add('patient-query-active');
+    document.getElementById('nav-btn-inventory').classList.remove('hidden');
+    document.getElementById('nav-btn-clinic-management').classList.remove('hidden');
+    document.getElementById('nav-btn-patients').setAttribute('aria-current', 'page');
+    runPatientQuery();
+    if (window.lucide) lucide.createIcons();
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+  ` });
+
+  const settle = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await settle();
+
+  // Verify Inventory is in navbar and absent from Clinic Management
+  assert.equal(await page.locator('#nav-btn-inventory').count(), 1);
+  assert.equal(await page.locator('#clinic-management-tab-inventory').count(), 0);
+  assert.equal(await page.locator('#view-clinic-management #view-inventory').count(), 0);
+  assert.equal(await page.locator('#app-main > #view-inventory').count(), 1);
+
+  // Verify default pagination (50 / page) and summary
+  assert.equal(await page.locator('#patients-table-body tr').count(), 50);
+  assert.equal(await page.locator('#patient-query-page-summary').textContent(), '1–50 of 120');
+  assert.equal(await page.locator('#patient-query-page-indicator').textContent(), 'Page 1 / 3');
+  assert.equal(await page.locator('#patient-query-page-size-group [data-page-size="50"]').getAttribute('aria-pressed'), 'true');
+
+  // Verify unified toolbar elements
+  assert.equal(await page.locator('#patient-query-toolbar #patient-query-input').isVisible(), true);
+  assert.equal(await page.locator('#patient-query-toolbar #patients-tabs').isVisible(), true);
+  assert.equal(await page.locator('#patients-btn-merge').isVisible(), true);
+  assert.equal(await page.locator('#patients-btn-new').isVisible(), true);
+
+  // Collapsed drawer starts inert & aria-hidden="true"
+  const firstRow = page.locator('#patients-table-body tr').first();
+  const secondRow = page.locator('#patients-table-body tr').nth(1);
+  const firstToggle = firstRow.locator('.patient-action-drawer-toggle');
+  const firstDrawer = firstRow.locator('.patient-action-drawer-shell');
+  assert.equal(await firstToggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await firstDrawer.getAttribute('aria-hidden'), 'true');
+  assert.equal(await firstDrawer.evaluate(el => el.hasAttribute('inert')), true);
+
+  const secondContactBefore = await secondRow.locator('.patient-directory-contact').boundingBox();
+  const firstContactBefore = await firstRow.locator('.patient-directory-contact').boundingBox();
+
+  // Open row #2677 action drawer
+  await firstToggle.click();
+  await settle();
+  assert.equal(await firstToggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await firstDrawer.getAttribute('aria-hidden'), 'false');
+  assert.equal(await firstDrawer.evaluate(el => el.hasAttribute('inert')), false);
+  assert.equal(await firstRow.evaluate(el => el.classList.contains('is-actions-open')), true);
+
+  // Verify zero border on Delete pill (anti-black-border check)
+  const deleteBorder = await firstRow.locator('.patient-delete-button').evaluate(el => getComputedStyle(el).borderTopWidth);
+  assert.equal(deleteBorder, '0px', 'Action drawer pills must be borderless');
+
+  // Only row #2677 contact shifted left; row #2676 stayed pinned right
+  const firstContactAfter = await firstRow.locator('.patient-directory-contact').boundingBox();
+  const secondContactAfter = await secondRow.locator('.patient-directory-contact').boundingBox();
+  assert.ok(firstContactAfter.x < firstContactBefore.x - 100, 'Expanded row contact slides left to reveal drawer');
+  assert.ok(Math.abs(secondContactAfter.x - secondContactBefore.x) < 1, 'Unexpanded row contact stays anchored right');
+
+  // Capture screenshot matching iPad layout
+  const shots = path.join(os.tmpdir(), 'lumin-patients-ipad-preview');
+  fs.mkdirSync(shots, { recursive: true });
+  await page.screenshot({ path: path.join(shots, 'patients-ipad-light.png') });
+
+  // Clicking row 2 closes row 1 exclusively
+  await secondRow.locator('.patient-action-drawer-toggle').click();
+  await settle();
+  assert.equal(await firstToggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await secondRow.locator('.patient-action-drawer-toggle').getAttribute('aria-expanded'), 'true');
+
+  // Escape closes open drawer and restores focus to toggle
+  await page.keyboard.press('Escape');
+  await settle();
+  assert.equal(await secondRow.locator('.patient-action-drawer-toggle').getAttribute('aria-expanded'), 'false');
+  assert.equal(await secondRow.locator('.patient-action-drawer-toggle').evaluate(el => el === document.activeElement), true);
+
+  // Reopen & click outside closes drawer
+  await firstToggle.click();
+  await settle();
+  await page.locator('#patients-table thead').click();
+  await settle();
+  assert.equal(await firstToggle.getAttribute('aria-expanded'), 'false');
+
+  // Page size switching 10 / 100
+  await page.locator('#patient-query-page-size-group [data-page-size="10"]').click();
+  await settle();
+  assert.equal(await page.locator('#patients-table-body tr').count(), 10);
+  assert.equal(await page.locator('#patient-query-page-summary').textContent(), '1–10 of 120');
+  assert.equal(await page.locator('#patient-query-page-indicator').textContent(), 'Page 1 / 12');
+
+  await page.locator('#patient-query-next').click();
+  await settle();
+  assert.equal(await page.locator('#patient-query-page-summary').textContent(), '11–20 of 120');
+  assert.equal(await page.locator('#patient-query-page-indicator').textContent(), 'Page 2 / 12');
+
+  await page.locator('#patient-query-page-size-group [data-page-size="100"]').click();
+  await settle();
+  assert.equal(await page.locator('#patients-table-body tr').count(), 100);
+  assert.equal(await page.locator('#patient-query-page-summary').textContent(), '1–100 of 120');
+  assert.equal(await page.locator('#patient-query-page-indicator').textContent(), 'Page 1 / 2');
+
+  // Standalone Merge modal opens from toolbar Merge pill and lets user pick Primary patient
+  await page.locator('#patients-btn-merge').click();
+  await settle();
+  assert.equal(await page.locator('#modal-merge-patient').isVisible(), true);
+  assert.equal(await page.locator('#merge-primary-search').isVisible(), true);
+  await page.locator('#merge-primary-search').fill('2677');
+  await settle();
+  await page.locator('#merge-primary-results button').first().click();
+  await settle();
+  assert.match(await page.locator('#merge-primary-patient').textContent(), /#2677/);
+  await page.evaluate(() => closeMergePatientModal());
+  await settle();
+  assert.equal(await page.locator('#modal-merge-patient').isVisible(), false);
+
+  // Dark mode + RTL screenshot
+  await page.evaluate(() => {
+    currentUiLanguage = 'ar';
+    document.documentElement.dir = 'rtl';
+    document.documentElement.lang = 'ar';
+    document.documentElement.classList.add('dark');
+    setPatientQueryPageSize(50);
+    togglePatientRowActions('p-2677');
+  });
+  await settle();
+  await page.screenshot({ path: path.join(shots, 'patients-ipad-dark-rtl.png') });
+
+  // Mobile 390px layout check
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    currentUiLanguage = 'en';
+    document.documentElement.dir = 'ltr';
+    document.documentElement.lang = 'en';
+    document.documentElement.classList.remove('dark');
+    runPatientQuery();
+  });
+  await settle();
+  await page.screenshot({ path: path.join(shots, 'patients-mobile.png') });
+
+  assert.deepEqual(errors, []);
+});

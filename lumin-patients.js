@@ -1,6 +1,10 @@
 /* Patient sections and procedure search. Uses the application's authenticated client. */
 const PATIENTS_UI_AR = Object.freeze({
-  'Browse': 'تصفح', 'Procedure Search': 'البحث بالإجراءات', 'Patient sections': 'أقسام المرضى',
+  'Browse': 'تصفح', 'Procedure Search': 'البحث بالإجراءات', 'Procedures': 'الإجراءات', 'Patient sections': 'أقسام المرضى',
+  'Merge': 'دمج', 'New Patient': 'مريض جديد', 'Search patients...': 'ابحث عن مريض...',
+  'Show actions': 'عرض الإجراءات', 'Hide actions': 'إخفاء الإجراءات',
+  'Page': 'صفحة', 'per page': 'في الصفحة', '/ page': '/ صفحة',
+  '10 / page': '١٠ / صفحة', '50 / page': '٥٠ / صفحة', '100 / page': '١٠٠ / صفحة',
   'Find patients by procedure': 'البحث عن المرضى حسب الإجراء',
   'Match treatment dates, procedures, and clinical status across all patients.': 'ابحث حسب تاريخ العلاج والإجراء والحالة السريرية بين جميع المرضى.',
   'Time range': 'الفترة الزمنية', 'Last month': 'آخر شهر', 'Last 3 months': 'آخر ٣ أشهر',
@@ -43,6 +47,80 @@ const PATIENTS_UI_AR = Object.freeze({
 
 let activePatientsTab = 'browse';
 let patientProcedureState = newPatientProcedureState();
+let expandedPatientActionRowId = null;
+
+function setPatientActionRowExpanded(row, expanded) {
+  if (!row) return;
+  const toggle = row.querySelector('.patient-action-drawer-toggle');
+  const shell = row.querySelector('.patient-action-drawer-shell');
+  const isOpen = Boolean(expanded);
+  row.classList.toggle('is-actions-open', isOpen);
+  if (toggle) {
+    const patientName = toggle.dataset.patientName || '';
+    const actionLabel = patientsText(isOpen ? 'Hide actions' : 'Show actions');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-label', patientName ? `${actionLabel}: ${patientName}` : actionLabel);
+    toggle.setAttribute('title', actionLabel);
+  }
+  if (shell) {
+    shell.dataset.expanded = String(isOpen);
+    shell.setAttribute('aria-hidden', String(!isOpen));
+    if (isOpen) {
+      shell.removeAttribute('inert');
+    } else {
+      shell.setAttribute('inert', '');
+    }
+  }
+}
+
+function closePatientRowActions(restoreFocus = false) {
+  const previousId = expandedPatientActionRowId;
+  expandedPatientActionRowId = null;
+  document.querySelectorAll('#patients-table-body tr.is-actions-open').forEach(row => {
+    setPatientActionRowExpanded(row, false);
+  });
+  if (restoreFocus && previousId) {
+    const safeId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(previousId)) : String(previousId);
+    const btn = document.querySelector(`#patients-table-body tr[data-refresh-key="${safeId}"] .patient-action-drawer-toggle`);
+    btn?.focus({ preventScroll: true });
+  }
+}
+
+function togglePatientRowActions(patientId, event) {
+  event?.stopPropagation();
+  const id = String(patientId || '');
+  if (!id) return;
+  const tbody = document.getElementById('patients-table-body');
+  if (!tbody) return;
+  const safeId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id;
+  const targetRow = tbody.querySelector(`tr[data-refresh-key="${safeId}"]`);
+  if (!targetRow) return;
+  const shouldOpen = expandedPatientActionRowId !== id;
+  if (expandedPatientActionRowId && expandedPatientActionRowId !== id) {
+    const prevSafeId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(expandedPatientActionRowId)) : String(expandedPatientActionRowId);
+    const prevRow = tbody.querySelector(`tr[data-refresh-key="${prevSafeId}"]`);
+    setPatientActionRowExpanded(prevRow, false);
+  }
+  expandedPatientActionRowId = shouldOpen ? id : null;
+  setPatientActionRowExpanded(targetRow, shouldOpen);
+}
+
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('pointerdown', (event) => {
+    if (!expandedPatientActionRowId) return;
+    const openRow = document.querySelector('#patients-table-body tr.is-actions-open');
+    if (!openRow || openRow.contains(event.target)) return;
+    closePatientRowActions(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !expandedPatientActionRowId) return;
+    const hasOpenDialog = Array.from(document.querySelectorAll('[role="dialog"]'))
+      .some(el => !el.hidden && !el.classList.contains('hidden') && el.getClientRects().length > 0);
+    if (hasOpenDialog) return;
+    event.preventDefault();
+    closePatientRowActions(true);
+  });
+}
 
 function newPatientProcedureState() {
   return { records: [], patientsById: new Map(), loaded: false, loadPromise: null, request: 0, results: null, page: 1, error: false };
@@ -65,6 +143,7 @@ async function switchPatientsTab(tab = activePatientsTab) {
   const next = allowedPatientsTab(tab) ? tab : tabs.find(allowedPatientsTab);
   if (!next) return;
   activePatientsTab = next;
+  if (next !== 'browse' && typeof closePatientRowActions === 'function') closePatientRowActions(false);
   const page = document.getElementById('view-patients');
   const implants = document.getElementById('view-implants');
   if (implants.parentElement !== page) {
@@ -109,6 +188,7 @@ function handlePatientsTabKeydown(event) {
 
 function resetPatientsPageState() {
   activePatientsTab = 'browse';
+  closePatientRowActions(false);
   patientProcedureState.request += 1;
   patientProcedureState = newPatientProcedureState();
   document.getElementById('patient-procedure-code').innerHTML = '<option value="all">All procedures</option>';

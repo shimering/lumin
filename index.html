@@ -85,8 +85,8 @@
   <script src="lumin-inventory-images.js?v=5"></script>
   <script src="lumin-supplier-list-model.js?v=2"></script>
   <script src="lumin-inventory-supplier.js?v=5"></script>
-  <script src="lumin-inventory.js?v=17"></script>
-  <link rel="stylesheet" href="lumin-inventory.css?v=17" />
+  <script src="lumin-inventory.js?v=18"></script>
+  <link rel="stylesheet" href="lumin-inventory.css?v=18" />
   <link rel="stylesheet" href="lumin-clinic-management.css?v=5" />
   <script src="lumin-patient-scans.js?v=8"></script>
   <link rel="stylesheet" href="lumin-patient-scans.css?v=4" />
@@ -98,7 +98,7 @@
   <link rel="stylesheet" href="lumin-storage-sync.css?v=8" />
   <script src="lumin-modal-gestures.js?v=1"></script>
   <script src="lumin-patient-swipe.js?v=2"></script>
-  <script src="lumin-patients.js?v=5"></script>
+  <script src="lumin-patients.js?v=6"></script>
   <script src="lumin-chart-sync.js?v=2"></script>
   <script src="lumin-chart-media.js?v=23"></script>
   <script src="lumin-xray-rotation.js?v=1"></script>
@@ -110,8 +110,8 @@
   <script src="lumin-clinical-actions.js?v=15"></script>
   <link rel="stylesheet" href="lumin-chart-dates.css?v=2" />
   <script src="lumin-media-teeth.js?v=2"></script>
-  <script src="lumin-nav-motion.js?v=3"></script>
-  <script src="lumin-mobile-nav.js?v=5"></script>
+  <script src="lumin-nav-motion.js?v=4"></script>
+  <script src="lumin-mobile-nav.js?v=6"></script>
   <script src="lumin-appointment-status.js?v=2"></script>
   <script src="lumin-appointment-operations.js?v=3"></script>
   <script src="lumin-appointment-details.js?v=4"></script>
@@ -3017,17 +3017,6 @@
         font-size: 0.75rem !important;
         line-height: 1rem !important;
       }
-      #patient-query-pagination [role="group"] {
-        border-radius: 0.65rem !important;
-      }
-      #patient-query-pagination [role="group"] > button {
-        height: 1.85rem !important;
-        width: 2.15rem !important;
-      }
-      #patient-query-pagination [role="group"] svg {
-        width: 0.95rem !important;
-        height: 0.95rem !important;
-      }
 
       /* Appointments Calendar Mobile Scroll Lock & Viewport Isolation:
          Strictly isolate scrolling inside the calendar views and prevent outer page / upward scrolling */
@@ -3599,64 +3588,6 @@
         scrollbar-gutter: stable;
         -webkit-overflow-scrolling: touch;
       }
-      #patients-table {
-        display: table;
-        width: 58rem;
-        min-width: 58rem !important;
-        table-layout: fixed;
-        border-collapse: separate;
-        border-spacing: 0;
-        background: white;
-      }
-      #patients-table thead { display: table-header-group; }
-      #patients-table .patients-table-number-column { width: 8rem; }
-      #patients-table .patients-table-name-column { width: 14rem; }
-      #patients-table .patients-table-contact-column { width: 20rem; }
-      #patients-table .patients-table-actions-column { width: 16rem; }
-      #patients-table thead tr {
-        display: table-row;
-        width: auto;
-      }
-      #patients-table thead th { display: table-cell; }
-      #patients-table tbody { display: table-row-group; padding: 0; background: white; }
-      #patients-table tbody tr {
-        display: table-row;
-        width: auto;
-        margin: 0;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-      }
-      #patients-table tbody td,
-      #patients-table tbody td:first-child,
-      #patients-table tbody td:last-child {
-        display: table-cell !important;
-        width: auto;
-        padding: 1rem 1.5rem !important;
-        border-bottom: 1px solid #eef2f7;
-        border-inline-end: 1px solid #eef2f7;
-        background: white;
-        vertical-align: middle;
-        white-space: normal;
-        overflow-wrap: normal;
-        text-align: start !important;
-      }
-      #patients-table thead th {
-        border-bottom: 1px solid #e9eef5;
-        border-inline-end: 1px solid #eef2f7;
-      }
-      #patients-table thead th:last-child,
-      #patients-table tbody td:last-child { border-inline-end: 0; }
-      #patients-table tbody td:last-child { text-align: end !important; }
-      #patients-table tbody tr:last-child td { border-bottom: 0; }
-      #patients-table tbody td.patient-row-action-unavailable { display: none !important; }
-      #patients-table tbody td[colspan] {
-        display: table-cell !important;
-        width: auto;
-        padding: 2rem 1rem !important;
-        text-align: center !important;
-      }
-      #patients-table tbody td::before { display: none !important; }
       #patients-table .patient-action-label { display: none !important; }
       #patients-table .patient-row-action-button {
         width: 2.75rem;
@@ -5741,10 +5672,10 @@
   <link rel="stylesheet" href="lumin-appointment-status.css?v=3" />
   <link rel="stylesheet" href="lumin-appointment-operations.css?v=2" />
   <link rel="stylesheet" href="lumin-appointment-details.css?v=2" />
-  <link rel="stylesheet" href="lumin-patients.css?v=3" />
+  <link rel="stylesheet" href="lumin-patients.css?v=4" />
   <link rel="stylesheet" href="lumin-finance-sync.css?v=2" />
-  <link rel="stylesheet" href="lumin-mobile-nav.css?v=5" />
-  <link rel="stylesheet" href="lumin-nav-motion.css?v=3" />
+  <link rel="stylesheet" href="lumin-mobile-nav.css?v=6" />
+  <link rel="stylesheet" href="lumin-nav-motion.css?v=4" />
   <link rel="stylesheet" href="lumin-chart-media.css?v=9" />
   <link rel="stylesheet" href="lumin-xray-rotation.css?v=1" />
   <link rel="stylesheet" href="lumin-tooth-notes.css?v=5" />
@@ -6050,13 +5981,17 @@
           <span class="lumin-nav-icon-slot"><svg class="lumin-sf-icon" data-sf-icon="dashboard" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g class="lumin-sym-layer" style="--layer-i:0"><rect class="lumin-sym-outline" x="3.2" y="3.2" width="7.4" height="7.4" rx="2.1" stroke="currentColor" stroke-width="1.75"/><rect class="lumin-sym-outline" x="13.4" y="13.4" width="7.4" height="7.4" rx="2.1" stroke="currentColor" stroke-width="1.75"/><rect class="lumin-sym-fill" x="2.9" y="2.9" width="8" height="8" rx="2.3" fill="currentColor"/><rect class="lumin-sym-fill" x="13.1" y="13.1" width="8" height="8" rx="2.3" fill="currentColor"/></g><g class="lumin-sym-layer" style="--layer-i:1"><rect class="lumin-sym-outline" x="13.4" y="3.2" width="7.4" height="7.4" rx="2.1" stroke="currentColor" stroke-width="1.75"/><rect class="lumin-sym-outline" x="3.2" y="13.4" width="7.4" height="7.4" rx="2.1" stroke="currentColor" stroke-width="1.75"/><rect class="lumin-sym-fill lumin-sym-fill-mid" x="13.1" y="2.9" width="8" height="8" rx="2.3" fill="currentColor"/><rect class="lumin-sym-fill lumin-sym-fill-mid" x="2.9" y="13.1" width="8" height="8" rx="2.3" fill="currentColor"/></g></svg></span>
           <span class="app-nav-text"><span class="app-nav-label">Today</span><span class="app-nav-subtitle">Daily queue & KPIs</span></span>
         </button>
+        <button id="nav-btn-appointments" data-nav-view="appointments" onclick="openAppointmentsView()" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Schedule" title="Schedule">
+          <span class="lumin-nav-icon-slot"><svg class="lumin-sf-icon" data-sf-icon="appointments" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g class="lumin-sym-layer" style="--layer-i:0"><rect class="lumin-sym-outline" x="3" y="4.5" width="18" height="16.5" rx="3" stroke="currentColor" stroke-width="1.75"/><line class="lumin-sym-outline" x1="3" y1="9.2" x2="21" y2="9.2" stroke="currentColor" stroke-width="1.6"/><line class="lumin-sym-outline" x1="8" y1="2.8" x2="8" y2="6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line class="lumin-sym-outline" x1="16" y1="2.8" x2="16" y2="6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect class="lumin-sym-fill lumin-sym-fill-secondary" x="2.7" y="4.2" width="18.6" height="17" rx="3.2" fill="currentColor"/><path class="lumin-sym-fill" d="M 2.7 7.4 C 2.7 5.63, 4.13 4.2, 5.9 4.2 L 18.1 4.2 C 19.87 4.2, 21.3 5.63, 21.3 7.4 L 21.3 9.4 L 2.7 9.4 Z" fill="currentColor"/><line class="lumin-sym-fill" x1="8" y1="2.6" x2="8" y2="5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="lumin-sym-fill" x1="16" y1="2.6" x2="16" y2="5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle class="lumin-sym-fill" cx="7.6" cy="13.2" r="1.25" fill="currentColor"/><circle class="lumin-sym-fill" cx="12" cy="13.2" r="1.25" fill="currentColor"/><circle class="lumin-sym-fill" cx="7.6" cy="17.2" r="1.25" fill="currentColor"/></g><g class="lumin-sym-layer lumin-sym-badge" style="--layer-i:1"><circle cx="17.4" cy="17.4" r="5.6" fill="var(--lumin-icon-cutout)"/><circle cx="17.4" cy="17.4" r="4.6" fill="currentColor"/><path class="lumin-sym-cutout" d="M 17.4 14.8 V 17.4 L 19.1 18.5" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
+          <span class="app-nav-text"><span class="app-nav-label">Schedule</span><span class="app-nav-subtitle">Doctor calendar</span></span>
+        </button>
         <button id="nav-btn-patients" data-nav-view="patients" onclick="switchView('patients')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Patients" title="Patients">
           <span class="lumin-nav-icon-slot"><svg class="lumin-sf-icon lumin-tooth-glyph" data-sf-icon="patients" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g class="lumin-sym-layer" style="--layer-i:0"><path class="lumin-sym-fill lumin-sym-fill-tooth" d="M 12 3.84 C 17.28 0.96, 21.12 3.84, 20.64 8.16 C 20.16 14.4, 18.72 22.08, 16.32 22.08 C 14.16 22.08, 13.44 15.84, 12 15.84 C 10.56 15.84, 9.84 22.08, 7.68 22.08 C 5.28 22.08, 3.84 14.4, 3.36 8.16 C 2.88 3.84, 6.72 0.96, 12 3.84 Z" fill="currentColor"/></g><g class="lumin-sym-layer" style="--layer-i:1"><path class="lumin-sym-outline lumin-sym-keep-outline" d="M 12 3.84 C 17.28 0.96, 21.12 3.84, 20.64 8.16 C 20.16 14.4, 18.72 22.08, 16.32 22.08 C 14.16 22.08, 13.44 15.84, 12 15.84 C 10.56 15.84, 9.84 22.08, 7.68 22.08 C 5.28 22.08, 3.84 14.4, 3.36 8.16 C 2.88 3.84, 6.72 0.96, 12 3.84 Z" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path class="lumin-sym-fill" d="M 7.6 7.4 C 8.4 6.1, 9.9 5.9, 10.7 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/></g></svg></span>
           <span class="app-nav-text"><span class="app-nav-label">Patients</span><span class="app-nav-subtitle">Directory & 3D chart</span></span>
         </button>
-        <button id="nav-btn-appointments" data-nav-view="appointments" onclick="openAppointmentsView()" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Schedule" title="Schedule">
-          <span class="lumin-nav-icon-slot"><svg class="lumin-sf-icon" data-sf-icon="appointments" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g class="lumin-sym-layer" style="--layer-i:0"><rect class="lumin-sym-outline" x="3" y="4.5" width="18" height="16.5" rx="3" stroke="currentColor" stroke-width="1.75"/><line class="lumin-sym-outline" x1="3" y1="9.2" x2="21" y2="9.2" stroke="currentColor" stroke-width="1.6"/><line class="lumin-sym-outline" x1="8" y1="2.8" x2="8" y2="6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line class="lumin-sym-outline" x1="16" y1="2.8" x2="16" y2="6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect class="lumin-sym-fill lumin-sym-fill-secondary" x="2.7" y="4.2" width="18.6" height="17" rx="3.2" fill="currentColor"/><path class="lumin-sym-fill" d="M 2.7 7.4 C 2.7 5.63, 4.13 4.2, 5.9 4.2 L 18.1 4.2 C 19.87 4.2, 21.3 5.63, 21.3 7.4 L 21.3 9.4 L 2.7 9.4 Z" fill="currentColor"/><line class="lumin-sym-fill" x1="8" y1="2.6" x2="8" y2="5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="lumin-sym-fill" x1="16" y1="2.6" x2="16" y2="5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle class="lumin-sym-fill" cx="7.6" cy="13.2" r="1.25" fill="currentColor"/><circle class="lumin-sym-fill" cx="12" cy="13.2" r="1.25" fill="currentColor"/><circle class="lumin-sym-fill" cx="7.6" cy="17.2" r="1.25" fill="currentColor"/></g><g class="lumin-sym-layer lumin-sym-badge" style="--layer-i:1"><circle cx="17.4" cy="17.4" r="5.6" fill="var(--lumin-icon-cutout)"/><circle cx="17.4" cy="17.4" r="4.6" fill="currentColor"/><path class="lumin-sym-cutout" d="M 17.4 14.8 V 17.4 L 19.1 18.5" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
-          <span class="app-nav-text"><span class="app-nav-label">Schedule</span><span class="app-nav-subtitle">Doctor calendar</span></span>
+        <button id="nav-btn-inventory" data-nav-view="inventory" onclick="switchView('inventory')" class="hidden flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Inventory" title="Inventory">
+          <span class="lumin-nav-icon-slot"><svg class="lumin-sf-icon" data-sf-icon="inventory" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g class="lumin-sym-layer" style="--layer-i:0"><path class="lumin-sym-outline" d="M 12 3 L 20 7.5 V 16.5 L 12 21 L 4 16.5 V 7.5 L 12 3 Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path class="lumin-sym-outline" d="M 4 7.5 L 12 12 L 20 7.5 M 12 12 V 21" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="lumin-sym-fill lumin-sym-fill-secondary" d="M 12 2.8 L 20.3 7.5 V 16.6 L 12 21.3 Z" fill="currentColor"/><path class="lumin-sym-fill" d="M 12 2.8 L 3.7 7.5 V 16.6 L 12 21.3 Z" fill="currentColor"/></g><g class="lumin-sym-layer" style="--layer-i:1"><path class="lumin-sym-fill lumin-sym-fill-mid" d="M 12 2.6 L 20.3 7.3 L 12 12 L 3.7 7.3 Z" fill="currentColor"/><path class="lumin-sym-cutout" d="M 4 7.5 L 12 12 L 20 7.5 M 12 12 V 21" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path class="lumin-sym-outline" d="M 8 5.2 L 16 9.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="lumin-sym-cutout" d="M 8.2 5.2 L 16.1 9.6 V 13.1" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
+          <span class="app-nav-text"><span class="app-nav-label">Inventory</span><span class="app-nav-subtitle">Clinic supplies & stock</span></span>
         </button>
         <button id="nav-btn-whatsapp" data-nav-view="whatsapp" onclick="switchView('whatsapp')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="WhatsApp" title="WhatsApp">
           <span class="lumin-nav-icon-slot"><svg class="lumin-sf-icon" data-sf-icon="whatsapp" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g class="lumin-sym-layer" style="--layer-i:0"><path class="lumin-sym-outline" d="M 9.6 6.2 H 18.2 C 19.8 6.2, 21 7.4, 21 9 V 14.2 C 21 15.8, 19.8 17, 18.2 17 H 16.4 L 17.8 19.8 L 13.7 17 H 9.6 C 8 17, 6.8 15.8, 6.8 14.2 V 9 C 6.8 7.4, 8 6.2, 9.6 6.2 Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path class="lumin-sym-fill lumin-sym-fill-secondary" d="M 9.6 6.2 H 18.2 C 19.9 6.2, 21.2 7.5, 21.2 9.2 V 14.2 C 21.2 15.9, 19.9 17.2, 18.2 17.2 H 16.3 L 18.1 20.3 L 13.4 17.2 H 9.6 C 7.9 17.2, 6.6 15.9, 6.6 14.2 V 9.2 C 6.6 7.5, 7.9 6.2, 9.6 6.2 Z" fill="currentColor"/></g><g class="lumin-sym-layer" style="--layer-i:1"><path class="lumin-sym-outline" d="M 5.4 3.4 H 13.6 C 15.1 3.4, 16.3 4.6, 16.3 6.1 V 10.7 C 16.3 12.2, 15.1 13.4, 13.6 13.4 H 9.5 L 5.2 16.4 L 6.3 13.4 H 5.4 C 3.9 13.4, 2.7 12.2, 2.7 10.7 V 6.1 C 2.7 4.6, 3.9 3.4, 5.4 3.4 Z" stroke="currentColor" stroke-width="1.7" fill="var(--lumin-icon-cutout)" stroke-linejoin="round"/><path class="lumin-sym-fill" d="M 5.4 3.4 H 13.6 C 15.2 3.4, 16.5 4.7, 16.5 6.3 V 10.7 C 16.5 12.3, 15.2 13.6, 13.6 13.6 H 9.5 L 4.8 16.8 L 6.1 13.6 H 5.4 C 3.8 13.6, 2.5 12.3, 2.5 10.7 V 6.3 C 2.5 4.7, 3.8 3.4, 5.4 3.4 Z" fill="currentColor" stroke="var(--lumin-icon-cutout)" stroke-width="1.15" stroke-linejoin="round"/></g></svg></span>
@@ -6177,24 +6112,15 @@
     <!-- ================= VIEW 1: PATIENT QUERY & DIRECTORY ================= -->
     <section id="view-patients" class="hidden">
       
-      <!-- Patient page heading and sections -->
-      <div id="patient-query-toolbar" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div class="app-page-bar app-page-bar-embedded">
-          <div class="app-page-heading shrink-0">
-            <span class="app-page-icon" aria-hidden="true"><i data-lucide="users-round"></i></span>
-            <h2 class="app-page-title">Patients</h2>
+      <!-- Unified iPad-style Patients toolbar -->
+      <div id="patient-query-toolbar">
+        <div class="patients-toolbar-start">
+          <div class="patients-toolbar-heading">
+            <span class="patients-toolbar-icon" aria-hidden="true"><i data-lucide="users-round"></i></span>
+            <h2 class="patients-toolbar-title">Patients</h2>
           </div>
-        </div>
-        <div id="patients-tabs" class="patients-tabs" role="tablist" aria-label="Patient sections" onkeydown="handlePatientsTabKeydown(event)">
-          <button id="patients-tab-browse" class="patients-tab" type="button" role="tab" aria-selected="true" aria-controls="patients-panel-browse" onclick="switchPatientsTab('browse')"><i data-lucide="users-round" class="w-4 h-4"></i><span>Browse</span></button>
-          <button id="patients-tab-implants" class="patients-tab" type="button" role="tab" aria-selected="false" aria-controls="view-implants" tabindex="-1" onclick="switchPatientsTab('implants')"><i data-lucide="activity" class="w-4 h-4"></i><span>Implant Progress</span></button>
-          <button id="patients-tab-procedures" class="patients-tab" type="button" role="tab" aria-selected="false" aria-controls="patients-panel-procedures" tabindex="-1" onclick="switchPatientsTab('procedures')"><i data-lucide="list-filter" class="w-4 h-4"></i><span>Procedure Search</span></button>
-        </div>
-      </div>
-
-      <div id="patients-panel-browse" class="patients-browse-panel" role="tabpanel" aria-labelledby="patients-tab-browse">
           <div class="patients-search-field">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400" aria-hidden="true"></i>
+            <i data-lucide="search" aria-hidden="true"></i>
             <input 
               type="text" 
               id="patient-query-input" 
@@ -6205,9 +6131,28 @@
               class="patients-control"
             />
           </div>
+        </div>
+        <div class="patients-toolbar-end">
+          <div id="patients-tabs" class="patients-tabs" role="tablist" aria-label="Patient sections" onkeydown="handlePatientsTabKeydown(event)">
+            <button id="patients-tab-browse" class="patients-tab" type="button" role="tab" aria-selected="true" aria-controls="patients-panel-browse" onclick="switchPatientsTab('browse')"><span>Browse</span></button>
+            <button id="patients-tab-implants" class="patients-tab" type="button" role="tab" aria-selected="false" aria-controls="view-implants" tabindex="-1" onclick="switchPatientsTab('implants')"><span>Implant Progress</span></button>
+            <button id="patients-tab-procedures" class="patients-tab" type="button" role="tab" aria-selected="false" aria-controls="patients-panel-procedures" aria-label="Procedure Search" tabindex="-1" onclick="switchPatientsTab('procedures')"><span>Procedures</span></button>
+          </div>
+          <button id="patients-btn-merge" type="button" class="patients-toolbar-btn patients-btn-merge" onclick="openMergePatientModal({ standalone: true })" aria-label="Merge" title="Merge patients">
+            <i data-lucide="git-merge" aria-hidden="true"></i>
+            <span class="patients-toolbar-btn-label">Merge</span>
+          </button>
+          <button id="patients-btn-new" type="button" class="patients-toolbar-btn patients-btn-new" onclick="openNewPatientModal()" aria-label="New Patient" title="New Patient">
+            <i data-lucide="user-plus" aria-hidden="true"></i>
+            <span class="patients-toolbar-btn-label">New Patient</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="patients-panel-browse" class="patients-browse-panel" role="tabpanel" aria-labelledby="patients-tab-browse">
 
       <!-- Patients Table -->
-      <div id="patient-query-results-panel" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div id="patient-query-results-panel" class="overflow-hidden">
 
         <div id="patient-query-results-scroll" class="mobile-scroll-region">
           <table id="patients-table" class="w-full text-left text-xs">
@@ -6217,30 +6162,38 @@
               <col class="patients-table-contact-column" />
               <col class="patients-table-actions-column" />
             </colgroup>
-            <thead class="bg-white text-slate-400 font-bold uppercase tracking-wider border-b border-slate-200">
+            <thead>
               <tr>
-                <th class="px-6 py-3.5">Patient number</th>
-                <th class="px-6 py-3.5">Patient name</th>
-                <th class="px-6 py-3.5">Contact</th>
-                <th class="px-6 py-3.5 text-right">Actions</th>
+                <th class="patients-col-number">Patient number</th>
+                <th class="patients-col-name">Patient name</th>
+                <th class="patients-col-contact">Contact</th>
+                <th class="patients-col-actions text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="patients-table-body" class="divide-y divide-slate-100 text-slate-700 font-medium">
+            <tbody id="patients-table-body" class="text-slate-700 font-medium">
               <tr>
                 <td colspan="4" class="text-center py-8 text-slate-400">Loading patients from Supabase...</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div id="patient-query-pagination" class="hidden items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/60 px-4 py-3">
-          <span id="patient-query-page-summary" class="text-xs font-bold text-slate-500" aria-live="polite"></span>
-          <div class="inline-flex overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs" role="group" aria-label="Patient result pages">
-            <button id="patient-query-previous" type="button" onclick="changePatientQueryPage(-1)" class="inline-flex h-9 w-10 items-center justify-center border-r border-slate-200 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300" aria-label="Previous 10 patients">
-              <i data-lucide="chevron-left" class="h-4 w-4"></i>
-            </button>
-            <button id="patient-query-next" type="button" onclick="changePatientQueryPage(1)" class="inline-flex h-9 w-10 items-center justify-center text-slate-500 transition hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300" aria-label="Next 10 patients">
-              <i data-lucide="chevron-right" class="h-4 w-4"></i>
-            </button>
+        <div id="patient-query-pagination" class="hidden">
+          <span id="patient-query-page-summary" aria-live="polite"></span>
+          <div class="patients-pagination-controls">
+            <div id="patient-query-page-size-group" class="patients-page-size-group" role="group" aria-label="Rows per page">
+              <button type="button" data-page-size="10" aria-pressed="false" onclick="setPatientQueryPageSize(10)" class="patients-page-size-btn">10 / page</button>
+              <button type="button" data-page-size="50" aria-pressed="true" onclick="setPatientQueryPageSize(50)" class="patients-page-size-btn">50 / page</button>
+              <button type="button" data-page-size="100" aria-pressed="false" onclick="setPatientQueryPageSize(100)" class="patients-page-size-btn">100 / page</button>
+            </div>
+            <div class="patients-page-nav" role="group" aria-label="Patient result pages">
+              <button id="patient-query-previous" type="button" onclick="changePatientQueryPage(-1)" class="patients-page-nav-btn" aria-label="Previous patients">
+                <i data-lucide="chevron-left" class="h-4 w-4"></i>
+              </button>
+              <span id="patient-query-page-indicator" aria-live="polite">Page 1 / 1</span>
+              <button id="patient-query-next" type="button" onclick="changePatientQueryPage(1)" class="patients-page-nav-btn" aria-label="Next patients">
+                <i data-lucide="chevron-right" class="h-4 w-4"></i>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -6276,13 +6229,16 @@
       </section>
     </section>
 
+    <!-- ================= INVENTORY ================= -->
+    <section id="view-inventory" class="hidden"></section>
+
     <!-- ================= CLINIC MANAGEMENT ================= -->
     <section id="view-clinic-management" class="hidden space-y-4">
       <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
         <div class="app-page-bar app-page-bar-embedded">
           <div class="app-page-heading"><span class="app-page-icon" aria-hidden="true"><i data-lucide="building-2"></i></span><h2 class="app-page-title">Clinic Management</h2></div>
           <div class="cm-title-actions">
-            <button id="cm-refresh" type="button" class="cm-button cm-button-icon" onclick="activeClinicManagementTab === 'inventory' ? LuminInventory.refresh({ force: true }) : LuminClinicManagement.refresh({ force: true })" aria-label="Refresh clinic data"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
+            <button id="cm-refresh" type="button" class="cm-button cm-button-icon" onclick="LuminClinicManagement.refresh({ force: true })" aria-label="Refresh clinic data"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
             <button id="cm-alert-bell" type="button" class="cm-button cm-button-icon cm-alert-bell" onclick="LuminClinicManagement.toggleAlerts()" aria-label="Action center" aria-haspopup="dialog" aria-controls="cm-alert-menu" aria-expanded="false"><i data-lucide="bell" aria-hidden="true"></i><span id="cm-alert-count" class="cm-alert-count" hidden></span></button>
           </div>
         </div>
@@ -6291,7 +6247,6 @@
             <button id="clinic-management-tab-finances" data-clinic-management-tab="finances" type="button" role="tab" aria-selected="true" aria-controls="view-finances" onclick="switchClinicManagementTab('finances')" class="inline-flex shrink-0 min-h-10 items-center justify-center gap-2 rounded-lg bg-white px-3 py-2 text-[11px] font-black text-emerald-700 shadow-xs sm:px-4 sm:text-xs">
               <i data-lucide="landmark" class="h-4 w-4"></i><span>Finances</span>
             </button>
-            <button id="clinic-management-tab-inventory" data-clinic-management-tab="inventory" type="button" role="tab" aria-selected="false" aria-controls="view-inventory" onclick="switchClinicManagementTab('inventory')" class="cm-button cm-button-quiet"><i data-lucide="package" aria-hidden="true"></i><span>Inventory</span></button>
             <button id="clinic-management-tab-analytics" data-clinic-management-tab="analytics" type="button" role="tab" aria-selected="false" aria-controls="view-analytics" onclick="switchClinicManagementTab('analytics')" class="inline-flex shrink-0 min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-[11px] font-black text-slate-500 transition hover:bg-white/70 hover:text-indigo-700 sm:px-4 sm:text-xs">
               <i data-lucide="chart-no-axes-combined" class="h-4 w-4"></i><span>Analytics</span>
             </button>
@@ -6301,7 +6256,6 @@
           </div>
         </div>
       </div>
-      <section id="view-inventory" class="hidden" role="tabpanel" aria-labelledby="clinic-management-tab-inventory"></section>
     </section>
 
     <!-- ================= CLINIC FINANCES ================= -->
@@ -10460,8 +10414,10 @@
     const dashboardDayCache = new Map();
     let targetedLoadingGeneration = 0;
     let patientsLoadPromise = null;
-    const PATIENT_QUERY_PAGE_SIZE = 10;
+    const PATIENT_QUERY_PAGE_SIZE = 50;
+    let patientQueryPageSize = 50;
     let patientQueryPage = 1;
+    let mergePatientStandalone = false;
     let patientQuerySignature = '';
     let patientQueryTimer = null;
     let patientQueryResizeFrame = null;
@@ -11956,6 +11912,11 @@
       'Track surgical placement, osseointegration timeline, and prosthetic delivery for all dental implants.': 'متابعة مراحل الجراحة، فترة الالتئام العظمي، وموعد تركيب التركيبات لجميع زرعات الأسنان.',
       'Tracked Procedures': 'إجراءات الزراعة المتابعة',
       'Procedures': 'الإجراءات',
+      'Merge': 'دمج',
+      'Search patients...': 'ابحث عن مريض...',
+      '10 / page': '١٠ / صفحة',
+      '50 / page': '٥٠ / صفحة',
+      '100 / page': '١٠٠ / صفحة',
       'New Implant Entry': 'إضافة زراعة جديدة',
       'New Entry': 'إضافة جديدة',
       'Active Implants': 'زرعات قيد الالتئام',
@@ -12647,7 +12608,6 @@
           || currentUserAccess.permissions.has('finances')
           || currentUserAccess.permissions.has('analytics')
           || currentUserAccess.permissions.has('hr')
-          || currentUserAccess.permissions.has('inventory')
         );
       }
       if (pageKey === 'implants') {
@@ -12721,6 +12681,7 @@
       if (canOpenPatientsPage()) return 'patients';
       if (hasPageAccess('chart')) return 'chart';
       if (hasPageAccess('appointments')) return 'appointments';
+      if (hasPageAccess('inventory')) return 'inventory';
       if (hasPageAccess('whatsapp')) return 'whatsapp';
       if (hasPageAccess('clinic-management')) return 'clinic-management';
       if (hasPageAccess('prices')) return 'prices';
@@ -12940,9 +12901,12 @@
       ['patients', 'appointments'].forEach(pageKey => {
         document.getElementById(`nav-btn-${pageKey}`).classList.toggle('hidden', !(pageKey === 'patients' ? canOpenPatientsPage() : hasPageAccess(pageKey)));
       });
+      document.getElementById('nav-btn-inventory')?.classList.toggle('hidden', !hasPageAccess('inventory'));
       document.getElementById('nav-btn-whatsapp')?.classList.toggle('hidden', !hasPageAccess('whatsapp'));
       updateWhatsAppNavBadge();
       document.getElementById('nav-btn-clinic-management').classList.toggle('hidden', !hasPageAccess('clinic-management'));
+      document.getElementById('patients-btn-merge')?.classList.toggle('hidden', !hasPageAccess('patients'));
+      document.getElementById('patients-btn-new')?.classList.toggle('hidden', !hasPageAccess('patients'));
       document.getElementById('nav-btn-prices')?.classList.toggle('hidden', !hasPageAccess('prices'));
       document.getElementById('nav-btn-admin').classList.toggle('hidden', !hasPageAccess('admin'));
       const canQuickCreate = hasPageAccess('patients') || hasPageAccess('finances');
@@ -20207,6 +20171,9 @@
       if (realtimeViewIsVisible('dashboard') && clinicAttendanceSettings.enabled) {
         REALTIME_HR_TABLES.forEach(tableName => realtimePendingTables.add(tableName));
       }
+      if (realtimeViewIsVisible('inventory')) {
+        ['inventory_categories', 'inventory_items'].forEach(tableName => realtimePendingTables.add(tableName));
+      }
       if (realtimeViewIsVisible('clinic-management')) {
         [...REALTIME_INVOICE_TABLES, ...REALTIME_EXPENSE_TABLES, ...REALTIME_HR_TABLES, ...REALTIME_DENTAL_CUSTOMIZATION_TABLES]
           .forEach(tableName => realtimePendingTables.add(tableName));
@@ -20218,8 +20185,6 @@
             .forEach(tableName => realtimePendingTables.add(tableName));
         } else if (activeClinicManagementTab === 'hr') {
           REALTIME_HR_TABLES.forEach(tableName => realtimePendingTables.add(tableName));
-        } else if (activeClinicManagementTab === 'inventory') {
-          ['inventory_categories','inventory_items'].forEach(tableName => realtimePendingTables.add(tableName));
         }
       }
       if (realtimeViewIsVisible('patients') && activePatientsTab === 'procedures') {
@@ -20258,6 +20223,8 @@
           if (fallbackView) await switchView(fallbackView);
         } else if (currentView === 'clinic-management') {
           await switchClinicManagementTab(activeClinicManagementTab, { updateHash: false });
+        } else if (currentView === 'inventory') {
+          if (window.LuminInventory) { LuminInventory.init(); await LuminInventory.refresh(); }
         } else if (currentView === 'patients') {
           await switchPatientsTab();
         } else if (currentView === 'dashboard') {
@@ -21006,14 +20973,92 @@
       }
     }
 
-    function openMergePatientModal() {
-      const primary = patients.find(patient => patient.id === editingPatientId);
-      if (!primary) return;
-      mergePatientPrimaryId = primary.id;
+    function renderMergePrimaryPicker() {
+      const container = document.getElementById('merge-primary-patient');
+      if (!container) return;
+      const isAr = currentUiLanguage === 'ar';
+      if (mergePatientPrimaryId) {
+        const primary = patients.find(patient => patient.id === mergePatientPrimaryId);
+        if (primary) {
+          container.innerHTML = mergePatientStandalone
+            ? `<div class="flex items-start justify-between gap-2"><div class="min-w-0">${mergePatientSummaryMarkup(primary)}</div><button type="button" onclick="clearMergePrimaryPatient()" class="shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-blue-700 transition hover:bg-blue-100">${isAr ? 'تغيير' : 'Change'}</button></div>`
+            : mergePatientSummaryMarkup(primary);
+          return;
+        }
+      }
+      container.innerHTML = `
+        <div class="relative">
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400"></i>
+          <input id="merge-primary-search" type="search" autocomplete="off" oninput="renderMergePrimaryCandidates()" placeholder="${isAr ? 'ابحث عن المريض الأساسي...' : 'Search primary patient...'}" class="w-full rounded-xl border border-blue-200 bg-white py-2 pl-9 pr-3 text-xs outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20" />
+        </div>
+        <div id="merge-primary-results" role="listbox" aria-label="${isAr ? 'نتائج البحث عن المريض الأساسي' : 'Primary patient search results'}" class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-blue-100 bg-white p-1">
+          <p class="px-2 py-2.5 text-center text-[11px] font-semibold text-slate-400">${isAr ? 'ابحث بالاسم أو رقم المريض أو الهاتف.' : 'Search by name, number, or phone.'}</p>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderMergePrimaryCandidates() {
+      const results = document.getElementById('merge-primary-results');
+      const input = document.getElementById('merge-primary-search');
+      if (!results || !input) return;
+      const query = input.value.trim().toLowerCase();
+      if (!query) {
+        results.innerHTML = `<p class="px-2 py-2.5 text-center text-[11px] font-semibold text-slate-400">${currentUiLanguage === 'ar' ? 'ابحث بالاسم أو رقم المريض أو الهاتف.' : 'Search by name, number, or phone.'}</p>`;
+        return;
+      }
+      const matches = patients
+        .filter(patient => patient.id !== mergePatientCandidateId && mergePatientSearchValue(patient).includes(query))
+        .slice(0, 8);
+      if (!matches.length) {
+        results.innerHTML = `<p class="px-2 py-2.5 text-center text-[11px] font-semibold text-slate-400">${currentUiLanguage === 'ar' ? 'لا يوجد مريض مطابق.' : 'No matching patient found.'}</p>`;
+        return;
+      }
+      results.innerHTML = matches.map(patient => `
+        <button type="button" role="option" aria-selected="false" onclick="selectMergePrimaryPatient('${escapeHtml(patient.id)}')" class="mb-1 flex w-full items-center justify-between gap-2 rounded-lg border border-transparent bg-slate-50 px-2.5 py-2 text-left transition last:mb-0 hover:border-blue-200 hover:bg-blue-50">
+          <span class="min-w-0">${mergePatientSummaryMarkup(patient)}</span>
+          <i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0 text-slate-300"></i>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function selectMergePrimaryPatient(patientId) {
+      const patient = patients.find(item => item.id === patientId && item.id !== mergePatientCandidateId);
+      if (!patient) return;
+      mergePatientPrimaryId = patient.id;
+      renderMergePrimaryPicker();
+      setMergePatientMessage('');
+      renderMergePatientCandidates();
+      if (mergePatientCandidateId) await loadMergePatientPreview();
+      else requestAnimationFrame(() => document.getElementById('merge-patient-search')?.focus());
+    }
+
+    function clearMergePrimaryPatient() {
+      mergePatientPrimaryId = null;
+      mergePatientPreviewRequest += 1;
+      resetMergePatientReview();
+      renderMergePrimaryPicker();
+      renderMergePatientCandidates();
+      requestAnimationFrame(() => document.getElementById('merge-primary-search')?.focus());
+    }
+
+    async function openMergePatientModal(options = {}) {
+      const standalone = Boolean(options.standalone) || !editingPatientId;
+      mergePatientStandalone = standalone;
+      if (standalone) {
+        if (!hasPageAccess('patients')) return;
+        if (!patientsLoaded) await ensurePatientsLoaded();
+        mergePatientPrimaryId = null;
+      } else {
+        const primary = patients.find(patient => patient.id === editingPatientId);
+        if (!primary) return;
+        mergePatientPrimaryId = primary.id;
+      }
       mergePatientCandidateId = null;
       mergePatientPreviewRequest += 1;
       resetMergePatientReview();
-      document.getElementById('merge-primary-patient').innerHTML = mergePatientSummaryMarkup(primary);
+      renderMergePrimaryPicker();
       document.getElementById('merge-duplicate-patient').innerHTML = currentUiLanguage === 'ar'
         ? 'ابحث عن السجل المكرر واختره أدناه.'
         : 'Search for and choose the duplicate record below.';
@@ -21021,24 +21066,28 @@
       setMergePatientMessage('');
       renderMergePatientCandidates();
       const modal = document.getElementById('modal-merge-patient');
-      document.getElementById('modal-new-patient').setAttribute('aria-hidden', 'true');
+      if (!standalone) document.getElementById('modal-new-patient').setAttribute('aria-hidden', 'true');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       lucide.createIcons();
-      requestAnimationFrame(() => document.getElementById('merge-patient-search')?.focus());
+      requestAnimationFrame(() => document.getElementById(standalone ? 'merge-primary-search' : 'merge-patient-search')?.focus());
     }
 
     function closeMergePatientModal(options = {}) {
       const modal = document.getElementById('modal-merge-patient');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-      document.getElementById('modal-new-patient').removeAttribute('aria-hidden');
+      const wasStandalone = mergePatientStandalone;
+      if (!wasStandalone) document.getElementById('modal-new-patient').removeAttribute('aria-hidden');
       mergePatientPrimaryId = null;
       mergePatientCandidateId = null;
+      mergePatientStandalone = false;
       mergePatientPreviewRequest += 1;
       resetMergePatientReview();
       setMergePatientMessage('');
-      if (options.restoreFocus !== false) document.getElementById('btn-merge-patient')?.focus();
+      if (options.restoreFocus !== false) {
+        document.getElementById(wasStandalone ? 'patients-btn-merge' : 'btn-merge-patient')?.focus();
+      }
     }
 
     async function mergeSelectedPatient() {
@@ -21326,12 +21375,13 @@
     async function fetchPatientDirectoryPage() {
       const userId = currentSession?.user?.id;
       const requestedPage = patientQueryPage;
-      const from = (requestedPage - 1) * PATIENT_QUERY_PAGE_SIZE;
+      const pageSize = typeof patientQueryPageSize === 'number' ? patientQueryPageSize : PATIENT_QUERY_PAGE_SIZE;
+      const from = (requestedPage - 1) * pageSize;
       const { data, error, count } = await db
         .from('patients')
         .select(PATIENT_SUMMARY_SELECT_FIELDS, { count: 'exact' })
         .order('created_at', { ascending: false })
-        .range(from, from + PATIENT_QUERY_PAGE_SIZE - 1);
+        .range(from, from + pageSize - 1);
       if (error) {
         console.error('Could not load patient directory page:', error);
         const tbody = document.getElementById('patients-table-body');
@@ -24682,7 +24732,30 @@
       }, 180);
     }
 
+    function currentPatientQueryPageSize() {
+      return (typeof patientQueryPageSize === 'number' && patientQueryPageSize > 0)
+        ? patientQueryPageSize
+        : (typeof PATIENT_QUERY_PAGE_SIZE === 'number' ? PATIENT_QUERY_PAGE_SIZE : 50);
+    }
+
+    function setPatientQueryPageSize(size) {
+      const parsed = [10, 50, 100].includes(Number(size)) ? Number(size) : 50;
+      if (typeof closePatientRowActions === 'function') closePatientRowActions(false);
+      patientQueryPageSize = parsed;
+      patientQueryPage = 1;
+      if (!patientsLoaded) {
+        patientDirectoryLoaded = false;
+        patientDirectoryLoadPromise = null;
+        const tbody = document.getElementById('patients-table-body');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-sm font-bold text-slate-400">Loading patients...</td></tr>';
+        void ensurePatientDirectoryPageLoaded();
+        return;
+      }
+      runPatientQuery();
+    }
+
     function changePatientQueryPage(direction) {
+      if (typeof closePatientRowActions === 'function') closePatientRowActions(false);
       patientQueryPage = Math.max(1, patientQueryPage + Number(direction || 0));
       if (!patientsLoaded) {
         patientDirectoryLoaded = false;
@@ -24698,25 +24771,39 @@
     function renderPatientQueryPagination(totalMatches) {
       const pagination = document.getElementById('patient-query-pagination');
       const summary = document.getElementById('patient-query-page-summary');
+      const indicator = document.getElementById('patient-query-page-indicator');
       const previousButton = document.getElementById('patient-query-previous');
       const nextButton = document.getElementById('patient-query-next');
       if (!pagination || !summary || !previousButton || !nextButton) return;
 
-      const totalPages = Math.max(1, Math.ceil(totalMatches / PATIENT_QUERY_PAGE_SIZE));
+      const pageSize = typeof currentPatientQueryPageSize === 'function'
+        ? currentPatientQueryPageSize()
+        : ((typeof patientQueryPageSize === 'number' && patientQueryPageSize > 0) ? patientQueryPageSize : PATIENT_QUERY_PAGE_SIZE);
+      const totalPages = Math.max(1, Math.ceil(totalMatches / pageSize));
       patientQueryPage = Math.min(Math.max(1, patientQueryPage), totalPages);
-      const firstResult = totalMatches ? ((patientQueryPage - 1) * PATIENT_QUERY_PAGE_SIZE) + 1 : 0;
-      const lastResult = Math.min(patientQueryPage * PATIENT_QUERY_PAGE_SIZE, totalMatches);
+      const firstResult = totalMatches ? ((patientQueryPage - 1) * pageSize) + 1 : 0;
+      const lastResult = Math.min(patientQueryPage * pageSize, totalMatches);
       const isArabic = currentUiLanguage === 'ar';
 
-      pagination.classList.toggle('hidden', totalMatches <= PATIENT_QUERY_PAGE_SIZE);
-      pagination.classList.toggle('flex', totalMatches > PATIENT_QUERY_PAGE_SIZE);
+      pagination.classList.toggle('hidden', totalMatches <= 0);
+      pagination.classList.toggle('flex', totalMatches > 0);
       summary.textContent = isArabic
         ? `${firstResult}–${lastResult} من ${totalMatches}`
         : `${firstResult}–${lastResult} of ${totalMatches}`;
+      if (indicator) {
+        indicator.textContent = isArabic
+          ? `صفحة ${patientQueryPage} / ${totalPages}`
+          : `Page ${patientQueryPage} / ${totalPages}`;
+      }
+      document.querySelectorAll('#patient-query-page-size-group [data-page-size]').forEach(btn => {
+        const sizeVal = Number(btn.dataset.pageSize);
+        btn.setAttribute('aria-pressed', String(sizeVal === pageSize));
+        btn.textContent = isArabic ? `${sizeVal} / صفحة` : `${sizeVal} / page`;
+      });
       previousButton.disabled = patientQueryPage <= 1;
       nextButton.disabled = patientQueryPage >= totalPages;
-      previousButton.setAttribute('aria-label', isArabic ? 'المرضى العشرة السابقون' : 'Previous 10 patients');
-      nextButton.setAttribute('aria-label', isArabic ? 'المرضى العشرة التاليون' : 'Next 10 patients');
+      previousButton.setAttribute('aria-label', isArabic ? 'الصفحة السابقة' : 'Previous patients');
+      nextButton.setAttribute('aria-label', isArabic ? 'الصفحة التالية' : 'Next patients');
       previousButton.innerHTML = `<i data-lucide="${isArabic ? 'chevron-right' : 'chevron-left'}" class="h-4 w-4"></i>`;
       nextButton.innerHTML = `<i data-lucide="${isArabic ? 'chevron-left' : 'chevron-right'}" class="h-4 w-4"></i>`;
     }
@@ -24788,49 +24875,67 @@
         return;
       }
 
+      const pageSize = typeof currentPatientQueryPageSize === 'function'
+        ? currentPatientQueryPageSize()
+        : ((typeof patientQueryPageSize === 'number' && patientQueryPageSize > 0) ? patientQueryPageSize : PATIENT_QUERY_PAGE_SIZE);
       const totalMatches = patientsLoaded ? filtered.length : patientDirectoryTotal;
-      const totalPages = Math.max(1, Math.ceil(totalMatches / PATIENT_QUERY_PAGE_SIZE));
+      const totalPages = Math.max(1, Math.ceil(totalMatches / pageSize));
       patientQueryPage = Math.min(patientQueryPage, totalPages);
-      const pageStart = (patientQueryPage - 1) * PATIENT_QUERY_PAGE_SIZE;
-      const visiblePatients = patientsLoaded ? filtered.slice(pageStart, pageStart + PATIENT_QUERY_PAGE_SIZE) : filtered;
+      const pageStart = (patientQueryPage - 1) * pageSize;
+      const visiblePatients = patientsLoaded ? filtered.slice(pageStart, pageStart + pageSize) : filtered;
       renderPatientQueryPagination(totalMatches);
+      const openDrawerId = typeof expandedPatientActionRowId !== 'undefined' ? expandedPatientActionRowId : null;
+      const isAr = currentUiLanguage === 'ar';
 
       setStableHtml(tbody, visiblePatients.map(p => {
         const chartAllowed = hasPageAccess('chart');
+        const rowId = String(p.id);
+        const isOpen = openDrawerId === rowId;
+        const safeName = escapeHtml(p.name);
+        const toggleLabel = isAr ? (isOpen ? 'إخفاء الإجراءات' : 'عرض الإجراءات') : (isOpen ? 'Hide actions' : 'Show actions');
         return `
-          <tr data-refresh-key="${escapeHtml(String(p.id))}" tabindex="0" class="cursor-pointer hover:bg-slate-50 transition" onclick="openPatientWorkspace('${p.id}', 'profile')" onkeydown="if ((event.key === 'Enter' || event.key === ' ') && event.target === this) { event.preventDefault(); openPatientWorkspace('${p.id}', 'profile'); }">
-            <td data-label="${currentUiLanguage === 'ar' ? 'رقم المريض' : 'Patient number'}" class="px-6 py-4">
-              <span class="patient-record-number text-sm font-black text-blue-600">${escapeHtml(formatPatientNumber(p))}${p.legacyPatientId && p.legacyPatientId !== p.patientNumber ? ` · ${currentUiLanguage === 'ar' ? 'قديم' : 'Old'} #${escapeHtml(String(p.legacyPatientId))}` : ''}</span>
+          <tr data-refresh-key="${escapeHtml(rowId)}" tabindex="0" class="cursor-pointer${isOpen ? ' is-actions-open' : ''}" onclick="openPatientWorkspace('${p.id}', 'profile')" onkeydown="if ((event.key === 'Enter' || event.key === ' ') && event.target === this) { event.preventDefault(); openPatientWorkspace('${p.id}', 'profile'); }">
+            <td data-label="${isAr ? 'رقم المريض' : 'Patient number'}" class="patients-col-number">
+              <span class="patient-record-number text-sm font-black text-blue-600">${escapeHtml(formatPatientNumber(p))}${p.legacyPatientId && p.legacyPatientId !== p.patientNumber ? ` · ${isAr ? 'قديم' : 'Old'} #${escapeHtml(String(p.legacyPatientId))}` : ''}</span>
             </td>
-            <td data-label="${currentUiLanguage === 'ar' ? 'اسم المريض' : 'Patient name'}" class="px-6 py-4">
+            <td data-label="${isAr ? 'اسم المريض' : 'Patient name'}" class="patients-col-name">
               <div class="patient-row-main flex items-center gap-3">
                 <div class="patient-row-text">
-                  <span class="patient-row-name block text-sm font-bold text-slate-900">${escapeHtml(p.name)}</span>
+                  <span class="patient-row-name block text-sm font-bold text-slate-900">${safeName}</span>
                 </div>
               </div>
             </td>
-            <td data-label="${currentUiLanguage === 'ar' ? 'التواصل' : 'Contact'}" class="px-6 py-4 text-slate-600">
-              <div class="patient-directory-contact flex min-w-0 items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <span class="block truncate">${escapeHtml(p.phone || (currentUiLanguage === 'ar' ? 'غير متوفر' : 'Not provided'))}</span>
-                  ${p.secondaryPhone ? `<span class="mt-1 block truncate text-[11px] font-semibold text-slate-400">${escapeHtml(p.secondaryPhone)}</span>` : ''}
+            <td data-label="${isAr ? 'التواصل' : 'Contact'}" class="patients-col-contact text-slate-600">
+              <div class="patient-directory-contact">
+                <div class="patient-directory-phone-wrap">
+                  <span class="patient-directory-phone">${escapeHtml(p.phone || (isAr ? 'غير متوفر' : 'Not provided'))}</span>
+                  ${p.secondaryPhone ? `<span class="patient-directory-phone-secondary">${escapeHtml(p.secondaryPhone)}</span>` : ''}
                 </div>
-                <span class="patient-directory-contact-actions inline-flex shrink-0 items-center gap-2" onclick="event.stopPropagation()">${patientPhoneActionsMarkup(p, 'primary')}</span>
+                <span class="patient-directory-contact-actions" onclick="event.stopPropagation()">${patientPhoneActionsMarkup(p, 'primary')}</span>
               </div>
             </td>
-            <td data-label="${currentUiLanguage === 'ar' ? 'الإجراءات' : 'Actions'}" class="patient-row-action px-6 py-4 text-right">
-              <div class="patient-row-actions flex items-center justify-end gap-1.5">
-                <button type="button" onclick="event.stopPropagation(); openPatientInvoices('${p.id}')" aria-label="${currentUiLanguage === 'ar' ? 'فواتير' : 'Invoices for'} ${escapeHtml(p.name)}" title="${currentUiLanguage === 'ar' ? 'الفواتير' : 'Invoices'}" class="patient-row-action-button patient-invoice-button inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 transition hover:bg-violet-600 hover:text-white">
-                  <i data-lucide="receipt-text" class="patient-invoice-icon h-4 w-4"></i><span class="patient-action-label patient-invoice-label">${currentUiLanguage === 'ar' ? 'الفواتير' : 'Invoices'}</span>
-                </button>
-                <button type="button" onclick="event.stopPropagation(); openEditPatientModal('${p.id}')" aria-label="${currentUiLanguage === 'ar' ? 'تعديل بيانات' : 'Edit'} ${escapeHtml(p.name)}" title="${currentUiLanguage === 'ar' ? 'تعديل' : 'Edit'}" class="patient-row-action-button patient-edit-button inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-700 hover:text-white">
-                  <i data-lucide="pencil" class="patient-edit-icon h-4 w-4"></i><span class="patient-action-label patient-edit-label">${currentUiLanguage === 'ar' ? 'تعديل' : 'Edit'}</span>
-                </button>
-                ${chartAllowed
-                  ? `<button type="button" onclick="event.stopPropagation(); openPatientChart('${p.id}')" aria-label="${currentUiLanguage === 'ar' ? 'فتح مخطط' : 'Open chart for'} ${escapeHtml(p.name)}" title="${currentUiLanguage === 'ar' ? 'المخطط' : 'Chart'}" class="patient-row-action-button patient-open-chart inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-600 transition hover:bg-blue-600 hover:text-white"><i data-lucide="tooth" class="h-4 w-4 dental-chart-icon" aria-hidden="true"></i><span class="patient-action-label patient-open-label">${currentUiLanguage === 'ar' ? 'المخطط' : 'Chart'}</span></button>`
-                  : ''}
-                <button type="button" onclick="event.stopPropagation(); deletePatient('${p.id}')" aria-label="${currentUiLanguage === 'ar' ? 'حذف' : 'Delete'} ${escapeHtml(p.name)}" title="${currentUiLanguage === 'ar' ? 'حذف' : 'Delete'}" class="patient-row-action-button patient-delete-button inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600 transition hover:border-red-600 hover:bg-red-600 hover:text-white">
-                  <i data-lucide="trash-2" class="patient-delete-icon h-4 w-4"></i><span class="patient-action-label patient-delete-label">${currentUiLanguage === 'ar' ? 'حذف' : 'Delete'}</span>
+            <td data-label="${isAr ? 'الإجراءات' : 'Actions'}" class="patients-col-actions patient-row-action text-right" onclick="event.stopPropagation()">
+              <div class="patient-row-actions">
+                <div id="patient-actions-drawer-${escapeHtml(rowId)}" class="patient-action-drawer-shell" data-expanded="${isOpen}" aria-hidden="${!isOpen}"${isOpen ? '' : ' inert'}>
+                  <div class="patient-action-drawer-clip">
+                    <div class="patient-action-drawer-track">
+                      <button type="button" onclick="event.stopPropagation(); openPatientInvoices('${p.id}')" aria-label="${isAr ? 'فواتير' : 'Invoices for'} ${safeName}" title="${isAr ? 'الفواتير' : 'Invoices'}" class="patient-row-action-button patient-invoice-button">
+                        <i data-lucide="file-text" aria-hidden="true"></i><span class="patient-action-label patient-invoice-label">${isAr ? 'الفواتير' : 'Invoices'}</span>
+                      </button>
+                      <button type="button" onclick="event.stopPropagation(); openEditPatientModal('${p.id}')" aria-label="${isAr ? 'تعديل بيانات' : 'Edit'} ${safeName}" title="${isAr ? 'تعديل' : 'Edit'}" class="patient-row-action-button patient-edit-button">
+                        <i data-lucide="pencil" aria-hidden="true"></i><span class="patient-action-label patient-edit-label">${isAr ? 'تعديل' : 'Edit'}</span>
+                      </button>
+                      ${chartAllowed
+                        ? `<button type="button" onclick="event.stopPropagation(); openPatientChart('${p.id}')" aria-label="${isAr ? 'فتح مخطط' : 'Open chart for'} ${safeName}" title="${isAr ? 'المخطط' : 'Chart'}" class="patient-row-action-button patient-open-chart"><i data-lucide="eye" aria-hidden="true"></i><span class="patient-action-label patient-open-label">${isAr ? 'المخطط' : 'Chart'}</span></button>`
+                        : ''}
+                      <button type="button" onclick="event.stopPropagation(); deletePatient('${p.id}')" aria-label="${isAr ? 'حذف' : 'Delete'} ${safeName}" title="${isAr ? 'حذف' : 'Delete'}" class="patient-row-action-button patient-delete-button">
+                        <i data-lucide="trash-2" aria-hidden="true"></i><span class="patient-action-label patient-delete-label">${isAr ? 'حذف' : 'Delete'}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="patient-action-drawer-toggle" data-patient-name="${safeName}" aria-expanded="${isOpen}" aria-controls="patient-actions-drawer-${escapeHtml(rowId)}" aria-label="${escapeHtml(toggleLabel + ': ' + p.name)}" title="${escapeHtml(toggleLabel)}" onclick="togglePatientRowActions('${escapeHtml(rowId)}', event)">
+                  <i data-lucide="chevron-right" aria-hidden="true"></i>
                 </button>
               </div>
             </td>
@@ -30670,13 +30775,17 @@
     }
 
     function firstAuthorizedClinicManagementTab(preferredTab = activeClinicManagementTab) {
-      const orderedTabs = [preferredTab, 'finances', 'inventory', 'analytics', 'hr'].filter(tab => ['finances', 'inventory', 'analytics', 'hr'].includes(tab));
+      const orderedTabs = [preferredTab, 'finances', 'analytics', 'hr'].filter(tab => ['finances', 'analytics', 'hr'].includes(tab));
       return orderedTabs.find((tabName, index) => orderedTabs.indexOf(tabName) === index && hasPageAccess(tabName)) || null;
     }
 
     async function switchClinicManagementTab(tabName, options = {}) {
       const { updateHash = true } = options;
-      const authorizedTab = ['finances', 'inventory', 'analytics', 'hr'].includes(tabName) && hasPageAccess(tabName) ? tabName : firstAuthorizedClinicManagementTab();
+      if (tabName === 'inventory' && hasPageAccess('inventory')) {
+        await switchView('inventory');
+        return;
+      }
+      const authorizedTab = ['finances', 'analytics', 'hr'].includes(tabName) && hasPageAccess(tabName) ? tabName : firstAuthorizedClinicManagementTab();
       if (!authorizedTab) {
         const fallbackView = firstAuthorizedView();
         if (fallbackView && fallbackView !== 'clinic-management') await switchView(fallbackView);
@@ -30685,11 +30794,10 @@
       activeClinicManagementTab = authorizedTab;
       const tabStyles = {
         finances: 'text-emerald-700',
-        inventory: 'text-blue-700',
         analytics: 'text-indigo-700',
         hr: 'text-rose-700'
       };
-      ['finances', 'inventory', 'analytics', 'hr'].forEach(candidate => {
+      ['finances', 'analytics', 'hr'].forEach(candidate => {
         const allowed = hasPageAccess(candidate);
         const isActive = candidate === authorizedTab;
         const button = document.getElementById(`clinic-management-tab-${candidate}`);
@@ -30707,13 +30815,11 @@
       }
       else if (authorizedTab === 'analytics') await refreshActiveAnalyticsTab();
       else if (authorizedTab === 'hr') await refreshHrDirectory();
-      else if (authorizedTab === 'inventory' && window.LuminInventory) { LuminInventory.init(); await LuminInventory.refresh(); }
-      if (authorizedTab !== 'inventory' && window.LuminInventory) LuminInventory.leave();
       document.getElementById('cm-alert-bell')?.classList.toggle('hidden', !['finances','analytics','hr'].some(page => hasPageAccess(page)));
       if (document.getElementById('cm-alert-bell')) document.getElementById('cm-alert-bell').hidden = !['finances','analytics','hr'].some(page => hasPageAccess(page));
       if (window.LuminClinicManagement) {
         LuminClinicManagement.closeAlerts(false);
-        if (authorizedTab !== 'inventory') void LuminClinicManagement.refresh();
+        void LuminClinicManagement.refresh();
       }
       if (updateHash) window.location.hash = 'clinic-management';
       lucide.createIcons();
@@ -31259,7 +31365,7 @@
         activePatientsTab = 'implants';
         viewName = 'patients';
       }
-      if (['finances', 'inventory', 'analytics', 'hr'].includes(viewName)) {
+      if (['finances', 'analytics', 'hr'].includes(viewName)) {
         activeClinicManagementTab = viewName;
         viewName = 'clinic-management';
       }
@@ -31298,8 +31404,9 @@
       const inactiveNavClass = 'flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
       const navBtnMap = [
         { id: 'nav-btn-dashboard', view: 'dashboard' },
-        { id: 'nav-btn-patients', view: 'patients' },
         { id: 'nav-btn-appointments', view: 'appointments' },
+        { id: 'nav-btn-patients', view: 'patients' },
+        { id: 'nav-btn-inventory', view: 'inventory' },
         { id: 'nav-btn-whatsapp', view: 'whatsapp' },
         { id: 'nav-btn-clinic-management', view: 'clinic-management' },
         { id: 'nav-btn-prices', view: 'prices' },
@@ -31325,6 +31432,7 @@
 
       const viewDashboard = document.getElementById('view-dashboard');
       const viewPatients = document.getElementById('view-patients');
+      const viewInventory = document.getElementById('view-inventory');
       const viewClinicManagement = document.getElementById('view-clinic-management');
       const viewFinances = document.getElementById('view-finances');
       const viewAnalytics = document.getElementById('view-analytics');
@@ -31344,6 +31452,7 @@
 
       viewDashboard.classList.add('hidden');
       viewPatients.classList.add('hidden');
+      viewInventory?.classList.add('hidden');
       viewClinicManagement.classList.add('hidden');
       viewFinances.classList.add('hidden');
       viewAnalytics.classList.add('hidden');
@@ -31502,6 +31611,9 @@
       } else if (viewName === 'prices') {
         viewPrices?.classList.remove('hidden');
         renderPricesPage();
+      } else if (viewName === 'inventory') {
+        viewInventory?.classList.remove('hidden');
+        if (window.LuminInventory) { LuminInventory.init(); await LuminInventory.refresh(); }
       } else if (viewName === 'clinic-management') {
         viewClinicManagement.classList.remove('hidden');
         await switchClinicManagementTab(activeClinicManagementTab, { updateHash: false });

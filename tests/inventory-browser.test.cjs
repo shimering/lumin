@@ -55,7 +55,8 @@ test('inventory page retains category context, direct stock edits, management de
     Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:key=>window.inventoryViewPreferences.get(key)||null,setItem:(key,value)=>window.inventoryViewPreferences.set(key,value)}});
     let currentUiLanguage='en',currentSession={user:{id:'${uuid(1)}'}},currentUserAccess={active:true,isAdmin:true,permissions:new Set(['inventory','inventory_manage','inventory_receive','inventory_use','inventory_adjust'])},activeClinicManagementTab='finances',activeFinanceTab='invoices';
     const SUPABASE_URL='https://inventory.test';let db={auth:{getSession:async()=>({data:{session:{access_token:currentSession.user.id}}})},rpc:async(name,args)=>{if(name==='get_inventory'&&window.holdInventoryReads)await new Promise(resolve=>(window.inventoryReadWaiters||=[]).push(resolve));if(name==='inventory_write'&&['receive','use'].includes(args.p_operation)&&window.holdStockWrites)await new Promise(resolve=>(window.stockWriteWaiters||=[]).push(resolve));const result=await window.fixtureRPC(name,args,currentSession.user.id);if(name==='get_inventory'&&window.holdInventoryReplies)await new Promise(resolve=>(window.inventoryReplyWaiters||=[]).push(resolve));if(name==='inventory_write'&&!result.error&&window.simulateInventoryRealtime)window.LuminInventory.invalidate();if(name==='inventory_write'&&!result.error&&window.dropOrganizationReply&&['assign','item_delete'].includes(args.p_operation)){window.dropOrganizationReply=false;return{error:{message:'Organization response lost after commit'}};}if(name==='inventory_write'&&!result.error&&window.dropReceiptReply&&args.p_operation==='receive'){window.dropReceiptReply=false;return{error:{message:'Response lost after commit'}};}return result;}};
-    function firstAuthorizedView(){return 'clinic-management'}
+    function firstAuthorizedView(){return 'inventory'}
+    async function switchView(view){if(view==='inventory'){document.getElementById('view-clinic-management').classList.add('hidden');document.getElementById('view-inventory').classList.remove('hidden');window.LuminInventory.init();await window.LuminInventory.refresh();}}
     function hrClinicDateValue(){return '2026-10-16'}
     async function switchFinanceTab(){}async function refreshActiveAnalyticsTab(){}async function refreshHrDirectory(){}async function ensureDentalCustomizationLoaded(){}
     ${source('hasPageAccess')}${source('firstAuthorizedClinicManagementTab')}${source('switchClinicManagementTab')}
@@ -479,7 +480,8 @@ test('inventory page retains category context, direct stock edits, management de
   assert.ok((await db.query('select deleted_at from public.inventory_items where id=$1',[deleteId])).rows[0].deleted_at);assert.equal((await db.query("select to_regclass('public.inventory_movements') name")).rows[0].name,null);
   await page.locator('#inv-search').fill('');await stockStep('receive').waitFor();
   await page.evaluate(async()=>{currentSession={user:{id:'00000000-0000-4000-8000-000000000002'}};currentUserAccess={active:true,isAdmin:false,permissions:new Set(['inventory'])};LuminInventory.reset();await switchClinicManagementTab('finances');});
-  assert.equal(await page.locator('#clinic-management-tab-inventory').getAttribute('aria-selected'),'true','Inventory-only staff land on their authorized tab');
+  assert.equal(await page.locator('#view-inventory').isVisible(),true,'Inventory-only staff land on top-level inventory');
+  assert.equal(await page.locator('#clinic-management-tab-inventory').count(),0);
   assert.equal(await page.locator('#clinic-management-tab-overview').count(),0);
   assert.equal(await page.locator('#view-inventory [data-inv-action="add"]').count(),0);
   assert.equal(await page.locator('#view-inventory [data-inv-action="choose-receive"]').count(),0);

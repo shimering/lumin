@@ -61,7 +61,7 @@
     document.querySelectorAll('[data-inv-status]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.invStatus===state.status)));
     if(el('inv-sort')&&el('inv-sort').value!==state.sort)el('inv-sort').value=state.sort;
   }
-  const visible=()=>!!el('view-inventory')&&!el('view-inventory').classList.contains('hidden')&&!el('view-clinic-management')?.classList.contains('hidden');
+  const visible=()=>!!el('view-inventory')&&!el('view-inventory').classList.contains('hidden');
   const today=()=>typeof hrClinicDateValue==='function'?hrClinicDateValue():new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const button=(action,label,name='plus',extra='',attrs='')=>action==='import'&&!capable('adjust')?'':`<button type="button" class="inv-button ${extra}" data-inv-action="${action}" ${attrs}>${icon(name)}<span>${esc(label)}</span></button>`;
   const field=(label,control,span=false)=>`<label class="inv-field ${span?'inv-span':''}"><span>${esc(label)}</span>${control}</label>`;

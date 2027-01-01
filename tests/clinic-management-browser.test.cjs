@@ -20,7 +20,7 @@ test('clinic sections work without an overview, with shared alerts, permissions 
   await page.addScriptTag({content:`
     let currentUiLanguage='en',currentSession={user:{id:'actor'}},currentUserAccess={active:true,isAdmin:false,permissions:new Set(['finances','inventory','analytics','hr','finance_depts'])},activeClinicManagementTab='finances',activeFinanceTab='invoices',activeHrDoctorDetailsId=null,hrDirectoryLoaded=false,hrDoctorPayrollLoadedMonth='';
     window.calls=[];window.failAlerts=false;window.deferAlerts=false;window.deferred=[];window.clinicDay='2026-11-04';
-    function firstAuthorizedView(){return 'dashboard'}async function switchView(view){window.fallbackView=view}
+    function firstAuthorizedView(){return hasPageAccess('inventory')?'inventory':'dashboard'}async function switchView(view){window.fallbackView=view}
     function formatInvoiceMoney(value){return 'EGP '+Number(value).toLocaleString('en-US')}
     function hrClinicDateValue(){return clinicDay}function currentHrMonth(){return '2026-11'}
     const hrDirectoryUsers=[{userId:'a',active:true,isDoctor:true},{userId:'staff',active:true,isDoctor:false}],hrAttendanceSessions=[{user_id:'staff',work_date:'2026-11-03',check_in_at:'yesterday'}],hrSalaryAdvances=[],hrPayrollPeriod={status:'draft'};
@@ -43,22 +43,22 @@ test('clinic sections work without an overview, with shared alerts, permissions 
   `});
   await page.addScriptTag({path:path.join(root,'lumin-clinic-management.js')});
   await page.evaluate(async()=>{LuminClinicManagement.init();await switchClinicManagementTab()});
-  assert.equal(await page.locator('#clinic-management-tab-overview,#view-clinic-overview,#cm-range-toolbar,#cm-stats,#cm-payroll-panel,#cm-cash-chart').count(),0,'The overview page and controls are absent from the DOM');
-  assert.deepEqual(await page.locator('[data-clinic-management-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.clinicManagementTab)),['finances','inventory','analytics','hr']);
+  assert.equal(await page.locator('#clinic-management-tab-overview,#view-clinic-overview,#cm-range-toolbar,#cm-stats,#cm-payroll-panel,#cm-cash-chart,#clinic-management-tab-inventory').count(),0,'The overview and inventory tabs are absent from Clinic Management');
+  assert.deepEqual(await page.locator('[data-clinic-management-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.clinicManagementTab)),['finances','analytics','hr']);
   assert.equal(await page.evaluate(()=>activeClinicManagementTab),'finances','Finances is the default clinic section');
   assert.equal(await page.locator('#view-finances').isVisible(),true);
   assert.equal(await page.evaluate(()=>typeof LuminClinicManagement.loadPayroll),'undefined','The deleted page no longer has a payroll loader');
   assert.deepEqual(await page.evaluate(()=>calls.find(call=>call.name==='get_clinic_management_overview').args),{p_start_date:'2026-11-04',p_end_date:'2026-11-04'});
   assert.equal(await page.evaluate(()=>calls.filter(call=>call.name==='hr-directory').length),0,'Opening Finances never loads the removed page\'s HR data');
-  for(const tab of ['inventory','analytics','hr','finances']){
+  for(const tab of ['analytics','hr','finances']){
     await page.locator('#clinic-management-tab-'+tab).click();
     assert.equal(await page.locator('#clinic-management-tab-'+tab).getAttribute('aria-selected'),'true');
-    for(const candidate of ['finances','inventory','analytics','hr'])assert.equal(await page.locator('#view-'+candidate).isVisible(),candidate===tab,'Only the selected section is visible');
+    for(const candidate of ['finances','analytics','hr'])assert.equal(await page.locator('#view-'+candidate).isVisible(),candidate===tab,'Only the selected section is visible');
   }
   await page.evaluate(async()=>{await switchClinicManagementTab('overview')});
   assert.equal(await page.evaluate(()=>activeClinicManagementTab),'finances','An obsolete overview selection falls back to a remaining section');
   await page.locator('#clinic-management-tab-finances').focus();await page.keyboard.press('ArrowRight');
-  assert.equal(await page.evaluate(()=>activeClinicManagementTab),'inventory');
+  assert.equal(await page.evaluate(()=>activeClinicManagementTab),'analytics');
   await page.keyboard.press('End');assert.equal(await page.evaluate(()=>activeClinicManagementTab),'hr');
   await page.keyboard.press('Home');assert.equal(await page.evaluate(()=>activeClinicManagementTab),'finances');
 
@@ -82,7 +82,7 @@ test('clinic sections work without an overview, with shared alerts, permissions 
     await page.evaluate(async language=>{currentUiLanguage=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.body.classList.add('lumin-raised');LuminClinicManagement.languageChanged();await switchClinicManagementTab('finances')},language);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true,'No shell overflow: '+language+' '+width);
     await page.locator('#clinic-management-tab-finances').focus();await page.keyboard.press(language==='ar'?'ArrowLeft':'ArrowRight');
-    assert.equal(await page.evaluate(()=>activeClinicManagementTab),'inventory','Keyboard navigation follows the reading direction');
+    assert.equal(await page.evaluate(()=>activeClinicManagementTab),'analytics','Keyboard navigation follows the reading direction');
     await page.keyboard.press('Home');
     const targets=await page.locator('#view-clinic-management button:visible').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
     assert.ok(targets.every(box=>box.width>=43.9&&box.height>=43.9),'44px clinic header touch targets');
@@ -101,12 +101,14 @@ test('clinic sections work without an overview, with shared alerts, permissions 
   await page.evaluate(()=>{failAlerts=false});await page.locator('.cm-error button').click();
   await page.waitForFunction(()=>!document.querySelector('#cm-alert-body .cm-error'));await page.keyboard.press('Escape');
 
-  for(const tab of ['inventory','analytics','hr','finances']){
+  for(const tab of ['analytics','hr','finances']){
     await page.evaluate(async tab=>{currentUserAccess.permissions=new Set([tab]);hrDoctorPayrollLoadedMonth='';activeClinicManagementTab='finances';LuminClinicManagement.reset();await switchClinicManagementTab('overview')},tab);
     assert.equal(await page.evaluate(()=>activeClinicManagementTab),tab,'Single-section users reach their authorized section');
-    assert.equal(await page.locator('#cm-alert-bell').isVisible(),tab!=='inventory');
-    for(const candidate of ['finances','inventory','analytics','hr'])assert.equal(await page.locator('#clinic-management-tab-'+candidate).isVisible(),candidate===tab);
+    assert.equal(await page.locator('#cm-alert-bell').isVisible(),true);
+    for(const candidate of ['finances','analytics','hr'])assert.equal(await page.locator('#clinic-management-tab-'+candidate).isVisible(),candidate===tab);
   }
+  await page.evaluate(async()=>{currentUserAccess.permissions=new Set(['inventory']);await switchClinicManagementTab('finances')});
+  assert.equal(await page.evaluate(()=>fallbackView),'inventory','Inventory-only users redirect directly to top-level inventory');
   await page.evaluate(async()=>{currentUserAccess.permissions=new Set();await switchClinicManagementTab()});
   assert.equal(await page.evaluate(()=>fallbackView),'dashboard','Users without clinic access return to an authorized page');
   await page.evaluate(async()=>{currentUserAccess.permissions=new Set(['finances','analytics','hr']);LuminClinicManagement.reset();await switchClinicManagementTab('finances');await LuminClinicManagement.refresh()});

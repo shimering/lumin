@@ -96,7 +96,7 @@ body.lumin-raised .inv-supplier-saved { background:var(--lumin-face); box-shadow
 }
 #clinic-management-tabs>button[hidden],#cm-alert-bell[hidden] { display:none!important; }
 #view-inventory,.inv-overlay { --inv-text:#17263b;--inv-muted:#64748b;--inv-line:#e2e8f0;--inv-inner:#f8fafc;--inv-face:#fff; color:var(--inv-text); }
-#view-inventory { padding-top:20px; min-width:0; overflow-x:hidden; }
+#view-inventory { padding-top:0; min-width:0; overflow-x:hidden; }
 .inv-overlay [hidden],#view-inventory [hidden] { display:none!important; }
 .inv-panel { min-width:0; border:1px solid var(--inv-line); border-radius:16px; background:var(--inv-face); box-shadow:0 1px 3px #0f172a06; }
 body.lumin-raised .inv-panel,body.lumin-raised .inv-dialog { background:var(--lumin-face,#fff); box-shadow:var(--lumin-small-raised,0 2px 6px #0f172a0a); }

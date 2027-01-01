@@ -39,5 +39,7 @@ test('mobile patient row actions are icon-only and touch safe', () => {
   assert.match(html, /@media \(max-width: 767px\)[\s\S]*?#patients-table \.patient-action-label \{ display: none !important; \}/);
   assert.match(html, /#patients-table \.patient-row-action-button\s*\{[\s\S]*?width:\s*2\.75rem;[\s\S]*?height:\s*2\.75rem;/);
   assert.match(queryRenderer, /patient-row-action-button patient-invoice-button/);
+  assert.match(queryRenderer, /patient-action-drawer-shell/);
+  assert.match(queryRenderer, /patient-action-drawer-toggle/);
   assert.match(queryRenderer, /patient-action-label patient-delete-label/);
 });
