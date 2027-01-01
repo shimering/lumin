@@ -94,11 +94,11 @@
   #lumin-mobile-nav button[data-nav-view="whatsapp"][aria-current="page"],
   #lumin-mobile-nav button[data-nav-accent-view="whatsapp"][aria-current="page"] { color: #16A34A; }
   #lumin-mobile-nav button[data-nav-view="inventory"][aria-current="page"],
-  #lumin-mobile-nav button[data-nav-accent-view="inventory"][aria-current="page"] { color: #D97706; }
+  #lumin-mobile-nav button[data-nav-accent-view="inventory"][aria-current="page"] { color: #F59E0B; }
   #lumin-mobile-nav button[data-nav-view="clinic-management"][aria-current="page"],
   #lumin-mobile-nav button[data-nav-accent-view="clinic-management"][aria-current="page"] { color: #0F766E; }
   #lumin-mobile-nav button[data-nav-view="prices"][aria-current="page"],
-  #lumin-mobile-nav button[data-nav-accent-view="prices"][aria-current="page"] { color: #6366F1; }
+  #lumin-mobile-nav button[data-nav-accent-view="prices"][aria-current="page"] { color: #5856D6; }
   #lumin-mobile-nav button[data-nav-view="admin"][aria-current="page"],
   #lumin-mobile-nav button[data-nav-accent-view="admin"][aria-current="page"] { color: #0F172A; }
   #lumin-mobile-nav button[data-nav-view="settings"][aria-current="page"],

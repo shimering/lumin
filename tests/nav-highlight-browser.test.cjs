@@ -188,10 +188,10 @@ test('iPad-style floating left rail, layered SF Symbol icons, hierarchical color
     dashboard: 'rgb(37, 99, 235)',
     appointments: 'rgb(14, 165, 233)',
     patients: 'rgb(124, 58, 237)',
-    inventory: 'rgb(217, 119, 6)',
+    inventory: 'rgb(245, 158, 11)',
     whatsapp: 'rgb(22, 163, 74)',
     'clinic-management': 'rgb(15, 118, 110)',
-    prices: 'rgb(99, 102, 241)',
+    prices: 'rgb(88, 86, 214)',
     admin: 'rgb(15, 23, 42)',
     settings: 'rgb(100, 116, 139)'
   };

@@ -174,8 +174,8 @@
       subAr: 'رسائل المرضى'
     },
     inventory: {
-      accent: '#D97706',
-      rgb: '217, 119, 6',
+      accent: '#F59E0B',
+      rgb: '245, 158, 11',
       darkAccent: '#F59E0B',
       darkRgb: '245, 158, 11',
       en: 'Inventory',
@@ -194,8 +194,8 @@
       subAr: 'الخزينة والنظرة العامة'
     },
     prices: {
-      accent: '#6366F1',
-      rgb: '99, 102, 241',
+      accent: '#5856D6',
+      rgb: '88, 86, 214',
       darkAccent: '#818CF8',
       darkRgb: '129, 140, 248',
       en: 'Prices',

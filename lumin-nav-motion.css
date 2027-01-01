@@ -569,9 +569,9 @@ html body.lumin-raised #app-primary-nav.lumin-nav-motion > button[aria-current="
   html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="patients"][aria-current="page"] { color: #7C3AED !important; }
   html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="appointments"][aria-current="page"] { color: #0EA5E9 !important; }
   html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="whatsapp"][aria-current="page"] { color: #16A34A !important; }
-  html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="inventory"][aria-current="page"] { color: #D97706 !important; }
+  html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="inventory"][aria-current="page"] { color: #F59E0B !important; }
   html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="clinic-management"][aria-current="page"] { color: #0F766E !important; }
-  html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="prices"][aria-current="page"] { color: #6366F1 !important; }
+  html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="prices"][aria-current="page"] { color: #5856D6 !important; }
   html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="admin"][aria-current="page"] { color: #0F172A !important; }
   html:not(.lumin-phone-nav) #app-primary-nav > button[data-nav-view="settings"][aria-current="page"] { color: #64748B !important; }
 

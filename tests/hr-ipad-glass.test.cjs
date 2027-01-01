@@ -119,6 +119,8 @@ test('Lumin iPad HR layout, section-tinted ambient canvas, and translucent Liqui
     document.getElementById('view-clinic-management').classList.remove('hidden');
     document.getElementById('view-hr').classList.remove('hidden');
     document.getElementById('nav-btn-inventory').classList.remove('hidden');
+    document.getElementById('nav-btn-whatsapp').classList.remove('hidden');
+    document.getElementById('nav-btn-prices').classList.remove('hidden');
     document.getElementById('nav-btn-clinic-management').classList.remove('hidden');
     document.getElementById('nav-btn-clinic-management').setAttribute('aria-current', 'page');
     document.getElementById('hr-payroll-month').value = '2027-01';
@@ -148,11 +150,31 @@ test('Lumin iPad HR layout, section-tinted ambient canvas, and translucent Liqui
   const clinicBg = await bgFor('clinic-management');
   const patientsBg = await bgFor('patients');
   const inventoryBg = await bgFor('inventory');
+  const whatsappBg = await bgFor('whatsapp');
+  const pricesBg = await bgFor('prices');
   assert.equal(clinicBg.rgb, '15, 118, 110');
   assert.equal(patientsBg.rgb, '124, 58, 237');
-  assert.equal(inventoryBg.rgb, '217, 119, 6');
+  assert.equal(inventoryBg.rgb, '245, 158, 11');
+  assert.equal(whatsappBg.rgb, '22, 163, 74');
+  assert.equal(pricesBg.rgb, '88, 86, 214');
   assert.notEqual(clinicBg.bg, patientsBg.bg, 'Ambient background shifts with active navbar accent');
   assert.notEqual(patientsBg.bg, inventoryBg.bg, 'Inventory navbar accent tints background amber');
+  assert.notEqual(inventoryBg.bg, whatsappBg.bg, 'WhatsApp navbar accent tints background green');
+  assert.notEqual(whatsappBg.bg, pricesBg.bg, 'Prices navbar accent tints background indigo');
+
+  // Verify smooth @property ambient color transition under prefers-reduced-motion: no-preference
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await settle();
+  const transitionProp = await page.evaluate(() => getComputedStyle(document.body).transitionProperty);
+  assert.match(transitionProp, /--lumin-ambient-accent/, 'Ambient accent smoothly transitions when motion is enabled');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await settle();
+
+  // Capture tint previews for Patients (violet) and Inventory (amber) against HR cards
+  await bgFor('patients');
+  await page.screenshot({ path: path.join(shots, 'ambient-patients-light.png'), fullPage: true });
+  await bgFor('inventory');
+  await page.screenshot({ path: path.join(shots, 'ambient-inventory-light.png'), fullPage: true });
 
   // Restore Clinic Management active for HR screenshots
   await bgFor('clinic-management');

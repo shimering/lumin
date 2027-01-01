@@ -110,7 +110,7 @@
   <script src="lumin-clinical-actions.js?v=15"></script>
   <link rel="stylesheet" href="lumin-chart-dates.css?v=2" />
   <script src="lumin-media-teeth.js?v=2"></script>
-  <script src="lumin-nav-motion.js?v=4"></script>
+  <script src="lumin-nav-motion.js?v=5"></script>
   <script src="lumin-mobile-nav.js?v=6"></script>
   <script src="lumin-appointment-status.js?v=2"></script>
   <script src="lumin-appointment-operations.js?v=3"></script>
@@ -5674,9 +5674,9 @@
   <link rel="stylesheet" href="lumin-appointment-details.css?v=2" />
   <link rel="stylesheet" href="lumin-patients.css?v=4" />
   <link rel="stylesheet" href="lumin-finance-sync.css?v=2" />
-  <link rel="stylesheet" href="lumin-mobile-nav.css?v=6" />
-  <link rel="stylesheet" href="lumin-nav-motion.css?v=4" />
-  <link rel="stylesheet" href="lumin-glass-surface.css?v=1" />
+  <link rel="stylesheet" href="lumin-mobile-nav.css?v=7" />
+  <link rel="stylesheet" href="lumin-nav-motion.css?v=5" />
+  <link rel="stylesheet" href="lumin-glass-surface.css?v=2" />
   <link rel="stylesheet" href="lumin-hr.css?v=1" />
   <link rel="stylesheet" href="lumin-chart-media.css?v=9" />
   <link rel="stylesheet" href="lumin-xray-rotation.css?v=1" />
@@ -31460,7 +31460,7 @@
       }
 
       // Synchronously update navigation rail & mobile bottom bar highlights immediately (zero delay)
-      const primaryNavTarget = ['invoices', 'patient-profile', 'payments', 'loyalty', 'patient-appointments', 'patient-prescriptions', 'patient-quotations', 'patient-consents', 'patient-media', 'patient-scans'].includes(viewName)
+      const primaryNavTarget = ['chart', 'invoices', 'patient-profile', 'payments', 'loyalty', 'patient-appointments', 'patient-prescriptions', 'patient-quotations', 'patient-consents', 'patient-media', 'patient-scans'].includes(viewName)
         ? 'patients'
         : viewName;
       const activeNavClass = 'flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition bg-white text-blue-700 shadow-xs';
