@@ -1,9 +1,9 @@
-/* Phone-only floating surfaces. Tablet and desktop keep their existing navigation. */
+/* Phone-only floating Liquid Glass dock matching Lumin iPad SwiftUI colors & motion. */
 #lumin-mobile-nav { display: none; }
 @media (max-width: 1023px) {
   html.lumin-phone-nav { --mobile-nav-height: calc((76px + max(12px, env(safe-area-inset-bottom))) / var(--lumin-app-scale, 1)); }
   html.lumin-phone-nav body #app-shell #app-primary-nav { display: none !important; }
-  #lumin-mobile-nav {
+  html.lumin-phone-nav #lumin-mobile-nav {
     --lumin-mobile-nav-scale: 1;
     --nav-safe-bottom: env(safe-area-inset-bottom, 0px);
     --nav-safe-left: env(safe-area-inset-left, 0px);
@@ -19,12 +19,11 @@
   }
   #lumin-mobile-nav[hidden], #lumin-mobile-nav [hidden] { display: none !important; }
   .lumin-mobile-nav-bar, .lumin-mobile-nav-menu {
-    /* Opaque gradients preserve elevation without filtering the scrolling page. */
-    background: linear-gradient(145deg, #ffffff, #f1f5f9);
-    border: 1px solid rgba(255, 255, 255, .8);
-    box-shadow: 0 8px 32px rgba(30, 41, 59, .12), inset 0 1px 0 rgba(255, 255, 255, .7);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
   .lumin-mobile-nav-bar {
     display: flex;
@@ -41,11 +40,11 @@
     color: inherit;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+    transition: background-color 150ms ease-out, color 180ms ease-out, transform 150ms ease-out;
   }
-  #lumin-mobile-nav button:hover { background: rgba(148, 163, 184, .12); color: #334155; }
-  #lumin-mobile-nav button:active { transform: scale(.98); }
-  #lumin-mobile-nav button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  #lumin-mobile-nav button:hover { background: rgba(15, 23, 42, 0.05); color: #0f172a; }
+  #lumin-mobile-nav button:active { transform: scale(.96); }
+  #lumin-mobile-nav button:focus-visible { outline: 2px solid var(--nav-accent, #2563eb); outline-offset: 2px; }
   #lumin-mobile-nav button:disabled { opacity: .5; pointer-events: none; }
   #lumin-mobile-nav .lumin-mobile-nav-button {
     position: relative;
@@ -61,26 +60,79 @@
     background: transparent;
     border-radius: calc(22px / var(--lumin-mobile-nav-scale));
   }
-  #lumin-mobile-nav svg { width: calc(21px / var(--lumin-mobile-nav-scale)); height: calc(21px / var(--lumin-mobile-nav-scale)); flex: none; stroke-width: 1.8; }
-  .lumin-mobile-nav-button > span:not(.lumin-mobile-nav-badge) { font-size: calc(10px / var(--lumin-mobile-nav-scale)); line-height: 1.2; font-weight: 600; white-space: nowrap; }
-  #lumin-mobile-nav button[aria-current="page"] { background: rgba(37, 99, 235, .1); color: #2563eb; }
-  #lumin-mobile-nav .lumin-mobile-nav-create { background: rgba(37, 99, 235, .07); color: #2563eb; }
-  #lumin-mobile-nav .lumin-mobile-nav-create[aria-expanded="true"] { background: rgba(37, 99, 235, .16); }
-  body.lumin-raised #lumin-mobile-nav button[aria-current="page"],
-  body.lumin-raised #lumin-mobile-nav .lumin-mobile-nav-create {
-    color: hsl(var(--lumin-hue, 215) calc(72% * var(--lumin-chroma, 1)) 46%);
-    background: hsl(var(--lumin-hue, 215) calc(80% * var(--lumin-chroma, 1)) 58% / .1);
+  #lumin-mobile-nav svg,
+  #lumin-mobile-nav .lumin-tooth-glyph {
+    width: calc(21px / var(--lumin-mobile-nav-scale));
+    height: calc(21px / var(--lumin-mobile-nav-scale));
+    flex: none;
+    stroke-width: 1.85;
   }
+  #lumin-mobile-nav button[aria-current="page"] svg,
+  #lumin-mobile-nav button[aria-current="page"] .lumin-tooth-glyph {
+    stroke-width: 2.15;
+  }
+  .lumin-mobile-nav-button > span:not(.lumin-mobile-nav-badge) {
+    font-size: calc(10px / var(--lumin-mobile-nav-scale));
+    line-height: 1.2;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  /* Per-section accent colors matching Lumin iPad SwiftUI */
+  #lumin-mobile-nav button[aria-current="page"] {
+    background: rgba(var(--nav-accent-rgb, 37, 99, 235), 0.14);
+    color: var(--nav-accent, #2563EB);
+  }
+  #lumin-mobile-nav button[data-nav-view="dashboard"][aria-current="page"],
+  #lumin-mobile-nav button[data-nav-accent-view="dashboard"][aria-current="page"] { color: #2563EB; }
+  #lumin-mobile-nav button[data-nav-view="patients"][aria-current="page"],
+  #lumin-mobile-nav button[data-nav-accent-view="patients"][aria-current="page"] { color: #7C3AED; }
+  #lumin-mobile-nav button[data-nav-view="appointments"][aria-current="page"],
+  #lumin-mobile-nav button[data-nav-accent-view="appointments"][aria-current="page"] { color: #0EA5E9; }
+  #lumin-mobile-nav button[data-nav-view="whatsapp"][aria-current="page"],
+  #lumin-mobile-nav button[data-nav-accent-view="whatsapp"][aria-current="page"] { color: #16A34A; }
+  #lumin-mobile-nav button[data-nav-view="clinic-management"][aria-current="page"],
+  #lumin-mobile-nav button[data-nav-accent-view="clinic-management"][aria-current="page"] { color: #0F766E; }
+  #lumin-mobile-nav button[data-nav-view="prices"][aria-current="page"],
+  #lumin-mobile-nav button[data-nav-accent-view="prices"][aria-current="page"] { color: #6366F1; }
+  #lumin-mobile-nav button[data-nav-view="admin"][aria-current="page"],
+  #lumin-mobile-nav button[data-nav-accent-view="admin"][aria-current="page"] { color: #0F172A; }
+  #lumin-mobile-nav button[data-nav-view="settings"][aria-current="page"],
+  #lumin-mobile-nav button[data-nav-accent-view="settings"][aria-current="page"] { color: #64748B; }
+
+  #lumin-mobile-nav .lumin-mobile-nav-create {
+    background: linear-gradient(145deg, #3b82f6, #2563eb);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  }
+  #lumin-mobile-nav .lumin-mobile-nav-create:hover {
+    background: linear-gradient(145deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+  }
+  #lumin-mobile-nav .lumin-mobile-nav-create[aria-expanded="true"] {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    color: #ffffff;
+  }
+
+  /* Raised / Neomorphic theme dock */
+  body.lumin-raised .lumin-mobile-nav-bar,
+  body.lumin-raised .lumin-mobile-nav-menu {
+    background: var(--lumin-face, #eef3fa);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid #ffffff;
+    box-shadow: var(--lumin-raised), 0 14px 30px rgba(15, 23, 42, 0.14);
+  }
+
   .lumin-mobile-nav-badge {
     position: absolute;
     inset-inline-end: calc(4px / var(--lumin-mobile-nav-scale));
-    top: calc(1px / var(--lumin-mobile-nav-scale));
+    top: calc(2px / var(--lumin-mobile-nav-scale));
     padding: calc(2px / var(--lumin-mobile-nav-scale)) calc(4px / var(--lumin-mobile-nav-scale));
     border-radius: 99px;
-    background: #047857;
+    background: #16A34A;
     color: white;
     font-size: calc(9px / var(--lumin-mobile-nav-scale));
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.2;
   }
   .lumin-mobile-nav-menu {
@@ -107,9 +159,39 @@
     font-size: calc(14px / var(--lumin-mobile-nav-scale));
     font-weight: 600;
   }
-  .dark #lumin-mobile-nav { color: #cbd5e1; }
-  .dark .lumin-mobile-nav-bar, .dark .lumin-mobile-nav-menu { background: linear-gradient(145deg, #0f172a, #1e293b); border-color: rgba(148, 163, 184, .22); box-shadow: 0 8px 32px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .05); }
-  .dark #lumin-mobile-nav button:hover { color: #f1f5f9; }
-  html.dark #lumin-mobile-nav button[aria-current="page"], html.dark #lumin-mobile-nav .lumin-mobile-nav-create { color: #93c5fd; background: rgba(96, 165, 250, .16); }
+  #lumin-mobile-nav .lumin-mobile-nav-menu-item[aria-current="page"] {
+    background: rgba(var(--nav-accent-rgb, 37, 99, 235), 0.14);
+  }
+
+  /* Dark Mode glass dock */
+  html.dark #lumin-mobile-nav { color: #94a3b8; }
+  html.dark .lumin-mobile-nav-bar,
+  html.dark .lumin-mobile-nav-menu {
+    background: rgba(15, 23, 42, 0.78);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  html.dark #lumin-mobile-nav button:hover { background: rgba(255, 255, 255, 0.07); color: #f8fafc; }
+  html.dark #lumin-mobile-nav button[data-nav-view="dashboard"][aria-current="page"],
+  html.dark #lumin-mobile-nav button[data-nav-accent-view="dashboard"][aria-current="page"] { color: #3B82F6; }
+  html.dark #lumin-mobile-nav button[data-nav-view="patients"][aria-current="page"],
+  html.dark #lumin-mobile-nav button[data-nav-accent-view="patients"][aria-current="page"] { color: #A78BFA; }
+  html.dark #lumin-mobile-nav button[data-nav-view="appointments"][aria-current="page"],
+  html.dark #lumin-mobile-nav button[data-nav-accent-view="appointments"][aria-current="page"] { color: #38BDF8; }
+  html.dark #lumin-mobile-nav button[data-nav-view="whatsapp"][aria-current="page"],
+  html.dark #lumin-mobile-nav button[data-nav-accent-view="whatsapp"][aria-current="page"] { color: #4ADE80; }
+  html.dark #lumin-mobile-nav button[data-nav-view="clinic-management"][aria-current="page"],
+  html.dark #lumin-mobile-nav button[data-nav-accent-view="clinic-management"][aria-current="page"] { color: #2DD4BF; }
+  html.dark #lumin-mobile-nav button[data-nav-view="prices"][aria-current="page"],
+  html.dark #lumin-mobile-nav button[data-nav-accent-view="prices"][aria-current="page"] { color: #818CF8; }
+  html.dark #lumin-mobile-nav button[data-nav-view="admin"][aria-current="page"],
+  html.dark #lumin-mobile-nav button[data-nav-accent-view="admin"][aria-current="page"] { color: #CBD5E1; }
+  html.dark #lumin-mobile-nav button[data-nav-view="settings"][aria-current="page"],
+  html.dark #lumin-mobile-nav button[data-nav-accent-view="settings"][aria-current="page"] { color: #94A3B8; }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .lumin-mobile-nav-bar, .lumin-mobile-nav-menu { background: rgba(255, 255, 255, 0.94); }
+    html.dark .lumin-mobile-nav-bar, html.dark .lumin-mobile-nav-menu { background: rgba(15, 23, 42, 0.94); }
+  }
   @media (prefers-reduced-motion: reduce) { #lumin-mobile-nav button { transition: none; } }
 }

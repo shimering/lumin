@@ -267,10 +267,7 @@ body.lumin-raised :is(#btn-current-user, #btn-logout) {
       box-shadow: var(--lumin-small-raised);
     }
     body.lumin-raised #app-primary-nav > button[aria-current="page"] {
-      border-color: hsl(var(--lumin-hue) calc(100.0% * var(--lumin-chroma)) 89.4%);
-      background: linear-gradient(145deg, hsl(var(--lumin-hue) calc(100.0% * var(--lumin-chroma)) 76.3%), hsl(var(--lumin-hue) calc(95.8% * var(--lumin-chroma)) 62.5%) 55%, hsl(var(--lumin-hue) calc(83.5% * var(--lumin-chroma)) 57.3%)) !important;
-      color: #ffffff !important;
-      box-shadow: 0 5px 2px hsl(var(--lumin-hue) calc(79.3% * var(--lumin-chroma)) 71.6% / 0.361), 0 10px 15px hsl(var(--lumin-hue) calc(55.7% * var(--lumin-chroma)) 70.8% / 0.502), -4px -4px 10px #ffffff !important;
+      color: var(--nav-accent, hsl(var(--lumin-hue) calc(65.6% * var(--lumin-chroma)) 41.0%)) !important;
     }
     body.lumin-raised #app-primary-nav > button:not(#nav-btn-quick-create):hover,
     body.lumin-raised :is(#btn-current-user, #btn-logout):hover { color: hsl(var(--lumin-hue) calc(65.6% * var(--lumin-chroma)) 41.0%); }
@@ -771,21 +768,21 @@ body.lumin-raised #app-header button:active:not(:disabled) { box-shadow: var(--l
       }
     }
     @media (max-width: 1023px) {
-      body.lumin-raised #app-primary-nav {
+      html.lumin-phone-nav body.lumin-raised #app-primary-nav {
         border-radius: 9999px;
         background: rgba(255, 255, 255, 0.50);
         border: 1px solid rgba(255, 255, 255, 0.45);
         box-shadow: var(--lumin-raised), 0 16px 36px -4px rgba(15, 23, 42, 0.14);
       }
-      body.lumin-raised #app-primary-nav > button {
+      html.lumin-phone-nav body.lumin-raised #app-primary-nav > button {
         border: 0 !important;
         box-shadow: none !important;
         background: transparent !important;
       }
-      body.lumin-raised #app-primary-nav > button[aria-current="page"],
-      body.lumin-raised #app-primary-nav > button.text-blue-700 {
+      html.lumin-phone-nav body.lumin-raised #app-primary-nav > button[aria-current="page"],
+      html.lumin-phone-nav body.lumin-raised #app-primary-nav > button.text-blue-700 {
         border-radius: 9999px !important;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+        box-shadow: none !important;
       }
     }
     @media (max-width: 767px) {
@@ -815,7 +812,6 @@ body.lumin-raised #app-header button { border: 1px solid ButtonText; }
     body.lumin-raised[data-ui-tint="rose"] { --lumin-hue: 335; }
     body.lumin-raised[data-ui-tint="amber"] { --lumin-hue: 35; }
     body.lumin-raised[data-ui-tint="slate"] { --lumin-hue: 215; --lumin-chroma: 0.08; }
-    body.lumin-raised #app-primary-nav > button[aria-current="page"],
     body.lumin-raised #patient-workspace-header .patient-workspace-tabs [data-patient-workspace-tab][aria-selected="true"] {
       background: linear-gradient(145deg, hsl(var(--lumin-hue) calc(70% * var(--lumin-chroma)) 36%), hsl(var(--lumin-hue) calc(68% * var(--lumin-chroma)) 28%)) !important;
       color: #ffffff;

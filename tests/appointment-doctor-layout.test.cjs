@@ -65,9 +65,7 @@ test('partial overlaps reuse columns and touching appointments remain separate g
   }
 });
 
-test('overlapping appointments sit side by side within stable doctor columns across responsive layouts', { skip: !chromium && 'Playwright unavailable' }, async t => {
-  const browser = await chromium.launch({ headless: true, channel: process.env.LUMIN_TEST_BROWSER_CHANNEL || undefined });
-  t.after(() => browser.close());
+async function createAppointmentCalendarPage(browser) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -91,7 +89,8 @@ test('overlapping appointments sit side by side within stable doctor columns acr
     let appointmentVisibleMonth = new Date(2026,9,1), appointmentToday = new Date(2026,9,13);
     let appointmentWeekHourHeight = 96, appointmentWeekNavigationDirection = 0;
     const APPOINTMENT_TIME_STEP = 15, APPOINTMENT_MIN_DURATION = 15, APPOINTMENT_CARD_DRAG_DELAY = 500, APPOINTMENT_RANGE_MOVE_TOLERANCE = 12;
-    const APPOINTMENT_SWIPE_MIN_DISTANCE = 64, APPOINTMENT_SWIPE_AXIS_RATIO = 1.2, APPOINTMENT_WHEEL_IDLE_MS = 120, APPOINTMENT_SWIPE_SETTLE_FALLBACK_MS = 175;
+    const APPOINTMENT_SWIPE_MIN_DISTANCE = 64, APPOINTMENT_SWIPE_AXIS_RATIO = 1.2, APPOINTMENT_WHEEL_AXIS_DISTANCE = 8;
+    const APPOINTMENT_WHEEL_PAGE_IDLE_MS = 85, APPOINTMENT_WHEEL_IDLE_MS = 120, APPOINTMENT_SWIPE_SETTLE_FALLBACK_MS = 175;
     const appointmentDayFormatter = new Intl.DateTimeFormat('en', {dateStyle:'long'}), appointmentCompactDayFormatter = appointmentDayFormatter;
     const appointmentMonthFormatter = new Intl.DateTimeFormat('en', {month:'long', year:'numeric'});
     const appointmentWeekdayFormatter = new Intl.DateTimeFormat('en', {weekday:'short'});
@@ -133,7 +132,7 @@ test('overlapping appointments sit side by side within stable doctor columns acr
       'syncAppointmentDayHorizontalScroll', 'appointmentSwipeSurface', 'appointmentSwipeAnchor',
       'appointmentPeriodDateAtOffset', 'appointmentSwipeOffset', 'appointmentSwipeCanPage', 'renderAppointmentSwipePreview',
       'updateAppointmentSwipeVisual', 'queueAppointmentSwipeVisual', 'resetAppointmentSwipe', 'settleAppointmentSwipe', 'appointmentSwipeIsBusy',
-      'beginAppointmentSwipe', 'trackAppointmentSwipe', 'finishAppointmentSwipe', 'trackAppointmentWheelSwipe', 'setupAppointmentSwipeNavigation',
+      'beginAppointmentSwipe', 'trackAppointmentSwipe', 'finishAppointmentSwipe', 'finishAppointmentWheelSwipe', 'trackAppointmentWheelSwipe', 'setupAppointmentSwipeNavigation',
       'changeAppointmentPeriod', 'sameAppointmentDate', 'appointmentDayIndexFromSaturday', 'appointmentWeekStart', 'appointmentWeekDates',
       'appointmentWeekRangeLabel', 'renderAppointmentWeekTimeline', 'renderAppointmentWeekTimelineContent', 'positionAppointmentWeekScroll',
       'renderAppointmentCalendar', 'renderAppointmentMonthGrid', 'fitAppointmentMonthCards'].map(helper).join('\n')}
@@ -146,6 +145,13 @@ test('overlapping appointments sit side by side within stable doctor columns acr
     setupAppointmentSwipeNavigation();
     renderAppointmentDayTimeline();
   ` });
+  return { page, errors };
+}
+
+test('overlapping appointments sit side by side within stable doctor columns across responsive layouts', { skip: !chromium && 'Playwright unavailable' }, async t => {
+  const browser = await chromium.launch({ headless: true, channel: process.env.LUMIN_TEST_BROWSER_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const { page, errors } = await createAppointmentCalendarPage(browser);
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
   const card = id => page.locator('[data-timeline-appointment-id="' + id + '"]');
 
@@ -342,19 +348,34 @@ test('overlapping appointments sit side by side within stable doctor columns acr
     assert.equal(await preview.count(), 0);
     await page.waitForFunction(() => appointmentSwipeWheel === null);
     await page.mouse.wheel(95, 0);
-    const datesDuringMomentum = await panel.evaluate(el => new Promise(resolve => {
+    const motion = await panel.evaluate(el => new Promise(resolve => {
       const dates = [];
+      const offsets = [];
       const interval = setInterval(() => {
         el.dispatchEvent(new WheelEvent('wheel', {deltaX: 20, bubbles: true, cancelable: true}));
         dates.push(el.dataset.dateKey);
-        if (dates.length === 24) {
+        offsets.push(new DOMMatrix(getComputedStyle(el).transform).m41);
+        if (dates.length === 16) {
+          clearInterval(interval);
+          resolve({dates, offsets});
+        }
+      }, 20);
+    }));
+    assert.ok(motion.dates.every(date => date === source), 'crossing the distance threshold keeps the page under the active swipe');
+    assert.ok(motion.offsets.at(-1) < motion.offsets[0] - 80, 'continued trackpad input keeps moving the preview');
+    const fadedDates = await panel.evaluate(el => new Promise(resolve => {
+      const dates = [];
+      const interval = setInterval(() => {
+        el.dispatchEvent(new WheelEvent('wheel', {deltaX: 1, bubbles:true, cancelable:true}));
+        dates.push(el.dataset.dateKey);
+        if (dates.length === 16) {
           clearInterval(interval);
           resolve(dates);
         }
       }, 20);
     }));
-    assert.ok(datesDuringMomentum.includes('2026-10-14'), 'paging completes before the trackpad stops sending momentum');
-    assert.ok(datesDuringMomentum.every(date => date === source || date === '2026-10-14'), 'one swipe moves exactly one period');
+    assert.ok(fadedDates.includes('2026-10-14'), 'fading momentum does not hold the slide open');
+    assert.ok(fadedDates.every(date => date === source || date === '2026-10-14'), 'momentum moves at most one period');
     assert.equal(await card('tomorrow').count(), 1);
     assert.equal(await preview.count(), 0);
 
@@ -451,5 +472,71 @@ test('overlapping appointments sit side by side within stable doctor columns acr
       await page.screenshot({ path: path.join(process.env.LUMIN_CALENDAR_PREVIEW_DIR, `calendar-${width}-${dir}.png`) });
     }
   }
+  assert.deepEqual(errors, []);
+});
+
+test('calendar owns sideways wheel input from its first packet without stealing vertical scrolling', { skip: !chromium && 'Playwright unavailable' }, async t => {
+  const engine = process.env.LUMIN_TEST_WHEEL_ENGINE || 'chromium';
+  const browser = await require('playwright')[engine].launch({
+    headless: true,
+    channel: engine === 'chromium' ? process.env.LUMIN_TEST_BROWSER_CHANNEL || undefined : undefined
+  });
+  t.after(() => browser.close());
+  const { page, errors } = await createAppointmentCalendarPage(browser);
+  const panel = page.locator('#appointments-day-timeline-scroll');
+  const preview = page.locator('.appointment-swipe-preview');
+  const wheel = (target, deltaX, deltaY = 0, cancelable = true) => target.evaluate((el, options) => {
+    return !el.dispatchEvent(new WheelEvent('wheel', {bubbles:true, ...options}));
+  }, {deltaX, deltaY, cancelable});
+  const idle = () => page.waitForFunction(() => !appointmentSwipeWheel && !appointmentSwipeSettling
+    && performance.now() >= (appointmentSwipeWheelTail?.until || 0));
+  await page.evaluate(() => { document.getElementById('appointments-day-timeline-scroll').scrollTop = 600; });
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).overscrollBehaviorX), 'none');
+
+  const leadIn = await panel.evaluate(el => new Promise(resolve => {
+    const send = (deltaX, deltaY = 0) =>
+      !el.dispatchEvent(new WheelEvent('wheel', {deltaX, deltaY, bubbles:true, cancelable:true}));
+    const earlyVertical = send(0, 2);
+    const firstHorizontal = send(-36, 3);
+    requestAnimationFrame(() => {
+      const offset = document.querySelector('.appointment-swipe-preview')?.dataset.offset;
+      resolve({earlyVertical, firstHorizontal, offset, commit:send(-44)});
+    });
+  }));
+  assert.deepEqual(leadIn, {earlyVertical:true, firstHorizontal:true, offset:'-1', commit:true});
+  await idle();
+  assert.equal(await panel.getAttribute('data-date-key'), '2026-10-12');
+
+  const scrollTop = await panel.evaluate(el => el.scrollTop);
+  assert.equal(await wheel(panel, 12, 60), true, 'diagonal scrolling cannot reach browser Back');
+  assert.equal(await panel.evaluate(el => el.scrollTop), scrollTop + 60);
+  assert.equal(await preview.count(), 0);
+  await idle();
+  assert.equal(await wheel(panel, -90, 0, false), false);
+  await idle();
+  assert.equal(await panel.getAttribute('data-date-key'), '2026-10-12');
+  assert.equal(await wheel(page.locator('#appointments-calendar-toolbar'), -90), false);
+
+  await page.setViewportSize({width:390, height:850});
+  await page.evaluate(() => {
+    appointmentCalendarMode = 'week';
+    renderAppointments();
+  });
+  const week = page.locator('#appointments-week-scroll');
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  const lastColumn = await week.evaluate(el => {
+    el.scrollLeft = el.scrollWidth - el.clientWidth - 45;
+    return el.scrollWidth - el.clientWidth;
+  });
+  assert.ok(lastColumn > 45);
+  const initialWeek = await week.getAttribute('data-week-key');
+  assert.equal(await wheel(week, 75), true, 'wide calendars own horizontal grid scrolling');
+  assert.equal(await week.evaluate(el => el.scrollLeft), lastColumn);
+  assert.equal(await wheel(week, 90), true, 'the same gesture remains owned at the edge');
+  await idle();
+  assert.equal(await week.getAttribute('data-week-key'), initialWeek);
+  assert.equal(await wheel(week, 90), true, 'a fresh swipe at the edge pages the calendar');
+  await idle();
+  assert.notEqual(await week.getAttribute('data-week-key'), initialWeek);
   assert.deepEqual(errors, []);
 });

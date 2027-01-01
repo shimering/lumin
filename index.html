@@ -110,8 +110,8 @@
   <script src="lumin-clinical-actions.js?v=15"></script>
   <link rel="stylesheet" href="lumin-chart-dates.css?v=2" />
   <script src="lumin-media-teeth.js?v=2"></script>
-  <script src="lumin-nav-motion.js?v=1"></script>
-  <script src="lumin-mobile-nav.js?v=3"></script>
+  <script src="lumin-nav-motion.js?v=2"></script>
+  <script src="lumin-mobile-nav.js?v=4"></script>
   <script src="lumin-appointment-status.js?v=2"></script>
   <script src="lumin-appointment-operations.js?v=3"></script>
   <script src="lumin-appointment-details.js?v=4"></script>
@@ -1778,7 +1778,8 @@
     .appointment-day-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .appointment-swipe-surface {
       touch-action: pan-x pan-y;
-      overscroll-behavior-x: contain;
+      overscroll-behavior-x: none;
+      overflow: hidden;
       overflow: clip;
     }
     .appointment-swipe-surface[data-appointment-swipe="day"]:not(.has-horizontal-overflow) { touch-action: pan-y; }
@@ -3104,8 +3105,7 @@
         overflow-y: auto !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
-        overscroll-behavior: contain !important;
-        overscroll-behavior-y: contain !important;
+        overscroll-behavior: none contain !important;
         touch-action: pan-x pan-y !important;
       }
       body.appointments-calendar-active .appointment-swipe-surface:not(.hidden) {
@@ -4118,7 +4118,7 @@
     #appointments-day-timeline-scroll {
       height: var(--appointment-calendar-viewport-height, 34rem) !important;
       max-height: var(--appointment-calendar-viewport-height, 34rem) !important;
-      overscroll-behavior: contain;
+      overscroll-behavior: none contain;
     }
     .appointment-month-scroll {
       overflow: auto;
@@ -4183,7 +4183,6 @@
         max-height: none !important;
         min-height: 0;
         flex: 1 1 auto;
-        overscroll-behavior: contain;
       }
       #appointments-calendar-toolbar {
         order: 2;
@@ -5416,7 +5415,7 @@
       .wa-settings-primary-button { flex: 1 1 0; }
     }
   </style>
-  <link rel="stylesheet" href="lumin-theme.css?v=28" />
+  <link rel="stylesheet" href="lumin-theme.css?v=29" />
   <style id="admin-access-styles">
     .admin-section-nav [role="tab"] { min-height: 2.75rem; flex-shrink: 0; white-space: nowrap; }
     :is(#admin-panel-access, #admin-panel-templates) {
@@ -5742,8 +5741,8 @@
   <link rel="stylesheet" href="lumin-appointment-details.css?v=2" />
   <link rel="stylesheet" href="lumin-patients.css?v=3" />
   <link rel="stylesheet" href="lumin-finance-sync.css?v=2" />
-  <link rel="stylesheet" href="lumin-mobile-nav.css?v=3" />
-  <link rel="stylesheet" href="lumin-nav-motion.css?v=1" />
+  <link rel="stylesheet" href="lumin-mobile-nav.css?v=4" />
+  <link rel="stylesheet" href="lumin-nav-motion.css?v=2" />
   <link rel="stylesheet" href="lumin-chart-media.css?v=9" />
   <link rel="stylesheet" href="lumin-xray-rotation.css?v=1" />
   <link rel="stylesheet" href="lumin-tooth-notes.css?v=5" />
@@ -6027,38 +6026,56 @@
         <div id="clinic-brand-icon" class="bg-blue-600 text-white p-2 rounded-xl shadow-sm">
           <i data-lucide="stethoscope" class="w-5 h-5"></i>
         </div>
-        <div>
+        <div id="clinic-brand-legacy-text">
           <span id="clinic-title" class="text-base font-black text-slate-900 tracking-tight block">Lumin Dental Clinic</span>
           <span id="clinic-subtitle" class="text-[11px] text-slate-400 font-semibold block leading-none">EMR & Realistic Odontogram</span>
         </div>
+        <div id="clinic-brand-expanded" aria-hidden="true">
+          <span id="clinic-brand-mark-box">
+            <svg class="lumin-brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 6 3.6 L 6 20.4 L 19.2 20.4"/></svg>
+          </span>
+          <span id="clinic-brand-short-title">Lumin</span>
+        </div>
+        <button id="rail-toggle-btn" type="button" aria-expanded="false" aria-controls="app-header" aria-label="Expand navigation" title="Expand navigation">
+          <i data-lucide="panel-left" class="rail-icon-expand w-4 h-4" aria-hidden="true"></i>
+          <i data-lucide="chevrons-left" class="rail-icon-collapse w-4 h-4" aria-hidden="true"></i>
+        </button>
       </div>
 
       <!-- Navigation Tabs -->
       <nav id="app-primary-nav" aria-label="Main navigation" class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
-        <button id="nav-btn-dashboard" onclick="switchView('dashboard')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition bg-white text-blue-700 shadow-xs" aria-label="Dashboard" title="Dashboard">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="app-nav-label">Dashboard</span>
+        <button id="nav-btn-dashboard" data-nav-view="dashboard" onclick="switchView('dashboard')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition bg-white text-blue-700 shadow-xs" aria-label="Today" title="Today">
+          <span class="lumin-nav-icon-slot"><i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i></span>
+          <span class="app-nav-text"><span class="app-nav-label">Today</span><span class="app-nav-subtitle">Daily queue & KPIs</span></span>
         </button>
-        <button id="nav-btn-patients" onclick="switchView('patients')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Patients" title="Patients">
-          <i data-lucide="users" class="w-4 h-4"></i><span class="app-nav-label">Patients</span>
+        <button id="nav-btn-patients" data-nav-view="patients" onclick="switchView('patients')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Patients" title="Patients">
+          <span class="lumin-nav-icon-slot"><svg class="lumin-tooth-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 12 3.84 C 17.28 0.96, 21.12 3.84, 20.64 8.16 C 20.16 14.4, 18.72 22.08, 16.32 22.08 C 14.16 22.08, 13.44 15.84, 12 15.84 C 10.56 15.84, 9.84 22.08, 7.68 22.08 C 5.28 22.08, 3.84 14.4, 3.36 8.16 C 2.88 3.84, 6.72 0.96, 12 3.84 Z"/></svg></span>
+          <span class="app-nav-text"><span class="app-nav-label">Patients</span><span class="app-nav-subtitle">Directory & 3D chart</span></span>
         </button>
-        <button id="nav-btn-appointments" onclick="openAppointmentsView()" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Appointments" title="Appointments">
-          <i data-lucide="calendar-days" class="w-4 h-4"></i><span class="app-nav-label">Appointments</span>
+        <button id="nav-btn-appointments" data-nav-view="appointments" onclick="openAppointmentsView()" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Schedule" title="Schedule">
+          <span class="lumin-nav-icon-slot"><i data-lucide="calendar-days" class="w-4 h-4" aria-hidden="true"></i></span>
+          <span class="app-nav-text"><span class="app-nav-label">Schedule</span><span class="app-nav-subtitle">Doctor calendar</span></span>
         </button>
-        <button id="nav-btn-whatsapp" onclick="switchView('whatsapp')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="WhatsApp" title="WhatsApp">
-          <i data-lucide="message-circle" class="w-4 h-4"></i><span class="app-nav-label">WhatsApp</span>
+        <button id="nav-btn-whatsapp" data-nav-view="whatsapp" onclick="switchView('whatsapp')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="WhatsApp" title="WhatsApp">
+          <span class="lumin-nav-icon-slot"><i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i></span>
+          <span class="app-nav-text"><span class="app-nav-label">WhatsApp</span><span class="app-nav-subtitle">Patient messages</span></span>
           <span id="nav-whatsapp-unread-badge" class="hidden rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] font-black text-white"></span>
         </button>
-        <button id="nav-btn-clinic-management" onclick="switchView('clinic-management')" class="hidden flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Clinic Management" title="Clinic Management">
-          <i data-lucide="building-2" class="w-4 h-4"></i><span class="app-nav-label">Clinic Management</span>
+        <button id="nav-btn-clinic-management" data-nav-view="clinic-management" onclick="switchView('clinic-management')" class="hidden flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Clinic" title="Clinic">
+          <span class="lumin-nav-icon-slot"><i data-lucide="trending-up" class="w-4 h-4" aria-hidden="true"></i></span>
+          <span class="app-nav-text"><span class="app-nav-label">Clinic</span><span class="app-nav-subtitle">Cash & overview</span></span>
         </button>
-        <button id="nav-btn-prices" onclick="switchView('prices')" class="hidden flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Prices" title="Prices">
-          <i data-lucide="badge-dollar-sign" class="w-4 h-4"></i><span class="app-nav-label">Prices</span>
+        <button id="nav-btn-prices" data-nav-view="prices" onclick="switchView('prices')" class="hidden flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Prices" title="Prices">
+          <span class="lumin-nav-icon-slot"><i data-lucide="tag" class="w-4 h-4" aria-hidden="true"></i></span>
+          <span class="app-nav-text"><span class="app-nav-label">Prices</span><span class="app-nav-subtitle">Clinic fee schedule</span></span>
         </button>
-        <button id="nav-btn-admin" onclick="switchView('admin')" class="hidden flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Admin" title="Admin">
-          <i data-lucide="shield-check" class="w-4 h-4"></i><span class="app-nav-label">Admin</span>
+        <button id="nav-btn-admin" data-nav-view="admin" onclick="switchView('admin')" class="hidden flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Admin" title="Admin">
+          <span class="lumin-nav-icon-slot"><i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i></span>
+          <span class="app-nav-text"><span class="app-nav-label">Admin</span><span class="app-nav-subtitle">Access & clinic setup</span></span>
         </button>
-        <button id="nav-btn-settings" onclick="switchView('settings')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="My Settings" title="My Settings">
-          <i data-lucide="settings" class="w-4 h-4"></i><span class="app-nav-label">My Settings</span>
+        <button id="nav-btn-settings" data-nav-view="settings" onclick="switchView('settings')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900" aria-label="Settings" title="Settings">
+          <span class="lumin-nav-icon-slot"><i data-lucide="sliders-horizontal" class="w-4 h-4" aria-hidden="true"></i></span>
+          <span class="app-nav-text"><span class="app-nav-label">Settings</span><span class="app-nav-subtitle">Theme & security</span></span>
         </button>
         <button id="nav-btn-quick-create" type="button" onclick="toggleQuickCreateMenu(this)" class="nav-btn-quick-create" aria-label="Quick actions" aria-haspopup="menu" aria-expanded="false" title="Quick actions">
           <i data-lucide="plus" class="nav-btn-quick-create-icon w-5 h-5"></i>
@@ -6076,11 +6093,13 @@
           <span id="btn-new-patient-label">New</span>
         </button>
         <button id="btn-current-user" type="button" onclick="LuminAccounts.open(this)" class="items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition" aria-label="Switch accounts" aria-haspopup="dialog" aria-expanded="false">
+          <span id="current-user-avatar" class="lumin-rail-avatar" aria-hidden="true">L</span>
           <i data-lucide="circle-user-round" class="h-4 w-4"></i>
           <span id="current-user-details">
             <span id="current-user-name" class="block max-w-36 truncate text-xs font-black text-slate-700"></span>
             <span id="current-user-role" class="block max-w-36 truncate text-[10px] font-bold text-slate-400"></span>
           </span>
+          <i data-lucide="chevrons-up-down" class="lumin-rail-user-chevron w-3.5 h-3.5" aria-hidden="true"></i>
         </button>
         <button id="btn-logout" type="button" onclick="handleLogout()" class="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800" aria-label="Sign out">
           <i data-lucide="log-out" class="h-4 w-4"></i>
@@ -10826,6 +10845,8 @@
     const APPOINTMENT_MIN_DURATION = 15;
     const APPOINTMENT_SWIPE_MIN_DISTANCE = 64;
     const APPOINTMENT_SWIPE_AXIS_RATIO = 1.2;
+    const APPOINTMENT_WHEEL_AXIS_DISTANCE = 8;
+    const APPOINTMENT_WHEEL_PAGE_IDLE_MS = 85;
     const APPOINTMENT_WHEEL_IDLE_MS = 120;
     const APPOINTMENT_SWIPE_SETTLE_FALLBACK_MS = 175;
     const APPOINTMENT_RANGE_LONG_PRESS_DELAY = 450;
@@ -12725,6 +12746,12 @@
       });
     }
 
+    function isPhoneNavViewport() {
+      return window.LuminMobileNav?.isPhone
+        ? window.LuminMobileNav.isPhone()
+        : window.matchMedia('(max-width: 767px)').matches;
+    }
+
     function syncNavMountLocation() {
       const nav = document.getElementById('app-primary-nav');
       const header = document.getElementById('app-header');
@@ -12732,8 +12759,8 @@
       const appShell = document.getElementById('app-shell');
       if (!nav || !headerInner || !appShell || !header) return;
 
-      const isMobile = window.matchMedia('(max-width: 1023px)').matches;
-      if (isMobile) {
+      const isPhone = isPhoneNavViewport();
+      if (isPhone) {
         if (nav.parentElement !== appShell) {
           header.insertAdjacentElement('afterend', nav);
         }
@@ -12747,7 +12774,7 @@
           }
         }
       }
-      if (!isMobile && mobileHeaderOverlayOpen) {
+      if (!isPhone && mobileHeaderOverlayOpen) {
         closeMobileHeaderOverlay();
       }
       mobileNavigation?.refresh();
@@ -12811,7 +12838,7 @@
       const backdrop = document.getElementById('quick-create-backdrop');
       if (!menu) return;
 
-      const isMobile = window.matchMedia('(max-width: 1023px)').matches;
+      const isPhone = isPhoneNavViewport();
       menu.classList.remove('hidden');
       if (backdrop) backdrop.classList.remove('hidden');
 
@@ -12825,8 +12852,8 @@
 
       const isRtl = document.documentElement.dir === 'rtl' || currentUiLanguage === 'ar';
 
-      if (isMobile) {
-        // Mobile / iPad portrait: anchored in the corner right above bottom nav bar
+      if (isPhone) {
+        // Phone: anchored in the corner right above bottom nav dock
         menu.style.top = 'auto';
         menu.style.bottom = 'calc(var(--mobile-nav-height, 5.5rem) + 0.5rem)';
         if (isRtl) {
@@ -12837,7 +12864,7 @@
           menu.style.left = 'auto';
         }
       } else {
-        // Desktop / iPad landscape: anchored beside the trigger button on left rail
+        // Desktop & Tablet: anchored beside the trigger button on the floating left rail
         const trigger = triggerEl || desktopBtn;
         const rect = trigger ? trigger.getBoundingClientRect() : { top: 100, right: 80, left: 0 };
         menu.style.bottom = 'auto';
@@ -12924,6 +12951,18 @@
       if (!canViewFinanceDepts() && activeFinanceTab === 'depts') activeFinanceTab = 'invoices';
       document.getElementById('current-user-name').textContent = currentUserAccess.fullName;
       document.getElementById('current-user-role').textContent = currentUserAccess.roleName;
+      const userAvatar = document.getElementById('current-user-avatar');
+      const userBtn = document.getElementById('btn-current-user');
+      if (userAvatar) {
+        const displayName = (currentUserAccess.fullName || 'L').trim();
+        userAvatar.textContent = displayName ? displayName.charAt(0).toUpperCase() : 'L';
+      }
+      if (userBtn) {
+        const avatarColor = currentUserAccess.appointmentColor || '#2563EB';
+        userBtn.style.setProperty('--lumin-avatar-color', avatarColor);
+        userBtn.dataset.userColor = avatarColor;
+      }
+      window.LuminNavRail?.instance?.syncLabels?.();
       document.getElementById('settings-user-name').textContent = currentUserAccess.fullName;
       document.getElementById('settings-login-name').textContent = currentUserAccess.loginName;
       document.getElementById('settings-user-email').textContent = currentUserAccess.email;
@@ -34335,9 +34374,12 @@
     }
 
     function mobileViewContentBottom(appShell, viewportBottom) {
-      const mobileNav = window.LuminMobileNav?.isPhone()
-        ? document.getElementById('lumin-mobile-nav')
-        : document.getElementById('app-primary-nav');
+      const isPhone = typeof isPhoneNavViewport === 'function'
+        ? isPhoneNavViewport()
+        : Boolean(window.LuminMobileNav?.isPhone?.());
+      if (!isPhone) return viewportBottom - 8;
+
+      const mobileNav = document.getElementById('lumin-mobile-nav');
       const navRect = mobileNav?.getBoundingClientRect();
       const navIsVisible = mobileNav
         && getComputedStyle(mobileNav).display !== 'none'
@@ -39101,7 +39143,7 @@
     function beginAppointmentSwipe(event) {
       const surface = event.currentTarget;
       const mode = surface.dataset.appointmentSwipe;
-      if (mode !== appointmentCalendarMode || appointmentSwipeSettling || appointmentSwipeWheel?.horizontal || appointmentSwipeIsBusy()) return;
+      if (mode !== appointmentCalendarMode || appointmentSwipeSettling || appointmentSwipeWheel?.axis === 'page' || appointmentSwipeIsBusy()) return;
 
       const isTouch = event.type === 'touchstart';
       if (isTouch && event.touches.length !== 1) {
@@ -39172,6 +39214,24 @@
       settleAppointmentSwipe(gesture, commit ? appointmentSwipeOffset(deltaX) : 0);
     }
 
+    function finishAppointmentWheelSwipe(gesture) {
+      window.clearTimeout(gesture.timer);
+      appointmentSwipeWheel = null;
+      if (gesture.axis === 'page') {
+        const offset = Math.abs(gesture.deltaX) >= APPOINTMENT_SWIPE_MIN_DISTANCE ? appointmentSwipeOffset(gesture.deltaX) : 0;
+        if (offset) {
+          appointmentSwipeWheelTail = {
+            surface: gesture.surface,
+            direction: -Math.sign(gesture.deltaX),
+            until: performance.now() + APPOINTMENT_WHEEL_IDLE_MS
+          };
+        }
+        settleAppointmentSwipe(gesture, offset);
+      } else if (!gesture.axis && gesture.claimed) {
+        gesture.panel.scrollTop += gesture.deltaY;
+      }
+    }
+
     function trackAppointmentWheelSwipe(event) {
       const surface = event.currentTarget;
       const mode = surface.dataset.appointmentSwipe;
@@ -39180,46 +39240,79 @@
         || (!event.deltaX && !event.deltaY)) return;
 
       const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY) * APPOINTMENT_SWIPE_AXIS_RATIO;
+      const panel = surface.querySelector('.appointment-swipe-panel');
+      const deltaMode = event.deltaMode;
+      const deltaX = event.deltaX * (deltaMode === 1 ? 16 : deltaMode === 2 ? panel.clientWidth : 1);
+      const deltaY = event.deltaY * (deltaMode === 1 ? 16 : deltaMode === 2 ? panel.clientHeight : 1);
       const now = performance.now();
       const tail = appointmentSwipeWheelTail;
-      if (horizontal && tail?.surface === surface && (now < tail.until || appointmentSwipeSettling?.surface === surface)) {
-        if (event.cancelable) event.preventDefault();
-        tail.until = now + APPOINTMENT_WHEEL_IDLE_MS;
+      const reversing = horizontal && Math.sign(deltaX) !== tail?.direction && Math.abs(deltaX) >= APPOINTMENT_WHEEL_AXIS_DISTANCE;
+      const consumingTail = tail?.surface === surface
+        && (appointmentSwipeSettling?.surface === surface || (now < tail.until && !reversing));
+      if (appointmentSwipeSettling || consumingTail) {
+        if (deltaX && event.cancelable) {
+          event.preventDefault();
+          if (!horizontal) panel.scrollTop += deltaY;
+        }
+        if (consumingTail && horizontal && Math.abs(deltaX) >= APPOINTMENT_WHEEL_AXIS_DISTANCE / 2) {
+          tail.until = now + APPOINTMENT_WHEEL_IDLE_MS;
+        }
         return;
       }
-      if (appointmentSwipeSettling) {
-        if (horizontal && event.cancelable) event.preventDefault();
-        return;
-      }
-      const panel = surface.querySelector('.appointment-swipe-panel');
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? panel.clientWidth : 1;
-      const deltaX = -event.deltaX * unit;
-      appointmentSwipeWheel ??= {
-        mode, surface, anchor: appointmentSwipeAnchor(mode), deltaX: 0,
-        horizontal: horizontal && event.cancelable && appointmentSwipeCanPage(panel, deltaX)
+
+      const gesture = appointmentSwipeWheel ??= {
+        mode, surface, panel, anchor: appointmentSwipeAnchor(mode), axis: null, deltaX: 0, deltaY: 0, peakDeltaX: 0
       };
+      // Safari can hand the wheel sequence to browser history on its first uncanceled sideways event.
+      const intercepted = event.cancelable && (deltaX !== 0 || gesture.claimed
+        || (!gesture.axis && Math.abs(deltaY) < APPOINTMENT_WHEEL_AXIS_DISTANCE));
+      if (intercepted) {
+        event.preventDefault();
+        gesture.claimed = true;
+        gesture.deltaX -= deltaX;
+        gesture.deltaY += deltaY;
+        gesture.peakDeltaX = Math.max(gesture.peakDeltaX, Math.abs(deltaX));
+      }
 
-      const gesture = appointmentSwipeWheel;
-      window.clearTimeout(gesture.timer);
-      gesture.timer = window.setTimeout(() => {
-        appointmentSwipeWheel = null;
-        if (gesture.horizontal) settleAppointmentSwipe(gesture, 0);
-      }, APPOINTMENT_WHEEL_IDLE_MS);
-      if (!gesture.horizontal) return;
+      if (!gesture.axis) {
+        const x = Math.abs(gesture.deltaX);
+        const y = Math.abs(gesture.deltaY);
+        if (!intercepted) {
+          gesture.axis = 'vertical';
+        } else if (x >= APPOINTMENT_WHEEL_AXIS_DISTANCE && x > y * APPOINTMENT_SWIPE_AXIS_RATIO) {
+          gesture.axis = appointmentSwipeCanPage(panel, gesture.deltaX) ? 'page' : 'grid';
+        } else if (y >= APPOINTMENT_WHEEL_AXIS_DISTANCE
+          && (y > x * APPOINTMENT_SWIPE_AXIS_RATIO || Math.max(x, y) >= APPOINTMENT_WHEEL_AXIS_DISTANCE * 2)) {
+          gesture.axis = 'vertical';
+        }
+      }
+      // A fast swipe can trail off into many one-pixel momentum events on Safari.
+      const fadingMomentum = gesture.axis === 'page' && gesture.peakDeltaX >= APPOINTMENT_WHEEL_AXIS_DISTANCE * 2
+        && Math.abs(gesture.deltaX) >= APPOINTMENT_SWIPE_MIN_DISTANCE
+        && Math.abs(deltaX) < 3 && Math.sign(deltaX) === -Math.sign(gesture.deltaX);
+      if (!fadingMomentum || !gesture.timer) {
+        window.clearTimeout(gesture.timer);
+        const idleMs = gesture.axis === 'page' ? APPOINTMENT_WHEEL_PAGE_IDLE_MS : APPOINTMENT_WHEEL_IDLE_MS;
+        gesture.timer = window.setTimeout(() => finishAppointmentWheelSwipe(gesture), idleMs);
+      }
+      if (!intercepted || !gesture.axis) return;
 
-      event.preventDefault();
-      const distance = gesture.deltaX + deltaX;
-      if (Math.abs(distance) < APPOINTMENT_SWIPE_MIN_DISTANCE) {
-        queueAppointmentSwipeVisual(gesture, distance);
+      if (gesture.axis === 'vertical') {
+        const pixels = Math.trunc(gesture.deltaY);
+        panel.scrollTop += pixels;
+        gesture.deltaY -= pixels;
+        return;
+      }
+      if (gesture.axis === 'grid') {
+        const pixels = Math.trunc(gesture.deltaX);
+        panel.scrollLeft -= pixels;
+        gesture.deltaX -= pixels;
         return;
       }
 
-      // Start paging on a deliberate swipe and consume the rest of its trackpad momentum.
-      window.clearTimeout(gesture.timer);
-      appointmentSwipeWheel = null;
-      appointmentSwipeWheelTail = { surface, until: now + APPOINTMENT_WHEEL_IDLE_MS };
-      gesture.deltaX = distance;
-      settleAppointmentSwipe(gesture, appointmentSwipeOffset(distance));
+      // Keep the preview under the trackpad while wheel input is arriving.
+      if (gesture.width && Math.abs(gesture.deltaX) >= gesture.width * gesture.scale) finishAppointmentWheelSwipe(gesture);
+      else queueAppointmentSwipeVisual(gesture, gesture.deltaX);
     }
 
     function setupAppointmentSwipeNavigation() {
@@ -39237,7 +39330,7 @@
         surface.addEventListener('touchmove', trackAppointmentSwipe, { passive: false });
         surface.addEventListener('touchend', finishAppointmentSwipe, { passive: false });
         surface.addEventListener('touchcancel', finishAppointmentSwipe, { passive: false });
-        surface.addEventListener('wheel', trackAppointmentWheelSwipe, { passive: false });
+        surface.addEventListener('wheel', trackAppointmentWheelSwipe, { capture: true, passive: false });
       });
     }
 

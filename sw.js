@@ -1,4 +1,4 @@
-const LUMIN_CACHE = "lumin-dental-shell-v323";
+const LUMIN_CACHE = "lumin-dental-shell-v324";
 const LUMIN_SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -34,7 +34,7 @@ const LUMIN_SHELL = [
   "/lumin-dates.js?v=3",
   "/lumin-dates.css?v=1",
   "/lumin-loading.css?v=1",
-  "/lumin-theme.css?v=28",
+  "/lumin-theme.css?v=29",
   "/lumin-backgrounds.css?v=1",
   "/lumin-dashboard-motion.js?v=3",
   "/lumin-dashboard-motion.css?v=2",
@@ -132,10 +132,10 @@ const LUMIN_SHELL = [
   "/lumin-media-teeth.js?v=2",
   "/lumin-media-teeth.css?v=1",
   "/lumin-patients.css?v=3",
-  "/lumin-nav-motion.js?v=1",
-  "/lumin-nav-motion.css?v=1",
-  "/lumin-mobile-nav.js?v=3",
-  "/lumin-mobile-nav.css?v=3",
+  "/lumin-nav-motion.js?v=2",
+  "/lumin-nav-motion.css?v=2",
+  "/lumin-mobile-nav.js?v=4",
+  "/lumin-mobile-nav.css?v=4",
   "/vendor/lucide.min.js",
   "/vendor/supabase.js"
 ];

@@ -1,15 +1,15 @@
-/* A phone-only dock, independent of page containers and the tablet/desktop rail. */
+/* A phone-only floating Liquid Glass dock styled to match the Lumin iPad SwiftUI rail. */
 (function () {
   'use strict';
   const destinations = [
-    ['dashboard', 'layout-dashboard', 'Home', 'الرئيسية', 'Dashboard'],
-    ['patients', 'users', 'Patients', 'المرضى', 'Patients'],
-    ['appointments', 'calendar-days', 'Bookings', 'المواعيد', 'Appointments'],
+    ['dashboard', 'layout-dashboard', 'Today', 'اليوم', 'Dashboard'],
+    ['patients', 'tooth', 'Patients', 'المرضى', 'Patients'],
+    ['appointments', 'calendar-days', 'Schedule', 'المواعيد', 'Appointments'],
     ['whatsapp', 'message-circle', 'Chats', 'المحادثات', 'WhatsApp'],
-    ['clinic-management', 'building-2', 'Clinic Management', 'إدارة العيادة'],
-    ['prices', 'badge-dollar-sign', 'Prices', 'الأسعار'],
-    ['admin', 'shield-check', 'Admin', 'الإدارة'],
-    ['settings', 'settings', 'My Settings', 'إعداداتي']
+    ['clinic-management', 'trending-up', 'Clinic', 'العيادة', 'Clinic Management'],
+    ['prices', 'tag', 'Prices', 'الأسعار', 'Prices'],
+    ['admin', 'shield-check', 'Admin', 'الإدارة', 'Admin'],
+    ['settings', 'sliders-horizontal', 'Settings', 'الإعدادات', 'My Settings']
   ];
 
   function isPhone() {
@@ -18,6 +18,14 @@
     if (ipad || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return false;
     return window.matchMedia('(max-width: 767px)').matches
       || (window.matchMedia('(max-width: 1023px)').matches && /iPhone|iPod|Android.*Mobile/i.test(ua));
+  }
+
+  function iconMarkup(iconName) {
+    if (iconName === 'tooth') {
+      return window.LuminNavTheme?.TOOTH_GLYPH_SVG
+        || '<svg class="lumin-tooth-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 12 3.84 C 17.28 0.96, 21.12 3.84, 20.64 8.16 C 20.16 14.4, 18.72 22.08, 16.32 22.08 C 14.16 22.08, 13.44 15.84, 12 15.84 C 10.56 15.84, 9.84 22.08, 7.68 22.08 C 5.28 22.08, 3.84 14.4, 3.36 8.16 C 2.88 3.84, 6.72 0.96, 12 3.84 Z"/></svg>';
+    }
+    return '<i data-lucide="' + iconName + '" aria-hidden="true"></i>';
   }
 
   function create(options) {
@@ -31,7 +39,7 @@
     const menu = dock.lastElementChild;
     const highlight = window.LuminNavHighlight?.create(bar);
     menu.setAttribute('role', 'group');
-    let frame = 0, snapshot = '', geometry = '', menuOpen = false, activeView = '';
+    let frame = 0, snapshot = '', geometry = '', menuOpen = false, activeView = '', rendering = false;
     let keyboardBaselineWidth = innerWidth, keyboardBaselineHeight = innerHeight;
 
     function closeMenu(returnFocus = false) {
@@ -46,11 +54,12 @@
       const el = document.createElement('button');
       el.type = 'button';
       el.dataset.view = item[0];
+      el.dataset.navView = item[0];
       el.id = 'mobile-nav-' + item[0];
       el.className = inMenu ? 'lumin-mobile-nav-menu-item' : 'lumin-mobile-nav-button';
       el.setAttribute('aria-label', ar ? item[3] : (item[4] || item[2]));
       if (active) el.setAttribute('aria-current', 'page');
-      el.innerHTML = '<i data-lucide="' + item[1] + '" aria-hidden="true"></i><span></span>';
+      el.innerHTML = iconMarkup(item[1]) + '<span></span>';
       el.lastElementChild.textContent = ar ? item[3] : item[2];
       return el;
     }
@@ -72,45 +81,66 @@
       if (snapshot === next) return;
       snapshot = next;
       const focused = dock.contains(document.activeElement) ? document.activeElement.id : '';
-      bar.replaceChildren(...(highlight ? [highlight.element] : []));
-      menu.replaceChildren();
-      dock.dir = ar ? 'rtl' : 'ltr';
-      dock.setAttribute('aria-label', ar ? 'التنقل الرئيسي' : 'Main navigation');
-      menu.setAttribute('aria-label', ar ? 'المزيد من الصفحات' : 'More pages');
-      for (const item of permitted) {
-        const inMenu = destinations.indexOf(item) >= 4;
-        const el = button(item, ar, active === item[0], inMenu);
-        if (item[0] === 'whatsapp' && unread) {
-          const badge = document.createElement('span');
-          badge.className = 'lumin-mobile-nav-badge';
-          badge.textContent = unread;
-          el.appendChild(badge);
-          el.setAttribute('aria-label', (ar ? 'واتساب، غير مقروءة: ' : 'WhatsApp, unread: ') + unread);
+      rendering = true;
+      try {
+        if (highlight) {
+          while (bar.firstChild) {
+            if (bar.firstChild === highlight.element) {
+              if (bar.firstChild.nextSibling) bar.firstChild.nextSibling.remove();
+              else break;
+            } else {
+              bar.firstChild.remove();
+            }
+          }
+          if (highlight.element.parentNode !== bar) bar.prepend(highlight.element);
+        } else {
+          bar.replaceChildren();
         }
-        (inMenu ? menu : bar).appendChild(el);
+        menu.replaceChildren();
+        dock.dir = ar ? 'rtl' : 'ltr';
+        dock.setAttribute('aria-label', ar ? 'التنقل الرئيسي' : 'Main navigation');
+        menu.setAttribute('aria-label', ar ? 'المزيد من الصفحات' : 'More pages');
+        for (const item of permitted) {
+          const inMenu = destinations.indexOf(item) >= 4;
+          const el = button(item, ar, active === item[0], inMenu);
+          if (item[0] === 'whatsapp' && unread) {
+            const badge = document.createElement('span');
+            badge.className = 'lumin-mobile-nav-badge';
+            badge.textContent = unread;
+            el.appendChild(badge);
+            el.setAttribute('aria-label', (ar ? 'واتساب، غير مقروءة: ' : 'WhatsApp, unread: ') + unread);
+          }
+          (inMenu ? menu : bar).appendChild(el);
+        }
+        if (menu.childElementCount) {
+          const overflowActive = permitted.some(item => destinations.indexOf(item) >= 4 && item[0] === active);
+          const more = button(['more', 'ellipsis', 'More', 'المزيد'], ar, overflowActive);
+          delete more.dataset.view;
+          more.dataset.more = '';
+          if (overflowActive) more.dataset.navAccentView = active;
+          more.setAttribute('aria-controls', menu.id);
+          more.setAttribute('aria-expanded', String(menuOpen));
+          bar.appendChild(more);
+        } else closeMenu();
+        if (quick) {
+          const add = button(['new', 'plus', 'New', 'جديد', 'Quick actions'], ar, false);
+          delete add.dataset.view;
+          delete add.dataset.navView;
+          add.dataset.quick = '';
+          add.classList.add('lumin-mobile-nav-create');
+          add.setAttribute('aria-haspopup', 'menu');
+          add.setAttribute('aria-expanded', String(expanded));
+          bar.appendChild(add);
+        }
+        if (window.lucide) window.lucide.createIcons();
+        if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
+      } finally {
+        rendering = false;
       }
-      if (menu.childElementCount) {
-        const more = button(['more', 'ellipsis', 'More', 'المزيد'], ar, permitted.some(item => destinations.indexOf(item) >= 4 && item[0] === active));
-        delete more.dataset.view;
-        more.dataset.more = '';
-        more.setAttribute('aria-controls', menu.id);
-        more.setAttribute('aria-expanded', String(menuOpen));
-        bar.appendChild(more);
-      } else closeMenu();
-      if (quick) {
-        const add = button(['new', 'plus', 'New', 'جديد', 'Quick actions'], ar, false);
-        delete add.dataset.view;
-        add.dataset.quick = '';
-        add.classList.add('lumin-mobile-nav-create');
-        add.setAttribute('aria-haspopup', 'menu');
-        add.setAttribute('aria-expanded', String(expanded));
-        bar.appendChild(add);
-      }
-      if (window.lucide) window.lucide.createIcons();
-      if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
     }
 
     function measure() {
+      if (rendering) return;
       const phone = isPhone();
       root.classList.toggle('lumin-phone-nav', phone);
       const zoom = Number.parseFloat(getComputedStyle(root).zoom) || 1;
