@@ -24,7 +24,7 @@ This repository contains **Lumin**, a modern clinical dental practice management
   - **Finance, Billing & Quotations**: `lumin-accounts.*`, `lumin-cash-flow.*`, `lumin-finance-sync.*`, `lumin-invoice-cards.*`, `lumin-quotations.*`, `lumin-quotation-*.js`, `lumin-loyalty.js`, `lumin-prescription-pages.mjs`
   - **Consents**: `lumin-consents.*`, `lumin-consent-{document,editor,layout,model,pdf,print,print-view,tables}.*`, `lumin-implant-consent.js`
   - **Inventory & Suppliers**: `lumin-inventory.*`, `lumin-inventory-{images,model,supplier}.js`, `lumin-supplier-list-*.js`
-  - **Clinic, WhatsApp & Storage UI**: `lumin-clinic-management.*`, `lumin-whatsapp-actions.*`, `lumin-storage-sync.*`, `lumin-r2.js`, `lumin-google-drive.*`, `lumin-mobile-nav.*`, `lumin-nav-motion.*`, `lumin-dashboard-motion.*`, `lumin-modal-gestures.js`, `lumin-backgrounds.css`, `lumin-loading.css`
+  - **Clinic, WhatsApp & Storage UI**: `lumin-clinic-management.*`, `lumin-whatsapp-actions.*`, `lumin-storage-sync.*`, `lumin-r2.js`, `lumin-google-drive.*`, `lumin-mobile-nav.*`, `lumin-nav-motion.*`, `lumin-dashboard-motion.*`, `lumin-dashboard-drawer.*`, `lumin-modal-gestures.js`, `lumin-backgrounds.css`, `lumin-loading.css`
 - **Backend & Infra**:
   - **Cloudflare Workers**: `workers/lumin.mjs` (router/entry), `workers/r2-{cloud-sync,inventory,layout,storage}.mjs`
   - **Supabase**: `supabase/migrations/` (SQL schema/RPCs), `supabase/functions/` (`appointment-push`, `google-calendar`, `google-drive`, `hr-attendance-push`, `inventory-images`, `inventory-supplier-view`, `quotation-manage`, `quotation-view`, `whatsapp-webhook`)

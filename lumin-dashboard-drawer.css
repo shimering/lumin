@@ -1,0 +1,971 @@
+/* Lumin iPad (LuminPad AppointmentRowCard) drawer layout, surfaces, and spring motion. */
+
+:root {
+  --lumin-drawer-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --lumin-drawer-grid-ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --lumin-drawer-duration: 280ms;
+  --lumin-drawer-collapse-duration: 220ms;
+  --lumin-drawer-inset-bg: linear-gradient(145deg, #f5f8fd, #edf2fa);
+  --lumin-drawer-inset-border: #dce5f2;
+  --lumin-drawer-hairline: rgba(15, 23, 42, 0.08);
+  --lumin-drawer-overline: #64748b;
+  --lumin-drawer-text: #0f172a;
+  --lumin-drawer-muted: #64748b;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --lumin-drawer-spring: linear(
+      0,
+      0.088 5%,
+      0.273 10%,
+      0.478 15%,
+      0.659 20%,
+      0.8 25%,
+      0.901 30%,
+      0.966 35%,
+      1.003 40%,
+      1.021 45%,
+      1.025 50%,
+      1.021 55%,
+      1.014 60%,
+      1.008 65%,
+      1.003 70%,
+      1 75%,
+      0.999 80%,
+      0.999 85%,
+      1 90%,
+      1 95%,
+      1
+    );
+  }
+}
+
+body.lumin-raised {
+  --lumin-drawer-inset-bg: linear-gradient(145deg, #f3f7fd, #e8eff9);
+  --lumin-drawer-inset-border: #d5e0f0;
+  --lumin-drawer-hairline: hsl(var(--lumin-hue) calc(30.9% * var(--lumin-chroma)) 84.1%);
+}
+
+html.dark {
+  --lumin-drawer-inset-bg: #131c2e;
+  --lumin-drawer-inset-border: rgba(255, 255, 255, 0.08);
+  --lumin-drawer-hairline: rgba(255, 255, 255, 0.1);
+  --lumin-drawer-overline: #94a3b8;
+  --lumin-drawer-text: #f1f5f9;
+  --lumin-drawer-muted: #94a3b8;
+}
+
+/* Full-width card grid so the toggle bar and expanded drawer span edge-to-edge inside the card */
+#view-dashboard [data-dashboard-appointment-card] {
+  display: grid;
+  grid-template-columns: 5rem 0.25rem minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0;
+  align-items: stretch;
+}
+
+body.lumin-raised #view-dashboard [data-dashboard-appointment-card] {
+  grid-template-columns: 4.5rem 0.25rem minmax(0, 1fr);
+  column-gap: 0.875rem;
+}
+
+@media screen and (min-width: 1024px) {
+  html.is-laptop-device #view-dashboard [data-dashboard-appointment-card] {
+    grid-template-columns: 5rem 0.25rem minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  #view-dashboard #dashboard-appointments-list [data-dashboard-appointment-card] {
+    grid-template-columns: 3.75rem 0.25rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0;
+  }
+  body.lumin-raised #view-dashboard #dashboard-appointments-list [data-dashboard-appointment-card] {
+    grid-template-columns: 3.25rem 0.2rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    row-gap: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  #view-dashboard #dashboard-appointments-list [data-dashboard-appointment-card] {
+    grid-template-columns: 3.25rem 0.2rem minmax(0, 1fr);
+    column-gap: 0.55rem;
+  }
+}
+
+#view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-actions-toggle],
+#view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-actions-shell] {
+  grid-column: 1 / -1;
+}
+
+/* Centered divider + circular inset chevron toggle button */
+#view-dashboard [data-dashboard-appointment-actions-toggle],
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions-toggle] {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--lumin-drawer-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease;
+}
+
+#view-dashboard [data-dashboard-appointment-actions-toggle]:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions-toggle]:hover .lumin-drawer-chevron-pill {
+  border-color: #cbd5e1;
+  color: #2563eb;
+}
+
+#view-dashboard [data-dashboard-appointment-actions-divider],
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions-divider] {
+  height: 1px;
+  flex: 1 1 auto;
+  background: var(--lumin-drawer-hairline);
+  transition: background-color 180ms ease;
+}
+
+#view-dashboard [data-dashboard-appointment-actions-toggle]:hover [data-dashboard-appointment-actions-divider] {
+  background: rgba(37, 99, 235, 0.22);
+}
+
+#view-dashboard .lumin-drawer-chevron-pill {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--lumin-drawer-inset-border);
+  border-radius: 9999px;
+  background: var(--lumin-drawer-inset-bg);
+  color: #64748b;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 150ms ease;
+}
+
+body.lumin-raised #view-dashboard .lumin-drawer-chevron-pill {
+  border-color: #ffffff;
+  background: var(--lumin-face);
+  box-shadow: var(--lumin-small-raised);
+}
+
+html.dark #view-dashboard .lumin-drawer-chevron-pill {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #131c2e;
+  color: #94a3b8;
+}
+
+#view-dashboard [data-dashboard-appointment-actions-toggle][aria-expanded="true"] .lumin-drawer-chevron-pill {
+  color: #2563eb;
+  border-color: #bfdbfe;
+  background: linear-gradient(145deg, #ffffff, #eff6ff);
+}
+
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions-toggle][aria-expanded="true"] .lumin-drawer-chevron-pill {
+  color: hsl(var(--lumin-hue) calc(65.6% * var(--lumin-chroma)) 41%);
+  border-color: #ffffff;
+  background: linear-gradient(145deg, #ffffff, hsl(var(--lumin-hue) calc(100% * var(--lumin-chroma)) 93.1%));
+}
+
+html.dark #view-dashboard [data-dashboard-appointment-actions-toggle][aria-expanded="true"] .lumin-drawer-chevron-pill {
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.35);
+  background: rgba(37, 99, 235, 0.18);
+}
+
+#view-dashboard [data-dashboard-appointment-actions-toggle]:active .lumin-drawer-chevron-pill {
+  transform: scale(0.92);
+}
+
+#view-dashboard [data-dashboard-appointment-actions-chevron] {
+  width: 13px;
+  height: 13px;
+  display: block;
+  transition: transform var(--lumin-drawer-duration) var(--lumin-drawer-spring);
+}
+
+#view-dashboard [data-dashboard-appointment-actions-toggle][aria-expanded="true"] [data-dashboard-appointment-actions-chevron] {
+  transform: rotate(180deg);
+}
+
+/* Smooth intrinsic expand/collapse shell (SwiftUI .opacity + .move(edge: .top)) */
+#view-dashboard [data-dashboard-appointment-actions-shell] {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--lumin-drawer-collapse-duration) var(--lumin-drawer-grid-ease);
+}
+
+#view-dashboard [data-dashboard-appointment-actions-shell][data-expanded="true"] {
+  grid-template-rows: 1fr;
+  transition-duration: var(--lumin-drawer-duration);
+}
+
+#view-dashboard [data-dashboard-appointment-actions-shell][hidden] {
+  display: none;
+}
+
+#view-dashboard .lumin-drawer-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+#view-dashboard [data-dashboard-appointment-actions-shell][data-settled="true"] > .lumin-drawer-clip {
+  overflow: visible;
+}
+
+#view-dashboard [data-dashboard-appointment-actions],
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] {
+  container-type: inline-size;
+  container-name: lumin-drawer;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 0;
+  padding: 4px 0 2px;
+  border: 0;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 180ms ease-out,
+    transform var(--lumin-drawer-collapse-duration) var(--lumin-drawer-spring);
+}
+
+#view-dashboard [data-dashboard-appointment-actions-shell][data-expanded="true"] [data-dashboard-appointment-actions] {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 200ms ease-out,
+    transform var(--lumin-drawer-duration) var(--lumin-drawer-spring);
+}
+
+#view-dashboard .lumin-drawer-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: block;
+}
+
+#view-dashboard .lumin-drawer-icon-sm {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: block;
+}
+
+#view-dashboard .lumin-drawer-overline {
+  display: block;
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--lumin-drawer-overline);
+}
+
+/* Primary Action Row: 3D Dental Chart + Full Details */
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-primary-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-chart-btn,
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-chart-btn,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    filter 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 120ms ease;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-chart-btn,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-chart-btn {
+  flex: 1 1 auto;
+  border: 0;
+  color: #ffffff;
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-chart-btn:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--lumin-drawer-inset-border);
+  background: var(--lumin-drawer-inset-bg);
+  color: var(--lumin-drawer-text);
+  box-shadow: none;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn.is-full,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn.is-full {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn:hover {
+  border-color: #cbd5e1;
+  filter: brightness(0.985);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-chart-btn:active,
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn:active {
+  transform: scale(0.985);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] :is(.lumin-drawer-chart-btn, .lumin-drawer-details-btn):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] :is(.lumin-drawer-chart-btn, .lumin-drawer-details-btn):disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Utility Docks Row: CONTACT + BILLING */
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-docks-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-docks-row.is-single {
+  grid-template-columns: 1fr;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-group {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock {
+  display: flex;
+  min-height: 44px;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--lumin-drawer-inset-border);
+  border-radius: 12px;
+  background: var(--lumin-drawer-inset-bg);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-btn,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-btn {
+  display: inline-flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-btn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-btn.is-call {
+  color: #2563eb;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-btn.is-whatsapp {
+  color: #16a34a;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-btn.is-diagnosis {
+  color: #0ea5e9;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-btn.is-invoice {
+  color: #7c3aed;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-chevron,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-chevron {
+  display: inline-flex;
+  flex: 0 0 38px;
+  width: 38px;
+  min-width: 38px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #16a34a;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-chevron svg {
+  width: 12px;
+  height: 12px;
+  transition: transform 200ms var(--lumin-drawer-spring);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-chevron[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] :is(.lumin-drawer-dock-btn, .lumin-drawer-dock-chevron):hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.045);
+}
+
+html.dark #view-dashboard [data-dashboard-appointment-actions] :is(.lumin-drawer-dock-btn, .lumin-drawer-dock-chevron):hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] :is(.lumin-drawer-dock-btn, .lumin-drawer-dock-chevron):active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] :is(.lumin-drawer-dock-btn, .lumin-drawer-dock-chevron):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] :is(.lumin-drawer-dock-btn, .lumin-drawer-dock-chevron):disabled,
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-sep {
+  width: 1px;
+  height: 18px;
+  flex-shrink: 0;
+  align-self: center;
+  background: rgba(15, 23, 42, 0.1);
+}
+
+html.dark #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-sep {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-sep.is-wa {
+  background: rgba(22, 163, 74, 0.24);
+}
+
+/* Visit Status Section */
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn {
+  display: inline-flex;
+  min-height: 32px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.06);
+  box-shadow: none;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 120ms ease;
+}
+
+html.dark #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn:hover {
+  background: rgba(15, 23, 42, 0.1);
+  color: #334155;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn[data-exception-active="true"],
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn[data-exception-active="true"] {
+  border-color: var(--exception-border, rgba(225, 29, 72, 0.3));
+  background: var(--exception-bg, rgba(225, 29, 72, 0.14));
+  color: var(--exception-color, #e11d48);
+  font-weight: 700;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn .lumin-drawer-exc-chevron {
+  transition: transform 200ms var(--lumin-drawer-spring);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn[aria-expanded="true"] .lumin-drawer-exc-chevron {
+  transform: rotate(180deg);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn:active {
+  transform: scale(0.96);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn,
+  body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn {
+    min-height: 36px;
+    padding: 6px 11px;
+  }
+}
+
+/* 5-step segmented track with spring-sliding active pill */
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-track {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--lumin-drawer-inset-border);
+  border-radius: 12px;
+  background: var(--lumin-drawer-inset-bg);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-pill {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: calc(100% - 8px);
+  border-radius: 9px;
+  background: var(--active-step-color, #64748b);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width;
+  transition:
+    transform var(--lumin-drawer-duration) var(--lumin-drawer-spring),
+    width var(--lumin-drawer-duration) var(--lumin-drawer-spring),
+    background-color 200ms ease,
+    opacity 180ms ease;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-track[data-pill-ready="true"][data-has-active="true"] .lumin-drawer-status-pill {
+  opacity: 1;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  min-height: 46px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 3px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--lumin-drawer-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 120ms ease;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step:hover:not(:disabled):not([data-step-state="current"]) {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+html.dark #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step:hover:not(:disabled):not([data-step-state="current"]) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step:disabled,
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[aria-busy="true"] {
+  cursor: progress;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--step-color, #64748b);
+  opacity: 0.82;
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="passed"],
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="passed"] {
+  background: var(--step-passed-bg, rgba(100, 116, 139, 0.1));
+  color: var(--step-color, #64748b);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="passed"] svg,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="passed"] svg {
+  opacity: 1;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="current"],
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="current"],
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="current"] > span,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="current"] > span {
+  color: #ffffff;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="current"] > span,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="current"] > span {
+  font-weight: 700;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="current"] svg,
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step[data-step-state="current"] svg {
+  color: #ffffff;
+  opacity: 1;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-track[data-pill-ready="false"] .lumin-drawer-status-step[data-step-state="current"],
+body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-track[data-pill-ready="false"] .lumin-drawer-status-step[data-step-state="current"] {
+  background: var(--step-color, #64748b);
+}
+
+/* Medical History Strip */
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-medical-alert {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 11px;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+html.dark #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-medical-alert {
+  background: rgba(245, 158, 11, 0.15);
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-medical-alert > svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #f59e0b;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-medical-alert-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-medical-alert-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+html.dark #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-medical-alert-title {
+  color: #fbbf24;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-medical-alert-text {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--lumin-drawer-text);
+  overflow-wrap: anywhere;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-medical-muted {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+  color: var(--lumin-drawer-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+#view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-medical-muted > svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+
+/* Floating Cancel / No-show exception menu (portal on document.body) */
+.lumin-drawer-exception-menu {
+  --lumin-exc-safe-top: env(safe-area-inset-top, 0px);
+  --lumin-exc-safe-bottom: env(safe-area-inset-bottom, 0px);
+  position: fixed;
+  z-index: 10000;
+  width: 204px;
+  isolation: isolate;
+}
+
+.lumin-drawer-exception-panel {
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+  transform-origin: top right;
+}
+
+[dir="rtl"] .lumin-drawer-exception-panel {
+  transform-origin: top left;
+}
+
+.lumin-drawer-exception-menu[data-side="above"] .lumin-drawer-exception-panel {
+  transform-origin: bottom right;
+}
+
+[dir="rtl"] .lumin-drawer-exception-menu[data-side="above"] .lumin-drawer-exception-panel {
+  transform-origin: bottom left;
+}
+
+html.dark .lumin-drawer-exception-panel {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #1e293b;
+}
+
+.lumin-drawer-exception-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+html.dark .lumin-drawer-exception-item {
+  color: #f1f5f9;
+}
+
+.lumin-drawer-exception-item.is-destructive {
+  color: #e11d48;
+}
+
+.lumin-drawer-exception-item:hover {
+  background: #f1f5f9;
+}
+
+.lumin-drawer-exception-item.is-destructive:hover {
+  background: #fff1f2;
+}
+
+html.dark .lumin-drawer-exception-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.lumin-drawer-exception-item:active {
+  transform: scale(0.98);
+}
+
+.lumin-drawer-exception-item:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.lumin-drawer-exception-item svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.lumin-drawer-exception-item .lumin-drawer-exc-check {
+  margin-inline-start: auto;
+  width: 14px;
+  height: 14px;
+  color: #2563eb;
+  opacity: 0;
+}
+
+.lumin-drawer-exception-item.is-destructive .lumin-drawer-exc-check {
+  color: #e11d48;
+}
+
+.lumin-drawer-exception-item[aria-checked="true"] .lumin-drawer-exc-check {
+  opacity: 1;
+}
+
+/* Container query + viewport fallbacks for narrow cards */
+@container lumin-drawer (max-width: 440px) {
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-docks-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container lumin-drawer (max-width: 360px) {
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-primary-row {
+    flex-direction: column;
+  }
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn {
+    width: 100%;
+  }
+}
+
+@container lumin-drawer (max-width: 340px) {
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-step > span {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 520px) {
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-docks-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-primary-row {
+    flex-direction: column;
+  }
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-details-btn {
+    width: 100%;
+  }
+}
+
+/* Reduced motion: match LuminMotion.snap(reduceMotion: true) */
+@media (prefers-reduced-motion: reduce) {
+  #view-dashboard [data-dashboard-appointment-actions-shell],
+  #view-dashboard [data-dashboard-appointment-actions-shell][data-expanded="true"] {
+    transition: none;
+  }
+  #view-dashboard [data-dashboard-appointment-actions],
+  #view-dashboard [data-dashboard-appointment-actions-shell][data-expanded="true"] [data-dashboard-appointment-actions] {
+    transform: none;
+    transition: opacity 140ms ease-in-out;
+  }
+  #view-dashboard [data-dashboard-appointment-actions-chevron],
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-status-pill,
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-dock-chevron svg,
+  #view-dashboard [data-dashboard-appointment-actions] .lumin-drawer-exception-btn .lumin-drawer-exc-chevron {
+    transition: none;
+  }
+}

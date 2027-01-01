@@ -563,27 +563,14 @@ body.lumin-raised :is(#btn-current-user, #btn-logout) {
       box-shadow: var(--lumin-small-raised);
     }
     body.lumin-raised #view-dashboard [data-dashboard-patient-age] { border: 1px solid #ffffff; border-radius: 999px; background: var(--lumin-face); box-shadow: var(--lumin-small-raised); }
-    body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > div:last-child > div.mt-3 > span {
+    body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-body] > div.mt-3 > span {
       border-radius: 999px;
       background-image: linear-gradient(145deg, #ffffffa6, #ffffff00);
       box-shadow: var(--lumin-small-raised);
     }
     body.lumin-raised #view-dashboard [data-dashboard-patient-phone] { font-size: calc(0.875rem - var(--dashboard-card-font-reduction, 0pt)); }
-    body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > div:last-child > p { font-size: calc(1rem - var(--dashboard-card-font-reduction, 0pt)); line-height: 1.5; }
-    body.lumin-raised #view-dashboard [data-dashboard-appointment-actions-toggle] { min-height: 2.75rem; }
-    body.lumin-raised #view-dashboard [data-dashboard-appointment-actions-chevron] {
-      box-sizing: content-box;
-      padding: 0.4rem;
-      border: 1px solid hsl(var(--lumin-hue) calc(100.0% * var(--lumin-chroma)) 98.6%);
-      border-radius: 50%;
-      color: hsl(var(--lumin-hue) calc(30.3% * var(--lumin-chroma)) 39.4%);
-      background: var(--lumin-face);
-      box-shadow: var(--lumin-small-raised);
-    }
-    body.lumin-raised #view-dashboard [data-dashboard-appointment-actions-toggle][aria-expanded="true"] [data-dashboard-appointment-actions-chevron] { color: hsl(var(--lumin-hue) calc(65.6% * var(--lumin-chroma)) 41.0%); background: linear-gradient(145deg, #ffffff, hsl(var(--lumin-hue) calc(100.0% * var(--lumin-chroma)) 93.1%)); }
-    body.lumin-raised #view-dashboard [data-dashboard-appointment-actions-divider] { background: hsl(var(--lumin-hue) calc(30.9% * var(--lumin-chroma)) 84.1%); }
-    body.lumin-raised #view-dashboard [data-dashboard-appointment-actions] { border-color: hsl(var(--lumin-hue) calc(32.3% * var(--lumin-chroma)) 87.3%); }
-    body.lumin-raised #view-dashboard :is([data-dashboard-appointment-actions], .dashboard-invoice-actions) :is(button, a),
+    body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-body] > p { font-size: calc(1rem - var(--dashboard-card-font-reduction, 0pt)); line-height: 1.5; }
+    body.lumin-raised #view-dashboard .dashboard-invoice-actions :is(button, a),
 body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > div:first-child > button {
       min-height: 2.75rem;
       border-radius: 1rem;
@@ -743,17 +730,17 @@ body.lumin-raised #app-header button:active:not(:disabled) { box-shadow: var(--l
         width: 1.05rem;
         height: 1.05rem;
       }
-      html.is-laptop-device body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > div:last-child > div.mt-3 > span,
+      html.is-laptop-device body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-body] > div.mt-3 > span,
       html.is-laptop-device body.lumin-raised #view-dashboard [data-dashboard-appointment-card] .appointment-visit-type-badge {
         font-size: calc(0.875rem - var(--dashboard-card-font-reduction, 0pt)) !important;
         padding: 0.35rem 0.75rem;
       }
-      html.is-laptop-device body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > div:last-child > div.mt-3 > span svg,
+      html.is-laptop-device body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-body] > div.mt-3 > span svg,
       html.is-laptop-device body.lumin-raised #view-dashboard [data-dashboard-appointment-card] .appointment-visit-type-badge svg {
         width: 1rem;
         height: 1rem;
       }
-      html.is-laptop-device body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > div:last-child > p {
+      html.is-laptop-device body.lumin-raised #view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-body] > p {
         font-size: calc(0.9375rem - var(--dashboard-card-font-reduction, 0pt)) !important;
         line-height: 1.55;
       }

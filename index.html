@@ -116,6 +116,7 @@
   <script src="lumin-appointment-operations.js?v=3"></script>
   <script src="lumin-appointment-details.js?v=4"></script>
   <script src="lumin-dashboard-motion.js?v=3"></script>
+  <script src="lumin-dashboard-drawer.js?v=1"></script>
   <script src="lumin-whatsapp-actions.js?v=2"></script>
   <script src="lumin-quotation-model.js?v=1"></script>
   <script src="lumin-dental-i18n.js?v=1"></script>
@@ -4515,17 +4516,17 @@
         width: 1.05rem;
         height: 1.05rem;
       }
-      html.is-laptop-device #view-dashboard [data-dashboard-appointment-card] > div:last-child > div.mt-3 > span,
+      html.is-laptop-device #view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-body] > div.mt-3 > span,
       html.is-laptop-device #view-dashboard [data-dashboard-appointment-card] .appointment-visit-type-badge {
         font-size: calc(0.875rem - var(--dashboard-card-font-reduction, 0pt)) !important;
         padding: 0.35rem 0.75rem;
       }
-      html.is-laptop-device #view-dashboard [data-dashboard-appointment-card] > div:last-child > div.mt-3 > span svg,
+      html.is-laptop-device #view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-body] > div.mt-3 > span svg,
       html.is-laptop-device #view-dashboard [data-dashboard-appointment-card] .appointment-visit-type-badge svg {
         width: 1rem;
         height: 1rem;
       }
-      html.is-laptop-device #view-dashboard [data-dashboard-appointment-card] > div:last-child > p {
+      html.is-laptop-device #view-dashboard [data-dashboard-appointment-card] > [data-dashboard-appointment-body] > p {
         font-size: calc(0.9375rem - var(--dashboard-card-font-reduction, 0pt)) !important;
         line-height: 1.55;
       }
@@ -5415,7 +5416,7 @@
       .wa-settings-primary-button { flex: 1 1 0; }
     }
   </style>
-  <link rel="stylesheet" href="lumin-theme.css?v=29" />
+  <link rel="stylesheet" href="lumin-theme.css?v=30" />
   <style id="admin-access-styles">
     .admin-section-nav [role="tab"] { min-height: 2.75rem; flex-shrink: 0; white-space: nowrap; }
     :is(#admin-panel-access, #admin-panel-templates) {
@@ -5736,6 +5737,7 @@
   <link rel="stylesheet" href="lumin-backgrounds.css?v=1" />
   <link rel="stylesheet" href="lumin-whatsapp-actions.css?v=2" />
   <link rel="stylesheet" href="lumin-dashboard-motion.css?v=2" />
+  <link rel="stylesheet" href="lumin-dashboard-drawer.css?v=1" />
   <link rel="stylesheet" href="lumin-appointment-status.css?v=3" />
   <link rel="stylesheet" href="lumin-appointment-operations.css?v=2" />
   <link rel="stylesheet" href="lumin-appointment-details.css?v=2" />
@@ -35989,6 +35991,11 @@
         : nextAppointmentId;
       if (whatsappTemplatePickerAnchor?.closest('#view-dashboard')) closeWhatsAppTemplatePicker();
 
+      if (window.LuminDashboardDrawer?.toggle) {
+        window.LuminDashboardDrawer.toggle(expandedDashboardAppointmentId);
+        return;
+      }
+
       document.querySelectorAll('[data-dashboard-appointment-card]').forEach(card => {
         const isExpanded = card.getAttribute('data-dashboard-appointment-card') === expandedDashboardAppointmentId;
         const toggle = card.querySelector('[data-dashboard-appointment-actions-toggle]');
@@ -36071,6 +36078,13 @@
       return openPatientWorkspace(patientId, 'profile', 'dashboard');
     }
 
+    function openDashboardAppointmentDetails(appointmentId, trigger = null) {
+      if (!appointmentId || typeof openAppointmentCardPopover !== 'function') return;
+      const entry = appointments.find(appointment => appointment.id === appointmentId);
+      if (!entry) return;
+      openAppointmentCardPopover(appointmentId, trigger);
+    }
+
     function renderDashboard() {
       void refreshMyAttendanceState();
       void ensureDashboardAppointmentsLoaded();
@@ -36141,13 +36155,6 @@
         const canOpenChart = Boolean(!entry.isNote && currentUserAccess.isDoctor && hasPageAccess('chart'));
         const canStartTreatment = Boolean(canOpenChart && canModifyAppointments() && canonicalAppointmentStatus(entry.status) === 'Checked in');
         const actionsExpanded = expandedDashboardAppointmentId === entry.id;
-        const actionsPanelId = `dashboard-appointment-actions-${entry.id}`;
-        const openActionsLabel = currentUiLanguage === 'ar'
-          ? `عرض إجراءات موعد ${entry.patient}`
-          : `Show appointment actions for ${entry.patient}`;
-        const closeActionsLabel = currentUiLanguage === 'ar'
-          ? `إخفاء إجراءات موعد ${entry.patient}`
-          : `Hide appointment actions for ${entry.patient}`;
         return `
           <article data-refresh-key="${escapeAppointmentText(entry.id)}" data-dashboard-appointment-card="${escapeAppointmentText(entry.id)}" class="relative flex gap-4 px-5 py-5 transition hover:bg-slate-50/70 ${entry.status === 'Cancelled' ? 'opacity-60' : ''}">
             <div class="w-20 shrink-0 text-center">
@@ -36161,7 +36168,7 @@
               ${canStartTreatment ? `<button type="button" onclick="startDashboardTreatment('${entry.id}', this)" class="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-lg bg-violet-600 px-1.5 py-1.5 text-[9px] font-black leading-3 text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-wait disabled:opacity-60" aria-label="Start treatment for ${escapeAppointmentText(entry.patient)}"><i data-lucide="play" class="h-3 w-3 shrink-0"></i><span>Start treatment</span></button>` : ''}
             </div>
             <span class="w-1 shrink-0 rounded-full" style="background-color:${entry.appointmentColor}"></span>
-            <div class="min-w-0 flex-1">
+            <div data-dashboard-appointment-body class="min-w-0 flex-1">
               <div data-dashboard-appointment-identity class="min-w-0">
                 <div data-dashboard-appointment-heading-row class="flex min-w-0 items-start justify-between gap-3">
                   ${entry.isNote
@@ -36184,35 +36191,24 @@
               </div>
               ${entry.notes ? `<p class="mt-3 text-xs leading-5 text-slate-500">${escapeAppointmentText(entry.notes)}</p>` : ''}
               ${typeof dashboardAppointmentOperationsMarkup === 'function' ? dashboardAppointmentOperationsMarkup(entry) : ''}
-              ${entry.isNote ? '' : `<button type="button" data-dashboard-appointment-actions-toggle data-open-label="${escapeAppointmentText(openActionsLabel)}" data-close-label="${escapeAppointmentText(closeActionsLabel)}" onclick="toggleDashboardAppointmentActions('${entry.id}')" aria-expanded="${actionsExpanded}" aria-controls="${escapeAppointmentText(actionsPanelId)}" aria-label="${escapeAppointmentText(actionsExpanded ? closeActionsLabel : openActionsLabel)}" class="group mt-3 flex w-full items-center gap-3 py-1.5 text-slate-400 transition hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2">
-                <span data-dashboard-appointment-actions-divider aria-hidden="true" class="h-px flex-1 bg-slate-200 transition-colors group-hover:bg-blue-300"></span>
-                <i data-dashboard-appointment-actions-chevron data-lucide="chevron-down" class="h-4 w-4 shrink-0 transition-transform ${actionsExpanded ? 'rotate-180' : ''}"></i>
-                <span data-dashboard-appointment-actions-divider aria-hidden="true" class="h-px flex-1 bg-slate-200 transition-colors group-hover:bg-blue-300"></span>
-              </button>
-              <div id="${escapeAppointmentText(actionsPanelId)}" data-dashboard-appointment-actions ${actionsExpanded ? '' : 'hidden'} class="mt-3 ${actionsExpanded ? '' : 'hidden'} flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-                ${dashboardMobileContactActionsMarkup(entry, callPhone, whatsappPhone)}
-                <div class="dashboard-desktop-contact-actions">
-                  ${callPhone ? `
-                    <a href="tel:${escapeAppointmentText(callPhone)}" class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-black text-blue-700 transition hover:bg-blue-100">
-                      <i data-lucide="phone-call" class="h-3.5 w-3.5"></i> Call
-                    </a>
-                    ${whatsappPhone ? whatsAppSplitControlMarkup(entry, { variant: 'dashboard' }) : ''}
-                  ` : `
-                    <span class="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-black text-slate-400">
-                      <i data-lucide="phone-off" class="h-3.5 w-3.5"></i> No phone number
-                    </span>
-                  `}
-                </div>
-                ${canonicalAppointmentStatus(entry.status) !== 'Cancelled' ? `<button type="button" onclick="openDiagnosisFeeModal('${escapeAppointmentText(entry.id)}')" class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs font-black text-cyan-700 transition hover:bg-cyan-100"><i data-lucide="badge-dollar-sign" class="h-3.5 w-3.5"></i> Diagnosis fee</button>` : ''}
-                <button type="button" onclick="openPatientInvoices('${entry.patientId}')" class="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 transition hover:bg-violet-100">
-                  <i data-lucide="receipt-text" class="h-3.5 w-3.5"></i> Invoice
-                </button>
-                ${canOpenChart ? `<button type="button" onclick="openPatientChart('${entry.patientId}')" class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-black text-indigo-700 transition hover:bg-indigo-100"><i data-lucide="tooth" class="h-4 w-4 dental-chart-icon" aria-hidden="true"></i> Chart</button>` : ''}
-              </div>`}
             </div>
+            ${entry.isNote ? '' : (window.LuminDashboardDrawer?.markup
+              ? window.LuminDashboardDrawer.markup({
+                  entry,
+                  isExpanded: actionsExpanded,
+                  canOpenChart,
+                  canModify: canModifyAppointments(),
+                  callPhone,
+                  whatsappPhone,
+                  medicalHistory: patientMedicalHistory,
+                  isAr: currentUiLanguage === 'ar',
+                  statusColorFn: typeof appointmentStatusColor === 'function' ? appointmentStatusColor : null
+                })
+              : '')}
           </article>
         `;
       }).join(''), { updateNode: dashboardStatusPicker.retainTrigger });
+      window.LuminDashboardDrawer?.syncAfterRender(list);
       window.LuminDashboardMotion?.revealCards(list, dashboardDayContext());
       refreshWhatsAppTemplatePickerAnchor();
       lucide.createIcons();
@@ -38313,7 +38309,8 @@
       const layer = document.getElementById('appointment-card-popover-layer');
       const popover = document.getElementById('appointment-card-popover');
       const closingId = appointmentCardPopoverId;
-      const anchor = closingId ? appointmentPopoverAnchor(closingId) : null;
+      const savedTrigger = popover?._luminAnchorTrigger || null;
+      const anchor = (closingId ? appointmentPopoverAnchor(closingId) : null) || savedTrigger;
       if (layer) {
         layer.classList.add('hidden');
         layer.classList.remove('flex');
@@ -38322,6 +38319,13 @@
         popover.classList.add('hidden');
         popover.innerHTML = '';
         delete popover.luminRenderedHtml;
+        delete popover._luminAnchorTrigger;
+      }
+      if (savedTrigger?.classList) {
+        savedTrigger.classList.remove('is-popover-anchor');
+        if (savedTrigger.hasAttribute('data-timeline-appointment-id') || savedTrigger.hasAttribute('data-week-appointment-id')) {
+          savedTrigger.setAttribute('aria-expanded', 'false');
+        }
       }
       document.querySelectorAll('[data-timeline-appointment-id], [data-week-appointment-id]').forEach(block => {
         block.classList.remove('is-popover-anchor');
@@ -38381,7 +38385,7 @@
     }
 
     function openAppointmentCardPopover(appointmentId, anchor = null) {
-      if (!['day', 'week'].includes(appointmentCalendarMode)) return;
+      if (!anchor?.isConnected && !['day', 'week'].includes(appointmentCalendarMode)) return;
       const entry = appointments.find(appointment => appointment.id === appointmentId);
       const card = anchor?.isConnected ? anchor : appointmentPopoverAnchor(appointmentId);
       const popover = document.getElementById('appointment-card-popover');
@@ -38390,8 +38394,11 @@
       if (!refreshOpenPopover) closeAppointmentCardPopover(false, false);
       selectedAppointmentId = appointmentId;
       appointmentCardPopoverId = appointmentId;
+      popover._luminAnchorTrigger = card;
       card.classList.add('is-popover-anchor');
-      card.setAttribute('aria-expanded', 'true');
+      if (card.hasAttribute('data-timeline-appointment-id') || card.hasAttribute('data-week-appointment-id')) {
+        card.setAttribute('aria-expanded', 'true');
+      }
       const editable = canModifyAppointments();
       const phone = patients.find(patient => patient.id === entry.patientId)?.phone || entry.patientPhone || '';
       const callPhone = normaliseCallPhone(phone);
