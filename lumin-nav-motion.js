@@ -8,8 +8,114 @@
   const RAIL_AUTO_COLLAPSE_MS = 5000;
 
   const TOOTH_GLYPH_PATH = 'M 12 3.84 C 17.28 0.96, 21.12 3.84, 20.64 8.16 C 20.16 14.4, 18.72 22.08, 16.32 22.08 C 14.16 22.08, 13.44 15.84, 12 15.84 C 10.56 15.84, 9.84 22.08, 7.68 22.08 C 5.28 22.08, 3.84 14.4, 3.36 8.16 C 2.88 3.84, 6.72 0.96, 12 3.84 Z';
-  const TOOTH_GLYPH_SVG = `<svg class="lumin-tooth-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TOOTH_GLYPH_PATH}"/></svg>`;
+  const TOOTH_GLYPH_SVG = `<svg class="lumin-sf-icon lumin-tooth-glyph" data-sf-icon="patients" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+    + `<g class="lumin-sym-layer" style="--layer-i:0"><path class="lumin-sym-fill lumin-sym-fill-tooth" d="${TOOTH_GLYPH_PATH}" fill="currentColor"/></g>`
+    + `<g class="lumin-sym-layer" style="--layer-i:1"><path class="lumin-sym-outline lumin-sym-keep-outline" d="${TOOTH_GLYPH_PATH}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path class="lumin-sym-fill" d="M 7.6 7.4 C 8.4 6.1, 9.9 5.9, 10.7 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/></g>`
+    + `</svg>`;
   const BRAND_MARK_SVG = '<svg class="lumin-brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 6 3.6 L 6 20.4 L 19.2 20.4"/></svg>';
+
+  /* Layered SF Symbol reproductions matching LuminPad RootSplitView.swift LuminNavIcon */
+  const SF_ICONS = {
+    // rectangle.grid.2x2 -> rectangle.grid.2x2.fill (hierarchical)
+    dashboard: `<svg class="lumin-sf-icon" data-sf-icon="dashboard" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+      + `<g class="lumin-sym-layer" style="--layer-i:0">`
+      + `<rect class="lumin-sym-outline" x="3.2" y="3.2" width="7.4" height="7.4" rx="2.1" stroke="currentColor" stroke-width="1.75"/>`
+      + `<rect class="lumin-sym-outline" x="13.4" y="13.4" width="7.4" height="7.4" rx="2.1" stroke="currentColor" stroke-width="1.75"/>`
+      + `<rect class="lumin-sym-fill" x="2.9" y="2.9" width="8" height="8" rx="2.3" fill="currentColor"/>`
+      + `<rect class="lumin-sym-fill" x="13.1" y="13.1" width="8" height="8" rx="2.3" fill="currentColor"/>`
+      + `</g>`
+      + `<g class="lumin-sym-layer" style="--layer-i:1">`
+      + `<rect class="lumin-sym-outline" x="13.4" y="3.2" width="7.4" height="7.4" rx="2.1" stroke="currentColor" stroke-width="1.75"/>`
+      + `<rect class="lumin-sym-outline" x="3.2" y="13.4" width="7.4" height="7.4" rx="2.1" stroke="currentColor" stroke-width="1.75"/>`
+      + `<rect class="lumin-sym-fill lumin-sym-fill-mid" x="13.1" y="2.9" width="8" height="8" rx="2.3" fill="currentColor"/>`
+      + `<rect class="lumin-sym-fill lumin-sym-fill-mid" x="2.9" y="13.1" width="8" height="8" rx="2.3" fill="currentColor"/>`
+      + `</g></svg>`,
+
+    // Custom ToothGlyphShape from RootSplitView.swift with hierarchical bloom on select
+    patients: TOOTH_GLYPH_SVG,
+
+    // calendar -> calendar.badge.clock (hierarchical)
+    appointments: `<svg class="lumin-sf-icon" data-sf-icon="appointments" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+      + `<g class="lumin-sym-layer" style="--layer-i:0">`
+      + `<rect class="lumin-sym-outline" x="3" y="4.5" width="18" height="16.5" rx="3" stroke="currentColor" stroke-width="1.75"/>`
+      + `<line class="lumin-sym-outline" x1="3" y1="9.2" x2="21" y2="9.2" stroke="currentColor" stroke-width="1.6"/>`
+      + `<line class="lumin-sym-outline" x1="8" y1="2.8" x2="8" y2="6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`
+      + `<line class="lumin-sym-outline" x1="16" y1="2.8" x2="16" y2="6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`
+      + `<rect class="lumin-sym-fill lumin-sym-fill-secondary" x="2.7" y="4.2" width="18.6" height="17" rx="3.2" fill="currentColor"/>`
+      + `<path class="lumin-sym-fill" d="M 2.7 7.4 C 2.7 5.63, 4.13 4.2, 5.9 4.2 L 18.1 4.2 C 19.87 4.2, 21.3 5.63, 21.3 7.4 L 21.3 9.4 L 2.7 9.4 Z" fill="currentColor"/>`
+      + `<line class="lumin-sym-fill" x1="8" y1="2.6" x2="8" y2="5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`
+      + `<line class="lumin-sym-fill" x1="16" y1="2.6" x2="16" y2="5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`
+      + `<circle class="lumin-sym-fill" cx="7.6" cy="13.2" r="1.25" fill="currentColor"/>`
+      + `<circle class="lumin-sym-fill" cx="12" cy="13.2" r="1.25" fill="currentColor"/>`
+      + `<circle class="lumin-sym-fill" cx="7.6" cy="17.2" r="1.25" fill="currentColor"/>`
+      + `</g>`
+      + `<g class="lumin-sym-layer lumin-sym-badge" style="--layer-i:1">`
+      + `<circle cx="17.4" cy="17.4" r="5.6" fill="var(--lumin-icon-cutout)"/>`
+      + `<circle cx="17.4" cy="17.4" r="4.6" fill="currentColor"/>`
+      + `<path class="lumin-sym-cutout" d="M 17.4 14.8 V 17.4 L 19.1 18.5" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `</g></svg>`,
+
+    // bubble.left.and.bubble.right -> bubble.left.and.bubble.right.fill (hierarchical)
+    whatsapp: `<svg class="lumin-sf-icon" data-sf-icon="whatsapp" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+      + `<g class="lumin-sym-layer" style="--layer-i:0">`
+      + `<path class="lumin-sym-outline" d="M 9.6 6.2 H 18.2 C 19.8 6.2, 21 7.4, 21 9 V 14.2 C 21 15.8, 19.8 17, 18.2 17 H 16.4 L 17.8 19.8 L 13.7 17 H 9.6 C 8 17, 6.8 15.8, 6.8 14.2 V 9 C 6.8 7.4, 8 6.2, 9.6 6.2 Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>`
+      + `<path class="lumin-sym-fill lumin-sym-fill-secondary" d="M 9.6 6.2 H 18.2 C 19.9 6.2, 21.2 7.5, 21.2 9.2 V 14.2 C 21.2 15.9, 19.9 17.2, 18.2 17.2 H 16.3 L 18.1 20.3 L 13.4 17.2 H 9.6 C 7.9 17.2, 6.6 15.9, 6.6 14.2 V 9.2 C 6.6 7.5, 7.9 6.2, 9.6 6.2 Z" fill="currentColor"/>`
+      + `</g>`
+      + `<g class="lumin-sym-layer" style="--layer-i:1">`
+      + `<path class="lumin-sym-outline" d="M 5.4 3.4 H 13.6 C 15.1 3.4, 16.3 4.6, 16.3 6.1 V 10.7 C 16.3 12.2, 15.1 13.4, 13.6 13.4 H 9.5 L 5.2 16.4 L 6.3 13.4 H 5.4 C 3.9 13.4, 2.7 12.2, 2.7 10.7 V 6.1 C 2.7 4.6, 3.9 3.4, 5.4 3.4 Z" stroke="currentColor" stroke-width="1.7" fill="var(--lumin-icon-cutout)" stroke-linejoin="round"/>`
+      + `<path class="lumin-sym-fill" d="M 5.4 3.4 H 13.6 C 15.2 3.4, 16.5 4.7, 16.5 6.3 V 10.7 C 16.5 12.3, 15.2 13.6, 13.6 13.6 H 9.5 L 4.8 16.8 L 6.1 13.6 H 5.4 C 3.8 13.6, 2.5 12.3, 2.5 10.7 V 6.3 C 2.5 4.7, 3.8 3.4, 5.4 3.4 Z" fill="currentColor" stroke="var(--lumin-icon-cutout)" stroke-width="1.15" stroke-linejoin="round"/>`
+      + `</g></svg>`,
+
+    // chart.line.uptrend.xyaxis -> chart.line.uptrend.xyaxis.circle.fill
+    'clinic-management': `<svg class="lumin-sf-icon" data-sf-icon="clinic-management" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+      + `<g class="lumin-sym-layer" style="--layer-i:0">`
+      + `<path class="lumin-sym-outline" d="M 3.5 4 V 19 C 3.5 19.83, 4.17 20.5, 5 20.5 H 20.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<circle class="lumin-sym-fill" cx="12" cy="12" r="9.5" fill="currentColor"/>`
+      + `</g>`
+      + `<g class="lumin-sym-layer" style="--layer-i:1">`
+      + `<path class="lumin-sym-cutout" d="M 7.1 15.2 L 10.6 11.7 L 13.1 14 L 16.9 9.2" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path class="lumin-sym-cutout" d="M 14.2 9.1 H 17 V 11.9" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `</g></svg>`,
+
+    // tag -> tag.fill
+    prices: `<svg class="lumin-sf-icon" data-sf-icon="prices" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+      + `<g class="lumin-sym-layer" style="--layer-i:0">`
+      + `<path class="lumin-sym-outline" d="M 11.8 3.2 H 5.6 C 4.27 3.2, 3.2 4.27, 3.2 5.6 V 11.8 C 3.2 12.44, 3.45 13.05, 3.9 13.5 L 10.5 20.1 C 11.44 21.04, 12.96 21.04, 13.9 20.1 L 20.1 13.9 C 21.04 12.96, 21.04 11.44, 20.1 10.5 L 13.5 3.9 C 13.05 3.45, 12.44 3.2, 11.8 3.2 Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>`
+      + `<path class="lumin-sym-fill" d="M 11.8 2.9 H 5.6 C 4.1 2.9, 2.9 4.1, 2.9 5.6 V 11.8 C 2.9 12.52, 3.19 13.21, 3.7 13.72 L 10.35 20.37 C 11.4 21.42, 13.1 21.42, 14.15 20.37 L 20.37 14.15 C 21.42 13.1, 21.42 11.4, 20.37 10.35 L 13.72 3.7 C 13.21 3.19, 12.52 2.9, 11.8 2.9 Z" fill="currentColor"/>`
+      + `</g>`
+      + `<g class="lumin-sym-layer" style="--layer-i:1">`
+      + `<circle class="lumin-sym-cutout-dot" cx="8.1" cy="8.1" r="1.65"/>`
+      + `</g></svg>`,
+
+    // checkmark.shield -> checkmark.shield.fill
+    admin: `<svg class="lumin-sf-icon" data-sf-icon="admin" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+      + `<g class="lumin-sym-layer" style="--layer-i:0">`
+      + `<path class="lumin-sym-outline" d="M 12 2.8 L 4.4 5.9 V 11.4 C 4.4 16.4, 7.6 20.3, 12 21.8 C 16.4 20.3, 19.6 16.4, 19.6 11.4 V 5.9 Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>`
+      + `<path class="lumin-sym-fill" d="M 12 2.4 L 4 5.65 V 11.4 C 4 16.65, 7.38 20.72, 12 22.2 C 16.62 20.72, 20 16.65, 20 11.4 V 5.65 Z" fill="currentColor"/>`
+      + `</g>`
+      + `<g class="lumin-sym-layer" style="--layer-i:1">`
+      + `<path class="lumin-sym-cutout" d="M 8.5 12.3 L 10.95 14.75 L 15.8 9.7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `</g></svg>`,
+
+    // slider.horizontal.3 (3 staggered layers)
+    settings: `<svg class="lumin-sf-icon" data-sf-icon="settings" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+      + `<g class="lumin-sym-layer" style="--layer-i:0">`
+      + `<line class="lumin-sym-track" x1="3.5" y1="6.2" x2="20.5" y2="6.2" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>`
+      + `<circle class="lumin-sym-knob" cx="8.6" cy="6.2" r="2.35" stroke="currentColor" stroke-width="1.75" fill="var(--lumin-icon-cutout)"/>`
+      + `</g>`
+      + `<g class="lumin-sym-layer" style="--layer-i:1">`
+      + `<line class="lumin-sym-track" x1="3.5" y1="12" x2="20.5" y2="12" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>`
+      + `<circle class="lumin-sym-knob" cx="15.4" cy="12" r="2.35" stroke="currentColor" stroke-width="1.75" fill="var(--lumin-icon-cutout)"/>`
+      + `</g>`
+      + `<g class="lumin-sym-layer" style="--layer-i:2">`
+      + `<line class="lumin-sym-track" x1="3.5" y1="17.8" x2="20.5" y2="17.8" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>`
+      + `<circle class="lumin-sym-knob" cx="10.8" cy="17.8" r="2.35" stroke="currentColor" stroke-width="1.75" fill="var(--lumin-icon-cutout)"/>`
+      + `</g></svg>`
+  };
+
+  function iconSvg(key) {
+    return SF_ICONS[key] || SF_ICONS.dashboard;
+  }
 
   const destinations = {
     dashboard: {
@@ -132,9 +238,9 @@
     const dark = isDarkMode();
     const isMobile = Boolean(container.closest('#lumin-mobile-nav'));
     const raised = document.body.classList.contains('lumin-raised');
-    if (isMobile) return dark ? 0.24 : 0.16;
-    if (raised) return expanded ? (dark ? 0.16 : 0.12) : (dark ? 0.22 : 0.16);
-    return expanded ? (dark ? 0.18 : 0.13) : (dark ? 0.24 : 0.18);
+    if (isMobile) return dark ? 0.26 : 0.20;
+    if (raised) return expanded ? (dark ? 0.15 : 0.10) : (dark ? 0.22 : 0.16);
+    return expanded ? (dark ? 0.18 : 0.15) : (dark ? 0.26 : 0.22);
   }
 
   function isArabicUi() {
@@ -142,7 +248,7 @@
   }
 
   function bounceButtonIcon(button) {
-    const icon = button?.querySelector('svg, .lumin-tooth-glyph');
+    const icon = button?.querySelector('svg.lumin-sf-icon, svg, .lumin-tooth-glyph');
     if (!icon) return;
     icon.classList.remove('lumin-nav-icon-bouncing');
     void icon.getBoundingClientRect();
@@ -150,11 +256,13 @@
     clearTimeout(icon._luminBounceTimer);
     icon._luminBounceTimer = setTimeout(() => {
       icon.classList.remove('lumin-nav-icon-bouncing');
-    }, 520);
+    }, 650);
   }
 
   window.LuminNavTheme = {
     destinations,
+    SF_ICONS,
+    iconSvg,
     SPRING_LINEAR,
     SPRING_FALLBACK,
     SPRING_DURATION,
@@ -391,6 +499,10 @@
           const key = btn.dataset.navView;
           const meta = destinations[key];
           if (!meta) return;
+          const slot = btn.querySelector('.lumin-nav-icon-slot');
+          if (slot && SF_ICONS[key] && !slot.querySelector('svg.lumin-sf-icon')) {
+            slot.innerHTML = SF_ICONS[key];
+          }
           const title = ar ? meta.ar : meta.en;
           const sub = ar ? meta.subAr : meta.subEn;
           const titleEl = btn.querySelector('.app-nav-label');

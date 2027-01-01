@@ -61,14 +61,17 @@
     border-radius: calc(22px / var(--lumin-mobile-nav-scale));
   }
   #lumin-mobile-nav svg,
+  #lumin-mobile-nav .lumin-sf-icon,
   #lumin-mobile-nav .lumin-tooth-glyph {
     width: calc(21px / var(--lumin-mobile-nav-scale));
     height: calc(21px / var(--lumin-mobile-nav-scale));
     flex: none;
+    overflow: visible;
+  }
+  #lumin-mobile-nav svg:not(.lumin-sf-icon) {
     stroke-width: 1.85;
   }
-  #lumin-mobile-nav button[aria-current="page"] svg,
-  #lumin-mobile-nav button[aria-current="page"] .lumin-tooth-glyph {
+  #lumin-mobile-nav button[aria-current="page"] svg:not(.lumin-sf-icon) {
     stroke-width: 2.15;
   }
   .lumin-mobile-nav-button > span:not(.lumin-mobile-nav-badge) {

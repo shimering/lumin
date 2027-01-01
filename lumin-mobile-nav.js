@@ -20,10 +20,15 @@
       || (window.matchMedia('(max-width: 1023px)').matches && /iPhone|iPod|Android.*Mobile/i.test(ua));
   }
 
-  function iconMarkup(iconName) {
+  function iconMarkup(item) {
+    const viewKey = item[0];
+    const iconName = item[1];
+    if (viewKey !== 'more' && viewKey !== 'new' && window.LuminNavTheme?.iconSvg) {
+      return window.LuminNavTheme.iconSvg(viewKey);
+    }
     if (iconName === 'tooth') {
       return window.LuminNavTheme?.TOOTH_GLYPH_SVG
-        || '<svg class="lumin-tooth-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 12 3.84 C 17.28 0.96, 21.12 3.84, 20.64 8.16 C 20.16 14.4, 18.72 22.08, 16.32 22.08 C 14.16 22.08, 13.44 15.84, 12 15.84 C 10.56 15.84, 9.84 22.08, 7.68 22.08 C 5.28 22.08, 3.84 14.4, 3.36 8.16 C 2.88 3.84, 6.72 0.96, 12 3.84 Z"/></svg>';
+        || '<svg class="lumin-sf-icon lumin-tooth-glyph" data-sf-icon="patients" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 12 3.84 C 17.28 0.96, 21.12 3.84, 20.64 8.16 C 20.16 14.4, 18.72 22.08, 16.32 22.08 C 14.16 22.08, 13.44 15.84, 12 15.84 C 10.56 15.84, 9.84 22.08, 7.68 22.08 C 5.28 22.08, 3.84 14.4, 3.36 8.16 C 2.88 3.84, 6.72 0.96, 12 3.84 Z"/></svg>';
     }
     return '<i data-lucide="' + iconName + '" aria-hidden="true"></i>';
   }
@@ -59,7 +64,7 @@
       el.className = inMenu ? 'lumin-mobile-nav-menu-item' : 'lumin-mobile-nav-button';
       el.setAttribute('aria-label', ar ? item[3] : (item[4] || item[2]));
       if (active) el.setAttribute('aria-current', 'page');
-      el.innerHTML = iconMarkup(item[1]) + '<span></span>';
+      el.innerHTML = iconMarkup(item) + '<span></span>';
       el.lastElementChild.textContent = ar ? item[3] : item[2];
       return el;
     }
