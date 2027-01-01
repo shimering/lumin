@@ -4013,11 +4013,17 @@
     #patient-query-pagination { flex: 0 0 auto; }
     @media (min-width: 1024px) and (pointer: coarse) {
       #patient-query-pagination {
-        padding-block: 0 !important;
+        padding-block: 8px !important;
       }
-      #patient-query-pagination [role="group"] > button {
+      #patient-query-pagination .patients-page-nav > button {
         width: 44px !important;
         height: 44px !important;
+      }
+      #patient-query-pagination .patients-page-size-btn {
+        width: auto !important;
+        min-width: 44px;
+        min-height: 44px;
+        padding-inline: 14px;
       }
       #patient-query-pagination [role="group"] > button:focus-visible {
         outline: 2px solid #2563eb;
@@ -5672,11 +5678,11 @@
   <link rel="stylesheet" href="lumin-appointment-status.css?v=3" />
   <link rel="stylesheet" href="lumin-appointment-operations.css?v=2" />
   <link rel="stylesheet" href="lumin-appointment-details.css?v=2" />
-  <link rel="stylesheet" href="lumin-patients.css?v=4" />
+  <link rel="stylesheet" href="lumin-patients.css?v=5" />
   <link rel="stylesheet" href="lumin-finance-sync.css?v=2" />
   <link rel="stylesheet" href="lumin-mobile-nav.css?v=7" />
-  <link rel="stylesheet" href="lumin-nav-motion.css?v=5" />
-  <link rel="stylesheet" href="lumin-glass-surface.css?v=2" />
+  <link rel="stylesheet" href="lumin-nav-motion.css?v=6" />
+  <link rel="stylesheet" href="lumin-glass-surface.css?v=3" />
   <link rel="stylesheet" href="lumin-hr.css?v=1" />
   <link rel="stylesheet" href="lumin-chart-media.css?v=9" />
   <link rel="stylesheet" href="lumin-xray-rotation.css?v=1" />

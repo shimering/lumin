@@ -262,7 +262,7 @@ html body.lumin-raised #app-primary-nav.lumin-nav-motion > button[aria-current="
     margin: 0 !important;
     border-radius: 28px !important;
     border: 1px solid rgba(255, 255, 255, 0.85) !important;
-    background: rgba(255, 255, 255, 0.72) !important;
+    background: rgba(255, 255, 255, 0.58) !important;
     -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
     backdrop-filter: blur(24px) saturate(180%) !important;
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
@@ -282,7 +282,7 @@ html body.lumin-raised #app-primary-nav.lumin-nav-motion > button[aria-current="
   /* Dark Mode glass rail */
   html.dark:not(.lumin-phone-nav) #app-header {
     border-color: rgba(255, 255, 255, 0.12) !important;
-    background: rgba(15, 23, 42, 0.76) !important;
+    background: rgba(15, 23, 42, 0.64) !important;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   }
 
@@ -296,8 +296,8 @@ html body.lumin-raised #app-primary-nav.lumin-nav-motion > button[aria-current="
     border: 1px solid #ffffff !important;
     border-top-width: 2px !important;
     background: var(--lumin-face, #eef3fa) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+    -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+    backdrop-filter: blur(24px) saturate(175%) !important;
     box-shadow: var(--lumin-raised) !important;
   }
 

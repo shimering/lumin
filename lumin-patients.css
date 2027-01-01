@@ -721,6 +721,8 @@ html.dark .patients-page-size-group { background: #1e293b; }
 
 .patients-page-size-btn {
   display: inline-flex;
+  flex: 0 0 auto;
+  width: auto;
   align-items: center;
   justify-content: center;
   min-height: 30px;

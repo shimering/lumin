@@ -8,16 +8,16 @@
 @media screen {
   :root {
     --lumin-in-oklab: ;
-    --lumin-glass-header-bg: rgba(255, 255, 255, 0.68);
-    --lumin-glass-card-bg: rgba(255, 255, 255, 0.72);
-    --lumin-glass-inset-bg: rgba(241, 245, 249, 0.64);
-    --lumin-glass-chrome-bg: rgba(248, 250, 252, 0.62);
+    --lumin-glass-header-bg: rgba(255, 255, 255, 0.58);
+    --lumin-glass-card-bg: rgba(255, 255, 255, 0.62);
+    --lumin-glass-inset-bg: rgba(241, 245, 249, 0.54);
+    --lumin-glass-chrome-bg: rgba(241, 245, 249, 0.46);
     --lumin-glass-border: rgba(255, 255, 255, 0.84);
     --lumin-glass-hairline: rgba(15, 23, 42, 0.08);
     --lumin-glass-shadow-header: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px rgba(15, 23, 42, 0.055);
     --lumin-glass-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 6px 20px rgba(15, 23, 42, 0.05);
-    --lumin-glass-blur-header: blur(22px) saturate(165%);
-    --lumin-glass-blur-card: blur(20px) saturate(160%);
+    --lumin-glass-blur-header: blur(24px) saturate(175%);
+    --lumin-glass-blur-card: blur(22px) saturate(170%);
     --lumin-glass-blur-subtle: blur(12px) saturate(140%);
   }
 
@@ -28,18 +28,18 @@
   }
 
   html.dark {
-    --lumin-glass-header-bg: rgba(15, 23, 42, 0.68);
-    --lumin-glass-card-bg: rgba(21, 31, 50, 0.70);
-    --lumin-glass-inset-bg: rgba(30, 41, 59, 0.58);
-    --lumin-glass-chrome-bg: rgba(19, 28, 46, 0.68);
+    --lumin-glass-header-bg: rgba(15, 23, 42, 0.60);
+    --lumin-glass-card-bg: rgba(21, 31, 50, 0.64);
+    --lumin-glass-inset-bg: rgba(30, 41, 59, 0.52);
+    --lumin-glass-chrome-bg: rgba(19, 28, 46, 0.52);
     --lumin-glass-border: rgba(255, 255, 255, 0.11);
     --lumin-glass-hairline: rgba(255, 255, 255, 0.09);
     --lumin-glass-shadow-header: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px rgba(0, 0, 0, 0.36);
     --lumin-glass-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 28px rgba(0, 0, 0, 0.36);
   }
 
-  /* Ambient section-tinted canvas — matches active navbar accent (RootSplitView.swift LuminAmbientGlassCanvas).
-     Applies only on the default background so explicit Settings presets remain untouched. */
+  /* Ambient section-tinted canvas — broad diagonal color grade matching Lumin iPad.
+     Applies on the default background and layers underneath Soft dots; explicit solid presets remain untouched. */
   body:not([data-ui-background]),
   body[data-ui-background="default"],
   body.lumin-raised:not([data-ui-background]),
@@ -47,19 +47,36 @@
     --lumin-ambient-accent: var(--lumin-section-accent, #2563eb);
     background-color: #eef3fb;
     background-image:
-      radial-gradient(720px circle at 0% 0%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.22) 20px, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.09) 42%, transparent 76%),
-      radial-gradient(640px circle at min(88px, 12vw) 0px, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.13) 20px, transparent 70%),
-      radial-gradient(640px circle at 100% 100%, rgba(14, 165, 233, 0.10) 40px, transparent 72%),
+      radial-gradient(1150px circle at 0% 0%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.17) 24px, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.10) 38%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.04) 68%, transparent 94%),
+      radial-gradient(680px circle at min(92px, 12vw) 14%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.07) 20px, transparent 68%),
+      radial-gradient(960px circle at 100% 100%, rgba(14, 165, 233, 0.12) 40px, rgba(14, 165, 233, 0.05) 48%, transparent 84%),
       linear-gradient(145deg var(--lumin-in-oklab), #f2f6fc 0%, #ebf2fb 100%);
     background-attachment: fixed;
     background-repeat: no-repeat;
   }
 
+  body[data-ui-background="dots"],
+  body.lumin-raised[data-ui-background="dots"] {
+    --lumin-ambient-accent: var(--lumin-section-accent, #2563eb);
+    background-color: #eef3fb;
+    background-image:
+      radial-gradient(circle, rgba(148, 163, 184, 0.22) 0.75px, transparent 0.9px),
+      radial-gradient(1150px circle at 0% 0%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.17) 24px, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.10) 38%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.04) 68%, transparent 94%),
+      radial-gradient(680px circle at min(92px, 12vw) 14%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.07) 20px, transparent 68%),
+      radial-gradient(960px circle at 100% 100%, rgba(14, 165, 233, 0.12) 40px, rgba(14, 165, 233, 0.05) 48%, transparent 84%),
+      linear-gradient(145deg var(--lumin-in-oklab), #f2f6fc 0%, #ebf2fb 100%);
+    background-size: 24px 24px, auto, auto, auto, auto;
+    background-attachment: fixed;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     body:not([data-ui-background]),
     body[data-ui-background="default"],
+    body[data-ui-background="dots"],
     body.lumin-raised:not([data-ui-background]),
-    body.lumin-raised[data-ui-background="default"] {
+    body.lumin-raised[data-ui-background="default"],
+    body.lumin-raised[data-ui-background="dots"] {
       transition: --lumin-ambient-accent 380ms cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
@@ -69,9 +86,19 @@
   html[dir="rtl"] body.lumin-raised:not([data-ui-background]),
   html[dir="rtl"] body.lumin-raised[data-ui-background="default"] {
     background-image:
-      radial-gradient(720px circle at 100% 0%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.22) 20px, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.09) 42%, transparent 76%),
-      radial-gradient(640px circle at calc(100% - min(88px, 12vw)) 0px, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.13) 20px, transparent 70%),
-      radial-gradient(640px circle at 0% 100%, rgba(14, 165, 233, 0.10) 40px, transparent 72%),
+      radial-gradient(1150px circle at 100% 0%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.17) 24px, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.10) 38%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.04) 68%, transparent 94%),
+      radial-gradient(680px circle at calc(100% - min(92px, 12vw)) 14%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.07) 20px, transparent 68%),
+      radial-gradient(960px circle at 0% 100%, rgba(14, 165, 233, 0.12) 40px, rgba(14, 165, 233, 0.05) 48%, transparent 84%),
+      linear-gradient(215deg var(--lumin-in-oklab), #f2f6fc 0%, #ebf2fb 100%);
+  }
+
+  html[dir="rtl"] body[data-ui-background="dots"],
+  html[dir="rtl"] body.lumin-raised[data-ui-background="dots"] {
+    background-image:
+      radial-gradient(circle, rgba(148, 163, 184, 0.22) 0.75px, transparent 0.9px),
+      radial-gradient(1150px circle at 100% 0%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.17) 24px, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.10) 38%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.04) 68%, transparent 94%),
+      radial-gradient(680px circle at calc(100% - min(92px, 12vw)) 14%, rgba(var(--lumin-section-accent-rgb, 37, 99, 235), 0.07) 20px, transparent 68%),
+      radial-gradient(960px circle at 0% 100%, rgba(14, 165, 233, 0.12) 40px, rgba(14, 165, 233, 0.05) 48%, transparent 84%),
       linear-gradient(215deg var(--lumin-in-oklab), #f2f6fc 0%, #ebf2fb 100%);
   }
 
@@ -82,12 +109,27 @@
     --lumin-ambient-accent: var(--lumin-section-accent, #3b82f6);
     background-color: #0b1220;
     background-image:
-      radial-gradient(720px circle at 0% 0%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.30) 20px, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.12) 44%, transparent 78%),
-      radial-gradient(640px circle at min(88px, 12vw) 0px, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.16) 20px, transparent 72%),
-      radial-gradient(640px circle at 100% 100%, rgba(14, 165, 233, 0.15) 40px, transparent 74%),
+      radial-gradient(1150px circle at 0% 0%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.25) 24px, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.14) 40%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.05) 70%, transparent 94%),
+      radial-gradient(680px circle at min(92px, 12vw) 14%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.11) 20px, transparent 70%),
+      radial-gradient(960px circle at 100% 100%, rgba(14, 165, 233, 0.17) 40px, rgba(14, 165, 233, 0.07) 48%, transparent 86%),
       linear-gradient(145deg var(--lumin-in-oklab), #0a101d 0%, #0f172a 100%);
     background-attachment: fixed;
     background-repeat: no-repeat;
+  }
+
+  html.dark body[data-ui-background="dots"],
+  html.dark body.lumin-raised[data-ui-background="dots"] {
+    --lumin-ambient-accent: var(--lumin-section-accent, #3b82f6);
+    background-color: #0b1220;
+    background-image:
+      radial-gradient(circle, rgba(148, 163, 184, 0.16) 0.75px, transparent 0.9px),
+      radial-gradient(1150px circle at 0% 0%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.25) 24px, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.14) 40%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.05) 70%, transparent 94%),
+      radial-gradient(680px circle at min(92px, 12vw) 14%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.11) 20px, transparent 70%),
+      radial-gradient(960px circle at 100% 100%, rgba(14, 165, 233, 0.17) 40px, rgba(14, 165, 233, 0.07) 48%, transparent 86%),
+      linear-gradient(145deg var(--lumin-in-oklab), #0a101d 0%, #0f172a 100%);
+    background-size: 24px 24px, auto, auto, auto, auto;
+    background-attachment: fixed;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   }
 
   html.dark[dir="rtl"] body:not([data-ui-background]),
@@ -95,9 +137,19 @@
   html.dark[dir="rtl"] body.lumin-raised:not([data-ui-background]),
   html.dark[dir="rtl"] body.lumin-raised[data-ui-background="default"] {
     background-image:
-      radial-gradient(720px circle at 100% 0%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.30) 20px, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.12) 44%, transparent 78%),
-      radial-gradient(640px circle at calc(100% - min(88px, 12vw)) 0px, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.16) 20px, transparent 72%),
-      radial-gradient(640px circle at 0% 100%, rgba(14, 165, 233, 0.15) 40px, transparent 74%),
+      radial-gradient(1150px circle at 100% 0%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.25) 24px, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.14) 40%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.05) 70%, transparent 94%),
+      radial-gradient(680px circle at calc(100% - min(92px, 12vw)) 14%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.11) 20px, transparent 70%),
+      radial-gradient(960px circle at 0% 100%, rgba(14, 165, 233, 0.17) 40px, rgba(14, 165, 233, 0.07) 48%, transparent 86%),
+      linear-gradient(215deg var(--lumin-in-oklab), #0a101d 0%, #0f172a 100%);
+  }
+
+  html.dark[dir="rtl"] body[data-ui-background="dots"],
+  html.dark[dir="rtl"] body.lumin-raised[data-ui-background="dots"] {
+    background-image:
+      radial-gradient(circle, rgba(148, 163, 184, 0.16) 0.75px, transparent 0.9px),
+      radial-gradient(1150px circle at 100% 0%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.25) 24px, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.14) 40%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.05) 70%, transparent 94%),
+      radial-gradient(680px circle at calc(100% - min(92px, 12vw)) 14%, rgba(var(--lumin-section-accent-rgb, 59, 130, 246), 0.11) 20px, transparent 70%),
+      radial-gradient(960px circle at 0% 100%, rgba(14, 165, 233, 0.17) 40px, rgba(14, 165, 233, 0.07) 48%, transparent 86%),
       linear-gradient(215deg var(--lumin-in-oklab), #0a101d 0%, #0f172a 100%);
   }
 
@@ -107,10 +159,20 @@
     body.lumin-raised:not([data-ui-background]),
     body.lumin-raised[data-ui-background="default"] {
       background-image:
-        radial-gradient(720px circle at 0% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 22%, transparent) 20px, color-mix(in oklab, var(--lumin-ambient-accent) 9%, transparent) 42%, transparent 76%),
-        radial-gradient(640px circle at min(88px, 12vw) 0px, color-mix(in oklab, var(--lumin-ambient-accent) 13%, transparent) 20px, transparent 70%),
-        radial-gradient(640px circle at 100% 100%, rgba(14, 165, 233, 0.10) 40px, transparent 72%),
-        linear-gradient(145deg var(--lumin-in-oklab), #f2f6fc 0%, #ebf2fb 100%);
+        radial-gradient(1150px circle at 0% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 17%, transparent) 24px, color-mix(in oklab, var(--lumin-ambient-accent) 10%, transparent) 38%, color-mix(in oklab, var(--lumin-ambient-accent) 4%, transparent) 68%, transparent 94%),
+        radial-gradient(680px circle at min(92px, 12vw) 14%, color-mix(in oklab, var(--lumin-ambient-accent) 7%, transparent) 20px, transparent 68%),
+        radial-gradient(960px circle at 100% 100%, rgba(14, 165, 233, 0.12) 40px, rgba(14, 165, 233, 0.05) 48%, transparent 84%),
+        linear-gradient(145deg var(--lumin-in-oklab), color-mix(in oklab, var(--lumin-ambient-accent) 4%, #f2f6fc) 0%, #eef3fb 52%, #e8f1fb 100%);
+    }
+
+    body[data-ui-background="dots"],
+    body.lumin-raised[data-ui-background="dots"] {
+      background-image:
+        radial-gradient(circle, rgba(148, 163, 184, 0.22) 0.75px, transparent 0.9px),
+        radial-gradient(1150px circle at 0% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 17%, transparent) 24px, color-mix(in oklab, var(--lumin-ambient-accent) 10%, transparent) 38%, color-mix(in oklab, var(--lumin-ambient-accent) 4%, transparent) 68%, transparent 94%),
+        radial-gradient(680px circle at min(92px, 12vw) 14%, color-mix(in oklab, var(--lumin-ambient-accent) 7%, transparent) 20px, transparent 68%),
+        radial-gradient(960px circle at 100% 100%, rgba(14, 165, 233, 0.12) 40px, rgba(14, 165, 233, 0.05) 48%, transparent 84%),
+        linear-gradient(145deg var(--lumin-in-oklab), color-mix(in oklab, var(--lumin-ambient-accent) 4%, #f2f6fc) 0%, #eef3fb 52%, #e8f1fb 100%);
     }
 
     html[dir="rtl"] body:not([data-ui-background]),
@@ -118,10 +180,20 @@
     html[dir="rtl"] body.lumin-raised:not([data-ui-background]),
     html[dir="rtl"] body.lumin-raised[data-ui-background="default"] {
       background-image:
-        radial-gradient(720px circle at 100% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 22%, transparent) 20px, color-mix(in oklab, var(--lumin-ambient-accent) 9%, transparent) 42%, transparent 76%),
-        radial-gradient(640px circle at calc(100% - min(88px, 12vw)) 0px, color-mix(in oklab, var(--lumin-ambient-accent) 13%, transparent) 20px, transparent 70%),
-        radial-gradient(640px circle at 0% 100%, rgba(14, 165, 233, 0.10) 40px, transparent 72%),
-        linear-gradient(215deg var(--lumin-in-oklab), #f2f6fc 0%, #ebf2fb 100%);
+        radial-gradient(1150px circle at 100% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 17%, transparent) 24px, color-mix(in oklab, var(--lumin-ambient-accent) 10%, transparent) 38%, color-mix(in oklab, var(--lumin-ambient-accent) 4%, transparent) 68%, transparent 94%),
+        radial-gradient(680px circle at calc(100% - min(92px, 12vw)) 14%, color-mix(in oklab, var(--lumin-ambient-accent) 7%, transparent) 20px, transparent 68%),
+        radial-gradient(960px circle at 0% 100%, rgba(14, 165, 233, 0.12) 40px, rgba(14, 165, 233, 0.05) 48%, transparent 84%),
+        linear-gradient(215deg var(--lumin-in-oklab), color-mix(in oklab, var(--lumin-ambient-accent) 4%, #f2f6fc) 0%, #eef3fb 52%, #e8f1fb 100%);
+    }
+
+    html[dir="rtl"] body[data-ui-background="dots"],
+    html[dir="rtl"] body.lumin-raised[data-ui-background="dots"] {
+      background-image:
+        radial-gradient(circle, rgba(148, 163, 184, 0.22) 0.75px, transparent 0.9px),
+        radial-gradient(1150px circle at 100% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 17%, transparent) 24px, color-mix(in oklab, var(--lumin-ambient-accent) 10%, transparent) 38%, color-mix(in oklab, var(--lumin-ambient-accent) 4%, transparent) 68%, transparent 94%),
+        radial-gradient(680px circle at calc(100% - min(92px, 12vw)) 14%, color-mix(in oklab, var(--lumin-ambient-accent) 7%, transparent) 20px, transparent 68%),
+        radial-gradient(960px circle at 0% 100%, rgba(14, 165, 233, 0.12) 40px, rgba(14, 165, 233, 0.05) 48%, transparent 84%),
+        linear-gradient(215deg var(--lumin-in-oklab), color-mix(in oklab, var(--lumin-ambient-accent) 4%, #f2f6fc) 0%, #eef3fb 52%, #e8f1fb 100%);
     }
 
     html.dark body:not([data-ui-background]),
@@ -129,10 +201,20 @@
     html.dark body.lumin-raised:not([data-ui-background]),
     html.dark body.lumin-raised[data-ui-background="default"] {
       background-image:
-        radial-gradient(720px circle at 0% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 30%, transparent) 20px, color-mix(in oklab, var(--lumin-ambient-accent) 12%, transparent) 44%, transparent 78%),
-        radial-gradient(640px circle at min(88px, 12vw) 0px, color-mix(in oklab, var(--lumin-ambient-accent) 16%, transparent) 20px, transparent 72%),
-        radial-gradient(640px circle at 100% 100%, rgba(14, 165, 233, 0.15) 40px, transparent 74%),
-        linear-gradient(145deg var(--lumin-in-oklab), #0a101d 0%, #0f172a 100%);
+        radial-gradient(1150px circle at 0% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 25%, transparent) 24px, color-mix(in oklab, var(--lumin-ambient-accent) 14%, transparent) 40%, color-mix(in oklab, var(--lumin-ambient-accent) 5%, transparent) 70%, transparent 94%),
+        radial-gradient(680px circle at min(92px, 12vw) 14%, color-mix(in oklab, var(--lumin-ambient-accent) 11%, transparent) 20px, transparent 70%),
+        radial-gradient(960px circle at 100% 100%, rgba(14, 165, 233, 0.17) 40px, rgba(14, 165, 233, 0.07) 48%, transparent 86%),
+        linear-gradient(145deg var(--lumin-in-oklab), color-mix(in oklab, var(--lumin-ambient-accent) 6%, #0a101d) 0%, #0d1526 55%, #0f172a 100%);
+    }
+
+    html.dark body[data-ui-background="dots"],
+    html.dark body.lumin-raised[data-ui-background="dots"] {
+      background-image:
+        radial-gradient(circle, rgba(148, 163, 184, 0.16) 0.75px, transparent 0.9px),
+        radial-gradient(1150px circle at 0% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 25%, transparent) 24px, color-mix(in oklab, var(--lumin-ambient-accent) 14%, transparent) 40%, color-mix(in oklab, var(--lumin-ambient-accent) 5%, transparent) 70%, transparent 94%),
+        radial-gradient(680px circle at min(92px, 12vw) 14%, color-mix(in oklab, var(--lumin-ambient-accent) 11%, transparent) 20px, transparent 70%),
+        radial-gradient(960px circle at 100% 100%, rgba(14, 165, 233, 0.17) 40px, rgba(14, 165, 233, 0.07) 48%, transparent 86%),
+        linear-gradient(145deg var(--lumin-in-oklab), color-mix(in oklab, var(--lumin-ambient-accent) 6%, #0a101d) 0%, #0d1526 55%, #0f172a 100%);
     }
 
     html.dark[dir="rtl"] body:not([data-ui-background]),
@@ -140,10 +222,20 @@
     html.dark[dir="rtl"] body.lumin-raised:not([data-ui-background]),
     html.dark[dir="rtl"] body.lumin-raised[data-ui-background="default"] {
       background-image:
-        radial-gradient(720px circle at 100% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 30%, transparent) 20px, color-mix(in oklab, var(--lumin-ambient-accent) 12%, transparent) 44%, transparent 78%),
-        radial-gradient(640px circle at calc(100% - min(88px, 12vw)) 0px, color-mix(in oklab, var(--lumin-ambient-accent) 16%, transparent) 20px, transparent 72%),
-        radial-gradient(640px circle at 0% 100%, rgba(14, 165, 233, 0.15) 40px, transparent 74%),
-        linear-gradient(215deg var(--lumin-in-oklab), #0a101d 0%, #0f172a 100%);
+        radial-gradient(1150px circle at 100% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 25%, transparent) 24px, color-mix(in oklab, var(--lumin-ambient-accent) 14%, transparent) 40%, color-mix(in oklab, var(--lumin-ambient-accent) 5%, transparent) 70%, transparent 94%),
+        radial-gradient(680px circle at calc(100% - min(92px, 12vw)) 14%, color-mix(in oklab, var(--lumin-ambient-accent) 11%, transparent) 20px, transparent 70%),
+        radial-gradient(960px circle at 0% 100%, rgba(14, 165, 233, 0.17) 40px, rgba(14, 165, 233, 0.07) 48%, transparent 86%),
+        linear-gradient(215deg var(--lumin-in-oklab), color-mix(in oklab, var(--lumin-ambient-accent) 6%, #0a101d) 0%, #0d1526 55%, #0f172a 100%);
+    }
+
+    html.dark[dir="rtl"] body[data-ui-background="dots"],
+    html.dark[dir="rtl"] body.lumin-raised[data-ui-background="dots"] {
+      background-image:
+        radial-gradient(circle, rgba(148, 163, 184, 0.16) 0.75px, transparent 0.9px),
+        radial-gradient(1150px circle at 100% 0%, color-mix(in oklab, var(--lumin-ambient-accent) 25%, transparent) 24px, color-mix(in oklab, var(--lumin-ambient-accent) 14%, transparent) 40%, color-mix(in oklab, var(--lumin-ambient-accent) 5%, transparent) 70%, transparent 94%),
+        radial-gradient(680px circle at calc(100% - min(92px, 12vw)) 14%, color-mix(in oklab, var(--lumin-ambient-accent) 11%, transparent) 20px, transparent 70%),
+        radial-gradient(960px circle at 0% 100%, rgba(14, 165, 233, 0.17) 40px, rgba(14, 165, 233, 0.07) 48%, transparent 86%),
+        linear-gradient(215deg var(--lumin-in-oklab), color-mix(in oklab, var(--lumin-ambient-accent) 6%, #0a101d) 0%, #0d1526 55%, #0f172a 100%);
     }
   }
 
@@ -196,22 +288,40 @@
     -webkit-backdrop-filter: var(--lumin-glass-blur-subtle);
     backdrop-filter: var(--lumin-glass-blur-subtle);
   }
+  body:not(.lumin-raised) #patients-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.42);
+  }
 
   /* Raised theme: gentle frosted translucency while keeping shared --lumin-face parity */
   body.lumin-raised {
     --lumin-face: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.86) 0%,
-      rgba(247, 250, 255, 0.80) 48%,
-      rgba(237, 242, 251, 0.78) 100%
+      rgba(255, 255, 255, 0.68) 0%,
+      rgba(247, 250, 255, 0.60) 48%,
+      rgba(238, 244, 252, 0.56) 100%
     );
   }
   html.dark body.lumin-raised {
     --lumin-face: linear-gradient(
       145deg,
-      rgba(30, 41, 59, 0.82) 0%,
-      rgba(21, 31, 50, 0.76) 100%
+      rgba(30, 41, 59, 0.68) 0%,
+      rgba(21, 31, 50, 0.62) 100%
     );
+  }
+  body.lumin-raised #app-shell :is(#patients-table, .hr-team-table) {
+    background: transparent;
+  }
+  body.lumin-raised #patients-table thead tr,
+  body.lumin-raised #patient-query-pagination {
+    background: var(--lumin-glass-chrome-bg);
+    -webkit-backdrop-filter: var(--lumin-glass-blur-subtle);
+    backdrop-filter: var(--lumin-glass-blur-subtle);
+  }
+  body.lumin-raised #patients-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.45);
+  }
+  html.dark body.lumin-raised #patients-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.04);
   }
   body.lumin-raised #app-main > section:not(#view-dashboard[data-dashboard-glass]) :where(div, section, article, form):is(.rounded-2xl, .rounded-3xl):is(.bg-white, .bg-slate-50, .bg-slate-100):not(:where(.clinical-odontogram-stage *)),
   body.lumin-raised :is(#patient-query-toolbar, #patient-query-results-panel, .hr-ipad-card, .hr-kpi-card, .inv-panel) {
@@ -284,7 +394,8 @@
       --lumin-face: linear-gradient(145deg, #ffffff 0%, #f7faff 48%, #edf2fb 100%);
     }
     body.lumin-raised #app-main > section:not(#view-dashboard[data-dashboard-glass]) :where(div, section, article, form):is(.rounded-2xl, .rounded-3xl):is(.bg-white, .bg-slate-50, .bg-slate-100):not(:where(.clinical-odontogram-stage *)),
-    body.lumin-raised :is(#patient-query-toolbar, #patient-query-results-panel, .hr-ipad-card, .hr-kpi-card, .inv-panel) {
+    body.lumin-raised :is(#patient-query-toolbar, #patient-query-results-panel, .hr-ipad-card, .hr-kpi-card, .inv-panel),
+    html:not(.lumin-phone-nav) body.lumin-raised #app-header {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }

@@ -183,6 +183,41 @@ test('Lumin iPad Patients page: unified toolbar, Action Drawer, 10/50/100 pagina
   fs.mkdirSync(shots, { recursive: true });
   await page.screenshot({ path: path.join(shots, 'patients-ipad-light.png') });
 
+  // Regression check: pagination page-size buttons must never squish or overlap (including coarse/touch iPad)
+  const sizeBoxes = await page.locator('#patient-query-page-size-group .patients-page-size-btn').evaluateAll(els => els.map(el => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right, width: r.width, height: r.height };
+  }));
+  assert.equal(sizeBoxes.length, 3);
+  for (let i = 0; i < sizeBoxes.length; i++) {
+    assert.ok(sizeBoxes[i].width > 55, `Page-size pill ${i} must fit label without squishing (got ${sizeBoxes[i].width})`);
+    if (i < sizeBoxes.length - 1) {
+      assert.ok(sizeBoxes[i].right <= sizeBoxes[i + 1].left + 1, `Page-size pills ${i} and ${i + 1} must not overlap`);
+    }
+  }
+
+  // Test raised (default app) theme translucency + Soft dots layered over ambient color grade
+  await page.evaluate(() => {
+    document.body.classList.add('lumin-raised');
+    document.body.dataset.uiBackground = 'default';
+  });
+  await settle();
+  assert.match(await page.locator('#app-header').evaluate(el => getComputedStyle(el).backdropFilter), /blur\(/, 'Raised theme rail stays translucent');
+  await page.screenshot({ path: path.join(shots, 'patients-ipad-raised-default.png') });
+
+  await page.evaluate(() => {
+    document.body.dataset.uiBackground = 'dots';
+  });
+  await settle();
+  assert.match(await page.evaluate(() => getComputedStyle(document.body).backgroundImage), /color-mix|rgba/, 'Soft dots keeps ambient color grading underneath');
+  await page.screenshot({ path: path.join(shots, 'patients-ipad-raised-dots.png') });
+
+  await page.evaluate(() => {
+    document.body.classList.remove('lumin-raised');
+    delete document.body.dataset.uiBackground;
+  });
+  await settle();
+
   // Clicking row 2 closes row 1 exclusively
   await secondRow.locator('.patient-action-drawer-toggle').click();
   await settle();
